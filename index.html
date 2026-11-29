@@ -62,6 +62,11 @@
             color: #fff; border: none; padding: 9px 14px; border-radius: var(--radius-md);
             font-weight: 700; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 6px;
         }
+        .admin-add-btn {
+            background: linear-gradient(135deg, #0f172a, #334155);
+            color: #fff; border: none; padding: 9px 14px; border-radius: var(--radius-md);
+            font-weight: 700; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 6px;
+        }
         .refresh-btn {
             background: #10b981; color: #fff; border: none; padding: 9px 14px;
             border-radius: var(--radius-md); font-weight: 700; font-size: 13px; cursor: pointer;
@@ -122,13 +127,6 @@
         .main-cat-header:hover .cat-logo-img {
             transform: scale(1.04);
             box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
-        }
-        .main-cat-card:nth-child(2) .cat-logo-img {
-            border-color: #ef4444;
-            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.24);
-        }
-        .main-cat-card:nth-child(2) .main-cat-header:hover .cat-logo-img {
-            box-shadow: 0 8px 20px rgba(220, 38, 38, 0.32);
         }
         .main-cat-arrow { font-size: 14px; transition: transform 0.3s ease; flex-shrink: 0; margin-right: 10px; }
         .main-cat-card.active .main-cat-arrow { transform: rotate(180deg); }
@@ -198,6 +196,7 @@
             <h1>جاهز <span>Store</span></h1>
         </a>
         <div class="header-actions">
+            <button type="button" class="admin-add-btn" onclick="openAdminAddProductModal()">➕ إضافة منتج (إدارة)</button>
             <button type="button" class="captain-btn" onclick="openCaptainModal()">🛵 انضم ككابتن</button>
             <button type="button" class="captain-btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="openGahizCaptainRatingModal()">⭐ تقييم كابتن</button>
             <button type="button" class="refresh-btn" onclick="loadStoreProducts(true)">🔄 تحديث فوري</button>
@@ -211,7 +210,7 @@
         <div class="hero-banner">
             <div class="hero-text">
                 <h2>تسوق كل ما تحتاجه بأفضل الأسعار 🚀</h2>
-                <p>منتجات السوبرماركت، مخبوزات جاهز Store، وجبات هابي ميلز الطازجة، وتوصيل سريع حتى باب المنزل من فرعنا ببلطيم.</p>
+                <p>منتجات السوبرماركت، وجبات هابي ميلز الطازجة، وتوصيل سريع حتى باب المنزل من فرعنا ببلطيم.</p>
                 <button type="button" class="hero-btn" onclick="document.getElementById('searchInput').focus()">تصفح المنتجات الآن</button>
             </div>
         </div>
@@ -243,6 +242,52 @@
 
         <div id="accordionContainer">
             <div style="text-align:center; padding:40px; color:var(--text-muted); font-weight:700;">جاري تحميل تنظيم الأقسام والمنتجات... ⚡</div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة منتج من صفحة الإدارة -->
+    <div class="modal-overlay" id="adminAddProductModal">
+        <div class="modal-body">
+            <div class="modal-header">
+                <h3>➕ إضافة منتج جديد من الإدارة</h3>
+                <span class="close-icon" onclick="closeModal('adminAddProductModal')">✕</span>
+            </div>
+            <div class="form-group">
+                <label for="adminProdName">اسم المنتج:</label>
+                <input type="text" id="adminProdName" placeholder="مثال: زيت عباد الشمس 1 لتر">
+            </div>
+            <div class="form-group">
+                <label for="adminProdPrice">السعر (ج.م):</label>
+                <input type="number" id="adminProdPrice" min="0" step="0.5" placeholder="مثال: 75">
+            </div>
+            <div class="form-group">
+                <label for="adminProdOldPrice">السعر قبل الخصم (اختياري):</label>
+                <input type="number" id="adminProdOldPrice" min="0" step="0.5" placeholder="مثال: 90">
+            </div>
+            <div class="form-group">
+                <label for="adminProdMainCat">القسم الرئيسي:</label>
+                <select id="adminProdMainCat" onchange="populateAdminSubCats()"></select>
+            </div>
+            <div class="form-group">
+                <label for="adminProdSubCat">القسم الفرعي:</label>
+                <select id="adminProdSubCat"></select>
+            </div>
+            <div class="form-group">
+                <label for="adminProdStock">الكمية المتاحة (اتركه فارغاً لغير المحدود):</label>
+                <input type="number" id="adminProdStock" min="0" placeholder="مثال: 25">
+            </div>
+            <div class="form-group">
+                <label for="adminProdImage">رابط صورة المنتج (اختياري):</label>
+                <input type="url" id="adminProdImage" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                    <input type="checkbox" id="adminProdIsOffer" style="width:auto;">
+                    <span>إضافة ضمن العروض اليومية 🔥</span>
+                </label>
+            </div>
+            <button type="button" class="btn-submit" onclick="saveProductFromAdminAndPublish()">💾 حفظ ونشر فوراً لصفحة العملاء</button>
+            <button type="button" class="btn-cancel" onclick="closeModal('adminAddProductModal')">إلغاء</button>
         </div>
     </div>
 
@@ -415,15 +460,12 @@
         const API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
         const FIXED_WHATSAPP_NUMBER = "201042377974";
         const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1542838132-92c53300491e?w=500";
-        const BAKERY_LOGO = "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500";
         const HAPPY_MEALS_LOGO = "https://i.postimg.cc/3rGmm6vq/lwjw-haby-mylz.jpg";
         const FOUL_TAMEYA_LOGO = "https://i.postimg.cc/C5Z4yLPv/aʿlan-ftwr-jahz-balfwl.png";
         const GRILLED_FISH_LOGO = "https://i.postimg.cc/2y47jXY7/aʿlan-smkt-mshwyt-mn-jahz.png";
         const ELECTRONICS_LOGO = "https://i.postimg.cc/7LTfSTcL/alktrwnyat-jahz.jpg";
         const ATTARA_LOGO = "https://i.postimg.cc/zDTK94xT/ʿtart-jahz.jpg";
         const PHARMACY_LOGO = "https://i.postimg.cc/yx2myzj7/sydlyt-jahz.jpg";
-
-        const BAKERY_MAIN_KEY = "🥐 مخبوزات جاهز Store";
 
         const DEFAULT_HIERARCHY_ENTRIES = [
             [
@@ -435,20 +477,6 @@
                     "سوبر ماركت - مياه غازية", "سوبر ماركت - شيكولاتة ونوتيلا", "سوبر ماركت - عسل وطحينة",
                     "سوبر ماركت - خل", "سوبر ماركت - صوصات", "سوبر ماركت - مجمدات",
                     "سوبر ماركت - مناديل", "سوبر ماركت - منوعات", "عام"
-                ]
-            ],
-            [
-                BAKERY_MAIN_KEY,
-                [
-                    "مخبوزات جاهز Store - الفطير المشلتت - الفطير الحلو",
-                    "مخبوزات جاهز Store - الفطير المشلتت - الفطير الحادق",
-                    "مخبوزات جاهز Store - الفطير المشلتت - فطير منوع",
-                    "مخبوزات جاهز Store - المعلبات",
-                    "مخبوزات جاهز Store - العيش",
-                    "مخبوزات جاهز Store - البسكويت",
-                    "مخبوزات جاهز Store - الكحك",
-                    "مخبوزات جاهز Store - معجنات وباتيه",
-                    "مخبوزات جاهز Store - حلويات وتورت"
                 ]
             ],
             [
@@ -499,30 +527,12 @@
             ]
         ];
 
-        const BUILTIN_ALIASES = {
-            "المخبوزات": BAKERY_MAIN_KEY,
-            "مخبوزات": BAKERY_MAIN_KEY,
-            "مخبوزات جاهز Store": BAKERY_MAIN_KEY,
-            "🥐 مخبوزات جاهز Store": BAKERY_MAIN_KEY,
-            "المبوزات": BAKERY_MAIN_KEY,
-            "Bakery": BAKERY_MAIN_KEY,
-            "Gahiz Store Bakery": BAKERY_MAIN_KEY,
-            "فطير": "مخبوزات جاهز Store - الفطير المشلتت - فطير منوع",
-            "فطير شرقي": "مخبوزات جاهز Store - الفطير المشلتت - الفطير الحادق",
-            "فطير مشلتت": "مخبوزات جاهز Store - الفطير المشلتت - فطير منوع",
-            "معجنات": "مخبوزات جاهز Store - معجنات وباتيه",
-            "معجنات ومخبوزات": "مخبوزات جاهز Store - معجنات وباتيه",
-            "حلويات": "مخبوزات جاهز Store - حلويات وتورت",
-            "حلويات شرقية": "مخبوزات جاهز Store - حلويات وتورت",
-            "حلويات غربية": "مخبوزات جاهز Store - حلويات وتورت"
-        };
-
         let allProducts = [];
         let allSales = [];
         let allCaptains = [];
         let allCashiers = [];
         let allCaptainRatings = [];
-        let categoryAliases = { ...BUILTIN_ALIASES };
+        let categoryAliases = {};
         let rawCloudSnapshot = {};
         let activeWhatsAppGlobal = FIXED_WHATSAPP_NUMBER;
         let cart = [];
@@ -530,9 +540,12 @@
         let storeHierarchy = {};
         let lastSyncedFingerprint = "";
 
+        const broadcastChannel = typeof BroadcastChannel !== "undefined"
+            ? new BroadcastChannel("gahiz_store_live_sync")
+            : null;
+
         const categoryLogos = {
             "🛒 قسم السوبر ماركت": "https://i.postimg.cc/yNVGCfzD/tswq-mn-alswbr-markt.png",
-            [BAKERY_MAIN_KEY]: BAKERY_LOGO,
             "🍗 قسم هابي ميلز (الوجبات والمشويات)": HAPPY_MEALS_LOGO,
             "🍳 قسم فول وطعمية": FOUL_TAMEYA_LOGO,
             "🐟 قسم سمكة مشوية": GRILLED_FISH_LOGO,
@@ -541,27 +554,32 @@
             "💊 صيدلية جاهز Store": PHARMACY_LOGO
         };
 
+        // حذف منتجات المخبوزات بالكامل
+        function isBakeryProduct(prod) {
+            if (!prod || typeof prod !== "object") return false;
+            const text = `${prod.category || ""} ${prod.mainCategory || ""} ${prod.subCategory || ""} ${prod.subcategory || ""} ${prod.name || ""}`.toLowerCase();
+            return (
+                text.includes("مخبوزات") ||
+                text.includes("المبوزات") ||
+                text.includes("bakery") ||
+                text.includes("فطير مشلتت") ||
+                text.includes("فطير حلو") ||
+                text.includes("فطير حادق") ||
+                text.includes("فطير منوع") ||
+                text.includes("معجنات") ||
+                text.includes("كحك")
+            );
+        }
+
+        function filterOutBakeryProducts(list) {
+            if (!Array.isArray(list)) return [];
+            return list.filter(p => !isBakeryProduct(p));
+        }
+
         function mapCategory(catName) {
             if (!catName) return "";
             const trimmed = String(catName).trim();
-            return categoryAliases[trimmed] || BUILTIN_ALIASES[trimmed] || trimmed;
-        }
-
-        function isBakeryLabel(text = "") {
-            const t = String(text).trim().toLowerCase();
-            if (!t) return false;
-            return (
-                t.includes("مخبوزات") ||
-                t.includes("المبوزات") ||
-                t.includes("bakery") ||
-                t.includes("فطير") ||
-                t.includes("فطائر") ||
-                t.includes("معجنات") ||
-                t.includes("حلويات") ||
-                t.includes("عيش") ||
-                t.includes("كحك") ||
-                t.includes("بسكويت")
-            );
+            return categoryAliases[trimmed] || trimmed;
         }
 
         function extractRawProductsFromResponse(data) {
@@ -575,88 +593,12 @@
             return [];
         }
 
-        function resolveProductCategoryValue(prod) {
-            if (!prod || typeof prod !== "object") return "";
-            const rawCat = String(
-                prod.category ?? prod.mainCategory ?? prod.main_category ?? prod.section ?? prod.dept ?? ""
-            ).trim();
-            const rawSub = String(
-                prod.subCategory ?? prod.subcategory ?? prod.sub_category ?? prod.subSection ?? prod.type ?? ""
-            ).trim();
-
-            const mappedCat = mapCategory(rawCat);
-            const mappedSub = mapCategory(rawSub);
-
-            if (rawSub && mappedSub !== rawSub) {
-                return mappedSub;
-            }
-
-            if (mappedCat === BAKERY_MAIN_KEY || isBakeryLabel(rawCat)) {
-                if (rawSub) {
-                    const combined = `${BAKERY_MAIN_KEY.replace("🥐 ", "")} - ${rawSub}`;
-                    const mappedCombined = mapCategory(combined);
-                    if (mappedCombined && mappedCombined !== combined) return mappedCombined;
-
-                    const bakerySubs = storeHierarchy[BAKERY_MAIN_KEY] || [];
-                    const matchedExistingSub = bakerySubs.find(
-                        s => s === rawSub || s.endsWith(`- ${rawSub}`) || s.includes(rawSub)
-                    );
-                    if (matchedExistingSub) return matchedExistingSub;
-
-                    return rawSub;
-                }
-                return BAKERY_MAIN_KEY;
-            }
-
-            if (rawSub && mappedSub) return mappedSub;
-            return mappedCat || rawCat;
-        }
-
-        function normalizeProductsArray(list) {
-            if (!Array.isArray(list)) return [];
-            return list
-                .filter(p => p && typeof p === "object" && (p.name || p.title))
-                .filter(p => p.isHidden !== true && p.hidden !== true && p.isAvailable !== false)
-                .map(p => {
-                    const name = String(p.name || p.title || "").trim();
-                    const price = Number(p.price ?? 0);
-                    const resolvedCat = resolveProductCategoryValue(p);
-                    return {
-                        ...p,
-                        name,
-                        price: Number.isFinite(price) ? price : 0,
-                        category: resolvedCat
-                    };
-                });
-        }
-
-        function isProductInMainCategory(prod, mainCat) {
-            const resolved = resolveProductCategoryValue(prod);
-            if (!resolved) return false;
-            if (resolved === mainCat) return true;
-
-            const subs = storeHierarchy[mainCat] || [];
-            if (subs.includes(resolved)) return true;
-
-            if (mainCat === BAKERY_MAIN_KEY) {
-                return (
-                    isBakeryLabel(resolved) ||
-                    resolved.startsWith("مخبوزات جاهز Store") ||
-                    resolved.includes("فطير") ||
-                    resolved.includes("معجنات") ||
-                    resolved.includes("حلويات")
-                );
-            }
-
-            const cleanMain = String(mainCat).replace(/^[^\s]+\s+/, "").trim();
-            return cleanMain && resolved.includes(cleanMain);
-        }
-
         function buildStoreHierarchyFromCloud(treeFromCloud) {
             const entries = [];
             const seenMain = new Set();
 
             const pushCategory = (mainTitle, subsList) => {
+                if (!mainTitle || isBakeryProduct({ category: mainTitle })) return;
                 const resolvedMain = mapCategory(mainTitle);
                 if (!resolvedMain || seenMain.has(resolvedMain)) return;
                 seenMain.add(resolvedMain);
@@ -667,6 +609,7 @@
 
                 const cleanSubs = [];
                 (Array.isArray(subsList) ? subsList : []).forEach(s => {
+                    if (!s || isBakeryProduct({ category: s })) return;
                     const mappedSub = mapCategory(s);
                     if (mappedSub && !cleanSubs.includes(mappedSub)) {
                         cleanSubs.push(mappedSub);
@@ -700,9 +643,10 @@
 
             storeHierarchy = Object.fromEntries(entries);
 
+            allProducts = filterOutBakeryProducts(allProducts);
             allProducts.forEach(p => {
-                if (p) {
-                    p.category = resolveProductCategoryValue(p);
+                if (p && p.category) {
+                    p.category = mapCategory(p.category);
                 }
             });
         }
@@ -742,20 +686,114 @@
             });
         }
 
+        function openAdminAddProductModal() {
+            populateAdminMainCats();
+            document.getElementById("adminProdName").value = "";
+            document.getElementById("adminProdPrice").value = "";
+            document.getElementById("adminProdOldPrice").value = "";
+            document.getElementById("adminProdStock").value = "";
+            document.getElementById("adminProdImage").value = "";
+            document.getElementById("adminProdIsOffer").checked = false;
+            document.getElementById("adminAddProductModal").style.display = "flex";
+        }
+
+        function populateAdminMainCats() {
+            const mainSelect = document.getElementById("adminProdMainCat");
+            if (!mainSelect) return;
+            const mains = Object.keys(storeHierarchy);
+            mainSelect.innerHTML = mains.map(m => `<option value="${m}">${m}</option>`).join("");
+            populateAdminSubCats();
+        }
+
+        function populateAdminSubCats() {
+            const mainVal = document.getElementById("adminProdMainCat")?.value || "";
+            const subSelect = document.getElementById("adminProdSubCat");
+            if (!subSelect) return;
+            const subs = storeHierarchy[mainVal] || ["عام"];
+            subSelect.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join("");
+        }
+
+        async function saveProductFromAdminAndPublish() {
+            const name = (document.getElementById("adminProdName")?.value || "").trim();
+            const priceVal = Number(document.getElementById("adminProdPrice")?.value);
+            const oldPriceRaw = (document.getElementById("adminProdOldPrice")?.value || "").trim();
+            const subCat = (document.getElementById("adminProdSubCat")?.value || "").trim();
+            const stockRaw = (document.getElementById("adminProdStock")?.value || "").trim();
+            const imageRaw = (document.getElementById("adminProdImage")?.value || "").trim();
+            const isOffer = Boolean(document.getElementById("adminProdIsOffer")?.checked);
+
+            if (!name || !Number.isFinite(priceVal) || priceVal < 0) {
+                alert("⚠️ يرجى إدخال اسم المنتج وسعر صحيح.");
+                return;
+            }
+
+            const newProduct = {
+                id: "PRD-" + Date.now(),
+                name,
+                price: priceVal,
+                category: mapCategory(subCat) || "عام",
+                image: imageRaw || DEFAULT_IMAGE,
+                isOffer
+            };
+
+            if (oldPriceRaw !== "" && Number.isFinite(Number(oldPriceRaw))) {
+                newProduct.oldPrice = Number(oldPriceRaw);
+            }
+            if (stockRaw !== "" && Number.isFinite(Number(stockRaw))) {
+                const st = Math.max(0, Math.floor(Number(stockRaw)));
+                newProduct.stock = st;
+                newProduct.outOfStock = st <= 0;
+            }
+
+            const filteredExisting = filterOutBakeryProducts(allProducts).filter(
+                p => String(p.name || "").trim() !== name
+            );
+            allProducts = [newProduct].concat(filteredExisting);
+
+            await pushMergedCloudData({ products: allProducts });
+
+            if (broadcastChannel) {
+                broadcastChannel.postMessage({ type: "PRODUCTS_UPDATED", at: Date.now() });
+            }
+
+            lastSyncedFingerprint = "";
+            closeModal("adminAddProductModal");
+            await loadStoreProducts(false, false);
+            alert(`✅ تم إضافة "${name}" ونشره مباشرة لصفحة العملاء!`);
+        }
+
         window.addEventListener("DOMContentLoaded", () => {
             buildStoreHierarchyFromCloud(null);
             loadStoreProducts(false);
+
             setInterval(() => {
                 const searchVal = (document.getElementById("searchInput")?.value || "").trim();
-                if (!searchVal && document.getElementById("cartModal")?.style.display !== "flex") {
+                const isModalOpen = Array.from(document.querySelectorAll(".modal-overlay"))
+                    .some(m => m.style.display === "flex");
+                if (!searchVal && !isModalOpen) {
                     loadStoreProducts(false, true);
                 }
-            }, 15000);
+            }, 8000);
+
             document.addEventListener("visibilitychange", () => {
                 if (!document.hidden) {
                     loadStoreProducts(false, true);
                 }
             });
+
+            window.addEventListener("storage", (e) => {
+                if (e.key === "gahiz_lightning_cache") {
+                    loadStoreProducts(false, true);
+                }
+            });
+
+            if (broadcastChannel) {
+                broadcastChannel.onmessage = (ev) => {
+                    if (ev && ev.data && ev.data.type === "PRODUCTS_UPDATED") {
+                        loadStoreProducts(false, true);
+                    }
+                };
+            }
         });
 
         function getAvailableStock(prod) {
@@ -815,14 +853,13 @@
                 if (res.ok) {
                     let data = await res.json();
                     if (Array.isArray(data)) {
-                        allProducts = normalizeProductsArray(data);
+                        allProducts = filterOutBakeryProducts(data);
                     } else if (data && typeof data === "object") {
                         rawCloudSnapshot = data;
-                        categoryAliases = {
-                            ...BUILTIN_ALIASES,
-                            ...(data.categoryAliases && typeof data.categoryAliases === "object" ? data.categoryAliases : {})
-                        };
-                        allProducts = normalizeProductsArray(extractRawProductsFromResponse(data));
+                        if (data.categoryAliases && typeof data.categoryAliases === "object") {
+                            categoryAliases = data.categoryAliases;
+                        }
+                        allProducts = filterOutBakeryProducts(extractRawProductsFromResponse(data));
                         allSales = Array.isArray(data.sales) ? data.sales : [];
                         allCaptains = Array.isArray(data.captains) ? data.captains : [];
                         allCashiers = Array.isArray(data.cashiers) ? data.cashiers : [];
@@ -834,7 +871,10 @@
                         activeWhatsAppGlobal = data.activeWhatsApp || FIXED_WHATSAPP_NUMBER;
                         buildStoreHierarchyFromCloud(data.categoriesTree);
                         try {
-                            localStorage.setItem("gahiz_lightning_cache", JSON.stringify(data));
+                            localStorage.setItem("gahiz_lightning_cache", JSON.stringify({
+                                ...data,
+                                products: allProducts
+                            }));
                         } catch (_) {}
                     }
                 }
@@ -843,11 +883,10 @@
                 if (cached) {
                     try {
                         let cData = JSON.parse(cached);
-                        categoryAliases = {
-                            ...BUILTIN_ALIASES,
-                            ...(cData.categoryAliases && typeof cData.categoryAliases === "object" ? cData.categoryAliases : {})
-                        };
-                        allProducts = normalizeProductsArray(extractRawProductsFromResponse(cData));
+                        if (cData.categoryAliases && typeof cData.categoryAliases === "object") {
+                            categoryAliases = cData.categoryAliases;
+                        }
+                        allProducts = filterOutBakeryProducts(extractRawProductsFromResponse(cData));
                         if (Array.isArray(cData.sales)) allSales = cData.sales;
                         if (Array.isArray(cData.captains)) allCaptains = cData.captains;
                         if (Array.isArray(cData.cashiers)) allCashiers = cData.cashiers;
@@ -958,38 +997,16 @@
 
             for (const [mainCat, subCats] of Object.entries(storeHierarchy)) {
                 let logoUrl = categoryLogos[mainCat] || DEFAULT_IMAGE;
-                let allMainProducts = productsList.filter(p => isProductInMainCategory(p, mainCat));
-                let allSubId = `sub-${mainIndex}-all`;
-
-                let subPillsHtml = `
-                    <button type="button" class="sub-cat-pill active" id="pill-${allSubId}" onclick="toggleSubCategory('${mainIndex}', '${allSubId}', true)">
-                        الكل (${allMainProducts.length})
-                    </button>
-                `;
-
-                let allCardsHtml = "";
-                if (allMainProducts.length > 0) {
-                    allMainProducts.forEach(p => {
-                        let realIndex = allProducts.findIndex(item => item.name === p.name);
-                        allCardsHtml += buildProductCardHtml(p, realIndex, false);
-                    });
-                } else {
-                    allCardsHtml = `<div style="grid-column: 1 / -1; text-align:center; padding:18px; color:var(--text-muted); font-size:14px;">لا توجد منتجات مضافة في هذا القسم حالياً.</div>`;
-                }
-
-                let subContainersHtml = `
-                    <div class="sub-cat-products-container active" id="box-${allSubId}">
-                        <div class="products-grid">${allCardsHtml}</div>
-                    </div>
-                `;
+                let subPillsHtml = "";
+                let subContainersHtml = "";
 
                 subCats.forEach((subCat, subIdx) => {
                     let mappedSub = mapCategory(subCat);
-                    let matchingProducts = allMainProducts.filter(p => resolveProductCategoryValue(p) === mappedSub);
+                    let matchingProducts = productsList.filter(p => mapCategory(p.category) === mappedSub);
                     let countBadge = matchingProducts.length > 0 ? ` (${matchingProducts.length})` : "";
                     let subId = `sub-${mainIndex}-${subIdx}`;
 
-                    subPillsHtml += `<button type="button" class="sub-cat-pill" id="pill-${subId}" onclick="toggleSubCategory('${mainIndex}', '${subId}', false)">${mappedSub}${countBadge}</button>`;
+                    subPillsHtml += `<button type="button" class="sub-cat-pill" id="pill-${subId}" onclick="toggleSubCategory('${mainIndex}', '${subId}')">${mappedSub}${countBadge}</button>`;
 
                     let cardsHtml = "";
                     if (matchingProducts.length > 0) {
@@ -1013,7 +1030,7 @@
                         <div class="main-cat-header" onclick="toggleMainCategory(${mainIndex})">
                             <div class="cat-header-title-wrap">
                                 <img src="${logoUrl}" alt="${mainCat}" class="cat-logo-img">
-                                <span>${mainCat} (${allMainProducts.length})</span>
+                                <span>${mainCat}</span>
                             </div>
                             <span class="main-cat-arrow">▼</span>
                         </div>
@@ -1031,35 +1048,23 @@
 
         function toggleMainCategory(index) {
             let card = document.getElementById(`mainCat-${index}`);
-            if (!card) return;
-            card.classList.toggle("active");
-
-            const hasActiveSub = Array.from(card.querySelectorAll(".sub-cat-products-container"))
-                .some(box => box.classList.contains("active"));
-
-            if (!hasActiveSub) {
-                toggleSubCategory(index, `sub-${index}-all`, true);
-            }
+            if (card) card.classList.toggle("active");
         }
 
-        function toggleSubCategory(mainIndex, subId, isAllTab = false) {
+        function toggleSubCategory(mainIndex, subId) {
             let card = document.getElementById(`mainCat-${mainIndex}`);
             if (!card) return;
 
             let targetBox = document.getElementById(`box-${subId}`);
             let targetPill = document.getElementById(`pill-${subId}`);
+            let wasActive = targetBox && targetBox.classList.contains("active");
 
             card.querySelectorAll(".sub-cat-products-container").forEach(box => box.classList.remove("active"));
             card.querySelectorAll(".sub-cat-pill").forEach(pill => pill.classList.remove("active"));
 
-            if (targetBox && targetPill) {
+            if (!wasActive && targetBox && targetPill) {
                 targetBox.classList.add("active");
                 targetPill.classList.add("active");
-            } else if (!isAllTab) {
-                const fallbackBox = document.getElementById(`box-sub-${mainIndex}-all`);
-                const fallbackPill = document.getElementById(`pill-sub-${mainIndex}-all`);
-                if (fallbackBox) fallbackBox.classList.add("active");
-                if (fallbackPill) fallbackPill.classList.add("active");
             }
         }
 
@@ -1074,7 +1079,7 @@
 
             let filtered = allProducts.filter(p =>
                 (p.name && p.name.toLowerCase().includes(query)) ||
-                (p.category && resolveProductCategoryValue(p).toLowerCase().includes(query))
+                (p.category && mapCategory(p.category).toLowerCase().includes(query))
             );
 
             if (filtered.length === 0) {
@@ -1126,7 +1131,7 @@
                 cart.push({
                     name: prod.name,
                     price: prod.price,
-                    category: resolveProductCategoryValue(prod) || "",
+                    category: mapCategory(prod.category) || "",
                     qty: qty
                 });
             }
@@ -1262,7 +1267,7 @@
                 ...rawCloudSnapshot,
                 categoriesTree: rawCloudSnapshot?.categoriesTree,
                 categoryAliases: categoryAliases,
-                products: allProducts,
+                products: filterOutBakeryProducts(allProducts),
                 sales: allSales,
                 captains: allCaptains,
                 cashiers: allCashiers,
@@ -1284,9 +1289,14 @@
                 ? patchObj.captainRatings
                 : (Array.isArray(base.captainRatings) ? base.captainRatings : (Array.isArray(base.captain_ratings) ? base.captain_ratings : allCaptainRatings));
 
+            const cleanProducts = Array.isArray(patchObj.products)
+                ? filterOutBakeryProducts(patchObj.products)
+                : filterOutBakeryProducts(base.products || allProducts);
+
             const payload = {
                 ...base,
                 ...patchObj,
+                products: cleanProducts,
                 captainRatings: mergedRatings,
                 captain_ratings: mergedRatings
             };
@@ -1336,11 +1346,10 @@
                     let latest = await res.json();
                     if (latest && typeof latest === "object" && !Array.isArray(latest)) {
                         rawCloudSnapshot = latest;
-                        categoryAliases = {
-                            ...BUILTIN_ALIASES,
-                            ...(latest.categoryAliases && typeof latest.categoryAliases === "object" ? latest.categoryAliases : {})
-                        };
-                        const latestProducts = normalizeProductsArray(extractRawProductsFromResponse(latest));
+                        if (latest.categoryAliases && typeof latest.categoryAliases === "object") {
+                            categoryAliases = latest.categoryAliases;
+                        }
+                        const latestProducts = filterOutBakeryProducts(extractRawProductsFromResponse(latest));
                         if (latestProducts.length > 0) {
                             allProducts = latestProducts;
                             buildStoreHierarchyFromCloud(latest.categoriesTree);
