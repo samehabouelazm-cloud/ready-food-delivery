@@ -425,7 +425,6 @@
 
         const BAKERY_MAIN_KEY = "🥐 مخبوزات جاهز Store";
 
-        // مخبوزات جاهز Store وفروعها بدون أي منتجات مسبقة
         const DEFAULT_HIERARCHY_ENTRIES = [
             [
                 "🛒 قسم السوبر ماركت",
@@ -603,14 +602,15 @@
         function normalizeProductsArray(list) {
             if (!Array.isArray(list)) return [];
             return list
-                .filter(p => p && typeof p === "object" && (p.name || p.title))
+                .filter(p => p && typeof p === "object" && (p.name || p.title || p.productName))
                 .filter(p => p.isHidden !== true && p.hidden !== true && p.isAvailable !== false)
-                .map(p => {
-                    const name = String(p.name || p.title || "").trim();
-                    const price = Number(p.price ?? 0);
+                .map((p, idx) => {
+                    const name = String(p.name || p.title || p.productName || "").trim();
+                    const price = Number(String(p.price ?? p.amount ?? 0).replace(/[^\d.]/g, ""));
                     const resolvedCat = resolveProductCategoryValue(p);
                     return {
                         ...p,
+                        id: p.id || `prod-${idx}-${name}`,
                         name,
                         price: Number.isFinite(price) ? price : 0,
                         category: resolvedCat
@@ -794,12 +794,17 @@
         }
 
         async function loadStoreProducts(showAlert = false, silentAuto = false) {
+            let loadedFromCloud = false;
             try {
-                let res = await fetch(API_URL + "?t=" + new Date().getTime(), { cache: "no-store" });
+                let res = await fetch(`${API_URL}?_=${Date.now()}`, {
+                    cache: "no-store",
+                    headers: { "Cache-Control": "no-cache" }
+                });
                 if (res.ok) {
                     let data = await res.json();
                     if (Array.isArray(data)) {
                         allProducts = normalizeProductsArray(data);
+                        loadedFromCloud = true;
                     } else if (data && typeof data === "object") {
                         rawCloudSnapshot = data;
                         categoryAliases = {
@@ -817,6 +822,7 @@
                         }
                         activeWhatsAppGlobal = data.activeWhatsApp || FIXED_WHATSAPP_NUMBER;
                         buildStoreHierarchyFromCloud(data.categoriesTree);
+                        loadedFromCloud = true;
                         try {
                             localStorage.setItem("gahiz_lightning_cache", JSON.stringify(data));
                         } catch (_) {}
@@ -842,13 +848,12 @@
             }
 
             buildStoreHierarchyFromCloud(rawCloudSnapshot?.categoriesTree);
-            const nextFingerprint = JSON.stringify({
-                products: allProducts,
-                hierarchy: storeHierarchy,
-                aliases: categoryAliases
-            });
 
-            if (silentAuto && nextFingerprint === lastSyncedFingerprint) {
+            const nextFingerprint = JSON.stringify(
+                allProducts.map(p => [p.id, p.name, p.price, p.oldPrice, p.category, p.image, p.isOffer, p.stock, p.outOfStock])
+            ) + "|" + JSON.stringify(storeHierarchy);
+
+            if (silentAuto && loadedFromCloud && nextFingerprint === lastSyncedFingerprint) {
                 return;
             }
             lastSyncedFingerprint = nextFingerprint;
@@ -1221,7 +1226,7 @@
             };
 
             try {
-                let res = await fetch(API_URL + "?t=" + new Date().getTime(), { cache: "no-store" });
+                let res = await fetch(`${API_URL}?_=${Date.now()}`, { cache: "no-store" });
                 if (res.ok) {
                     let latest = await res.json();
                     if (latest && typeof latest === "object" && !Array.isArray(latest)) {
@@ -1281,7 +1286,7 @@
             }
 
             try {
-                let res = await fetch(API_URL + "?t=" + new Date().getTime(), { cache: "no-store" });
+                let res = await fetch(`${API_URL}?_=${Date.now()}`, { cache: "no-store" });
                 if (res.ok) {
                     let latest = await res.json();
                     if (latest && typeof latest === "object" && !Array.isArray(latest)) {
