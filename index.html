@@ -528,15 +528,10 @@
         let cart = [];
         let productQuantities = {};
         let storeHierarchy = {};
-        let lastSyncedFingerprint = "";
-
-        const broadcastChannel = typeof BroadcastChannel !== "undefined"
-            ? new BroadcastChannel("gahiz_store_live_sync")
-            : null;
 
         const categoryLogos = {
             "🛒 قسم السوبر ماركت": "https://i.postimg.cc/yNVGCfzD/tswq-mn-alswbr-markt.png",
-            [BAKERY_MAIN_KEY]: BAKERY_LOGO,
+            "🥐 مخبوزات جاهز Store": BAKERY_LOGO,
             "🍗 قسم هابي ميلز (الوجبات والمشويات)": HAPPY_MEALS_LOGO,
             "🍳 قسم فول وطعمية": FOUL_TAMEYA_LOGO,
             "🐟 قسم سمكة مشوية": GRILLED_FISH_LOGO,
@@ -547,75 +542,7 @@
 
         function mapCategory(catName) {
             if (!catName) return "";
-            const trimmed = String(catName).trim();
-            return categoryAliases[trimmed] || BUILTIN_ALIASES[trimmed] || trimmed;
-        }
-
-        function extractRawProductsFromResponse(data) {
-            if (!data) return [];
-            if (Array.isArray(data)) return data;
-            if (Array.isArray(data.products)) return data.products;
-            if (data.products && typeof data.products === "object") return Object.values(data.products);
-            if (data.data && Array.isArray(data.data.products)) return data.data.products;
-            if (data.store && Array.isArray(data.store.products)) return data.store.products;
-            if (Array.isArray(data.items)) return data.items;
-            return [];
-        }
-
-        function resolveProductCategoryValue(prod) {
-            if (!prod || typeof prod !== "object") return "";
-            const rawCat = String(
-                prod.category ?? prod.mainCategory ?? prod.main_category ?? prod.section ?? prod.dept ?? ""
-            ).trim();
-            const rawSub = String(
-                prod.subCategory ?? prod.subcategory ?? prod.sub_category ?? prod.subSection ?? prod.type ?? ""
-            ).trim();
-
-            const mappedCat = mapCategory(rawCat);
-            const mappedSub = mapCategory(rawSub);
-
-            if (rawSub && mappedSub !== rawSub) {
-                return mappedSub;
-            }
-
-            if (mappedCat === BAKERY_MAIN_KEY || rawCat.includes("مخبوزات") || rawCat.includes("المبوزات")) {
-                if (rawSub) {
-                    const combined = `مخبوزات جاهز Store - ${rawSub}`;
-                    const mappedCombined = mapCategory(combined);
-                    if (mappedCombined && mappedCombined !== combined) return mappedCombined;
-
-                    const bakerySubs = storeHierarchy[BAKERY_MAIN_KEY] || [];
-                    const matchedExistingSub = bakerySubs.find(
-                        s => s === rawSub || s.endsWith(`- ${rawSub}`) || s.includes(rawSub)
-                    );
-                    if (matchedExistingSub) return matchedExistingSub;
-
-                    return rawSub;
-                }
-                return BAKERY_MAIN_KEY;
-            }
-
-            if (rawSub && mappedSub) return mappedSub;
-            return mappedCat || rawCat;
-        }
-
-        function normalizeProductsArray(list) {
-            if (!Array.isArray(list)) return [];
-            return list
-                .filter(p => p && typeof p === "object" && (p.name || p.title || p.productName))
-                .filter(p => p.isHidden !== true && p.hidden !== true && p.isAvailable !== false)
-                .map((p, idx) => {
-                    const name = String(p.name || p.title || p.productName || "").trim();
-                    const price = Number(String(p.price ?? p.amount ?? 0).replace(/[^\d.]/g, ""));
-                    const resolvedCat = resolveProductCategoryValue(p);
-                    return {
-                        ...p,
-                        id: p.id || `prod-${idx}-${name}`,
-                        name,
-                        price: Number.isFinite(price) ? price : 0,
-                        category: resolvedCat
-                    };
-                });
+            return categoryAliases[catName] || catName;
         }
 
         function buildStoreHierarchyFromCloud(treeFromCloud) {
@@ -667,93 +594,91 @@
             storeHierarchy = Object.fromEntries(entries);
 
             allProducts.forEach(p => {
-                if (p) {
-                    p.category = resolveProductCategoryValue(p);
+                if (p && p.category) {
+                    p.category = mapCategory(p.category);
                 }
             });
         }
 
-        function captureUiState() {
-            const activeMainIndices = [];
-            const activeSubByMain = {};
-            document.querySelectorAll(".main-cat-card[id^='mainCat-']").forEach(card => {
-                const idx = card.id.replace("mainCat-", "");
-                if (card.classList.contains("active")) {
-                    activeMainIndices.push(idx);
+        function applyCloudPayloadToStore(data) {
+            if (!data) return;
+            if (Array.isArray(data)) {
+                allProducts = data;
+            } else if (typeof data === 'object') {
+                rawCloudSnapshot = data;
+                if (data.categoryAliases && typeof data.categoryAliases === 'object') {
+                    categoryAliases = { ...BUILTIN_ALIASES, ...data.categoryAliases };
                 }
-                const activePill = card.querySelector(".sub-cat-pill.active");
-                if (activePill && activePill.id) {
-                    activeSubByMain[idx] = activePill.id.replace("pill-", "");
+                if (Array.isArray(data.products)) allProducts = data.products;
+                if (Array.isArray(data.sales)) allSales = data.sales;
+                if (Array.isArray(data.captains)) allCaptains = data.captains;
+                if (Array.isArray(data.cashiers)) allCashiers = data.cashiers;
+                if (Array.isArray(data.captainRatings)) {
+                    allCaptainRatings = data.captainRatings;
+                } else if (Array.isArray(data.captain_ratings)) {
+                    allCaptainRatings = data.captain_ratings;
                 }
-            });
-            return { activeMainIndices, activeSubByMain };
+                activeWhatsAppGlobal = data.activeWhatsApp || FIXED_WHATSAPP_NUMBER;
+                buildStoreHierarchyFromCloud(data.categoriesTree);
+            }
+            buildStoreHierarchyFromCloud(rawCloudSnapshot?.categoriesTree);
+            populateCaptainsDatalist();
+            renderDailyOffers();
+            renderAccordionStore(allProducts);
         }
 
-        function restoreUiState(state) {
-            if (!state) return;
-            (state.activeMainIndices || []).forEach(idx => {
-                const card = document.getElementById(`mainCat-${idx}`);
-                if (card) card.classList.add("active");
-            });
-            Object.entries(state.activeSubByMain || {}).forEach(([idx, subId]) => {
-                const box = document.getElementById(`box-${subId}`);
-                const pill = document.getElementById(`pill-${subId}`);
-                const card = document.getElementById(`mainCat-${idx}`);
-                if (card && box && pill) {
-                    card.querySelectorAll(".sub-cat-products-container").forEach(b => b.classList.remove("active"));
-                    card.querySelectorAll(".sub-cat-pill").forEach(p => p.classList.remove("active"));
-                    box.classList.add("active");
-                    pill.classList.add("active");
+        function syncFromLocalCacheImmediately() {
+            try {
+                const cached = localStorage.getItem('gahiz_lightning_cache');
+                if (!cached) return false;
+                const parsed = JSON.parse(cached);
+                if (parsed && typeof parsed === 'object') {
+                    applyCloudPayloadToStore(parsed);
+                    return true;
                 }
-            });
+            } catch (_) {}
+            return false;
         }
 
-        window.addEventListener("DOMContentLoaded", () => {
+        window.addEventListener('DOMContentLoaded', () => {
             buildStoreHierarchyFromCloud(null);
+            syncFromLocalCacheImmediately();
             loadStoreProducts(false);
+        });
 
-            setInterval(() => {
-                const searchVal = (document.getElementById("searchInput")?.value || "").trim();
-                const isModalOpen = Array.from(document.querySelectorAll(".modal-overlay"))
-                    .some(m => m.style.display === "flex");
-                if (!searchVal && !isModalOpen) {
-                    loadStoreProducts(false, true);
+        if (typeof BroadcastChannel !== "undefined") {
+            const storeSyncChannel = new BroadcastChannel("gahiz_store_live_sync");
+            storeSyncChannel.onmessage = (event) => {
+                if (event?.data?.type === "PRODUCTS_UPDATED") {
+                    syncFromLocalCacheImmediately();
+                    loadStoreProducts(false);
                 }
-            }, 5000);
+            };
+        }
 
-            document.addEventListener("visibilitychange", () => {
-                if (!document.hidden) {
-                    loadStoreProducts(false, true);
-                }
-            });
+        window.addEventListener("storage", (e) => {
+            if (e.key === "gahiz_lightning_cache" || e.key === "ready_products") {
+                syncFromLocalCacheImmediately();
+                loadStoreProducts(false);
+            }
+        });
 
-            window.addEventListener("focus", () => {
-                loadStoreProducts(false, true);
-            });
+        window.addEventListener("focus", () => {
+            syncFromLocalCacheImmediately();
+            loadStoreProducts(false);
+        });
 
-            window.addEventListener("pageshow", () => {
-                loadStoreProducts(false, true);
-            });
-
-            window.addEventListener("storage", (e) => {
-                if (e.key === "gahiz_lightning_cache") {
-                    loadStoreProducts(false, true);
-                }
-            });
-
-            if (broadcastChannel) {
-                broadcastChannel.onmessage = (ev) => {
-                    if (ev && ev.data && ev.data.type === "PRODUCTS_UPDATED") {
-                        loadStoreProducts(false, true);
-                    }
-                };
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) {
+                syncFromLocalCacheImmediately();
+                loadStoreProducts(false);
             }
         });
 
         function getAvailableStock(prod) {
-            if (!prod || typeof prod !== "object") return Infinity;
+            if (!prod || typeof prod !== 'object') return Infinity;
             if (prod.outOfStock) return 0;
-            if (prod.stock === undefined || prod.stock === null || prod.stock === "") return Infinity;
+            if (prod.stock === undefined || prod.stock === null || prod.stock === '') return Infinity;
             const n = Number(prod.stock);
             return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : Infinity;
         }
@@ -763,33 +688,33 @@
         }
 
         function getDeliveryFee() {
-            let areaSelect = document.getElementById("outsideAreaKm");
+            let areaSelect = document.getElementById('outsideAreaKm');
             return areaSelect ? parseInt(areaSelect.value) || 20 : 20;
         }
 
         function updateDeliveryFee() {
             let fee = getDeliveryFee();
-            let feeDisplay = document.getElementById("deliveryFeeDisplay");
-            if (feeDisplay) feeDisplay.innerText = fee + " ج.م";
-            if (document.getElementById("cartModal").style.display === "flex") {
+            let feeDisplay = document.getElementById('deliveryFeeDisplay');
+            if (feeDisplay) feeDisplay.innerText = fee + ' ج.م';
+            if (document.getElementById('cartModal').style.display === 'flex') {
                 renderCartTotals();
             }
         }
 
         function checkPaymentMethod() {
-            let payMethod = document.getElementById("payMethod").value;
-            let infoBox = document.getElementById("paymentInfoBox");
-            let walletSpan = document.getElementById("dynamicWalletNumber");
+            let payMethod = document.getElementById('payMethod').value;
+            let infoBox = document.getElementById('paymentInfoBox');
+            let walletSpan = document.getElementById('dynamicWalletNumber');
             let targetWallet = FIXED_WHATSAPP_NUMBER;
-            let hasHappyMeals = cart.some(item => (item.category && item.category.includes("هابي ميلز")) || (item.name && item.name.includes("هابي ميلز")));
+            let hasHappyMeals = cart.some(item => (item.category && item.category.includes('هابي ميلز')) || (item.name && item.name.includes('هابي ميلز')));
 
             if (hasHappyMeals && allCashiers.length > 0) {
-                let cashier = allCashiers.find(c => c.section && c.section.includes("هابي ميلز"));
+                let cashier = allCashiers.find(c => c.section && c.section.includes('هابي ميلز'));
                 if (cashier && cashier.walletAccount) targetWallet = cashier.walletAccount;
             }
 
             if (walletSpan) walletSpan.innerText = targetWallet;
-            infoBox.style.display = payMethod.includes("فودافون كاش") || payMethod.includes("انستا باي") ? "block" : "none";
+            infoBox.style.display = payMethod.includes('فودافون كاش') || payMethod.includes('انستا باي') ? 'block' : 'none';
         }
 
         function populateCaptainsDatalist() {
@@ -801,78 +726,26 @@
             dl.innerHTML = Array.from(names).map(n => `<option value="${n}"></option>`).join("");
         }
 
-        async function loadStoreProducts(showAlert = false, silentAuto = false) {
-            let loadedFromCloud = false;
+        async function loadStoreProducts(showAlert = false) {
             try {
-                let res = await fetch(`${API_URL}?_=${Date.now()}`, {
+                let res = await fetch(API_URL + "?t=" + new Date().getTime(), {
                     cache: "no-store",
                     headers: { "Cache-Control": "no-cache" }
                 });
                 if (res.ok) {
                     let data = await res.json();
-                    if (Array.isArray(data)) {
-                        allProducts = normalizeProductsArray(data);
-                        loadedFromCloud = true;
-                    } else if (data && typeof data === "object") {
-                        rawCloudSnapshot = data;
-                        categoryAliases = {
-                            ...BUILTIN_ALIASES,
-                            ...(data.categoryAliases && typeof data.categoryAliases === "object" ? data.categoryAliases : {})
-                        };
-                        allProducts = normalizeProductsArray(extractRawProductsFromResponse(data));
-                        allSales = Array.isArray(data.sales) ? data.sales : [];
-                        allCaptains = Array.isArray(data.captains) ? data.captains : [];
-                        allCashiers = Array.isArray(data.cashiers) ? data.cashiers : [];
-                        if (Array.isArray(data.captainRatings)) {
-                            allCaptainRatings = data.captainRatings;
-                        } else if (Array.isArray(data.captain_ratings)) {
-                            allCaptainRatings = data.captain_ratings;
-                        }
-                        activeWhatsAppGlobal = data.activeWhatsApp || FIXED_WHATSAPP_NUMBER;
-                        buildStoreHierarchyFromCloud(data.categoriesTree);
-                        loadedFromCloud = true;
+                    applyCloudPayloadToStore(data);
+                    if (data && typeof data === 'object' && !Array.isArray(data)) {
                         try {
-                            localStorage.setItem("gahiz_lightning_cache", JSON.stringify(data));
+                            localStorage.setItem('gahiz_lightning_cache', JSON.stringify(data));
                         } catch (_) {}
                     }
                 }
             } catch (e) {
-                let cached = localStorage.getItem("gahiz_lightning_cache");
-                if (cached) {
-                    try {
-                        let cData = JSON.parse(cached);
-                        categoryAliases = {
-                            ...BUILTIN_ALIASES,
-                            ...(cData.categoryAliases && typeof cData.categoryAliases === "object" ? cData.categoryAliases : {})
-                        };
-                        allProducts = normalizeProductsArray(extractRawProductsFromResponse(cData));
-                        if (Array.isArray(cData.sales)) allSales = cData.sales;
-                        if (Array.isArray(cData.captains)) allCaptains = cData.captains;
-                        if (Array.isArray(cData.cashiers)) allCashiers = cData.cashiers;
-                        if (Array.isArray(cData.captainRatings)) allCaptainRatings = cData.captainRatings;
-                        buildStoreHierarchyFromCloud(cData.categoriesTree);
-                    } catch (_) {}
-                }
+                syncFromLocalCacheImmediately();
             }
 
-            buildStoreHierarchyFromCloud(rawCloudSnapshot?.categoriesTree);
-
-            const nextFingerprint = JSON.stringify(
-                allProducts.map(p => [p.id, p.name, p.price, p.oldPrice, p.category, p.image, p.isOffer, p.stock, p.outOfStock])
-            ) + "|" + JSON.stringify(storeHierarchy);
-
-            if (silentAuto && loadedFromCloud && nextFingerprint === lastSyncedFingerprint) {
-                return;
-            }
-            lastSyncedFingerprint = nextFingerprint;
-
-            const uiState = captureUiState();
-            populateCaptainsDatalist();
-            renderDailyOffers();
-            renderAccordionStore(allProducts);
-            restoreUiState(uiState);
-
-            if (showAlert) alert("✅ تم تحديث الأقسام والمنتجات بنجاح!");
+            if (showAlert) alert('✅ تم تحديث الأقسام والمنتجات بنجاح!');
         }
 
         function changeProdQty(index, delta) {
@@ -895,25 +768,25 @@
         function buildProductCardHtml(p, realIndex, isOfferCard = false) {
             let outStock = isProductOutOfStock(p);
             let maxStock = getAvailableStock(p);
-            let oldPriceHtml = p.oldPrice ? `<span style="text-decoration:line-through; color:var(--text-muted); font-size:12px; margin-right:5px;">${p.oldPrice} ج.م</span>` : "";
+            let oldPriceHtml = p.oldPrice ? `<span style="text-decoration:line-through; color:var(--text-muted); font-size:12px; margin-right:5px;">${p.oldPrice} ج.م</span>` : '';
             let qty = productQuantities[realIndex] || 1;
             if (!outStock && Number.isFinite(maxStock) && qty > maxStock) {
                 qty = Math.max(1, maxStock);
                 productQuantities[realIndex] = qty;
             }
-            let disabledAttr = outStock ? "disabled" : "";
-            let btnText = outStock ? "نفذت الكمية ❌" : "أضف إلى السلة 🛒";
+            let disabledAttr = outStock ? 'disabled' : '';
+            let btnText = outStock ? 'نفذت الكمية ❌' : 'أضف إلى السلة 🛒';
             let stockBadgeHtml = outStock
                 ? `<div style="font-size:11px; font-weight:800; color:#dc2626; margin-bottom:6px;">نفذت الكمية</div>`
                 : (Number.isFinite(maxStock)
                     ? `<div style="font-size:11px; font-weight:700; color:#0284c7; margin-bottom:6px;">المتاح: ${maxStock}</div>`
-                    : "");
+                    : '');
 
             return `
                 <div class="product-card">
                     <div class="product-img-wrapper"><img src="${p.image || DEFAULT_IMAGE}" alt="${p.name}" loading="lazy"></div>
                     <div>
-                        <div class="product-title">${p.name} ${isOfferCard ? "🔥" : ""}</div>
+                        <div class="product-title">${p.name} ${isOfferCard ? '🔥' : ''}</div>
                         <div class="product-price">${p.price} ج.م ${oldPriceHtml}</div>
                         ${stockBadgeHtml}
                     </div>
@@ -930,17 +803,17 @@
         }
 
         function renderDailyOffers() {
-            let section = document.getElementById("dailyOffersSection");
-            let grid = document.getElementById("dailyOffersGrid");
+            let section = document.getElementById('dailyOffersSection');
+            let grid = document.getElementById('dailyOffersGrid');
             let offers = allProducts.filter(p => p.isOffer === true && !isProductOutOfStock(p));
 
             if (offers.length === 0) {
-                section.style.display = "none";
+                section.style.display = 'none';
                 return;
             }
 
-            section.style.display = "block";
-            let html = "";
+            section.style.display = 'block';
+            let html = '';
             offers.forEach(p => {
                 let realIndex = allProducts.findIndex(item => item.name === p.name);
                 html += buildProductCardHtml(p, realIndex, true);
@@ -949,24 +822,24 @@
         }
 
         function renderAccordionStore(productsList) {
-            let container = document.getElementById("accordionContainer");
-            let html = "";
+            let container = document.getElementById('accordionContainer');
+            let html = '';
             let mainIndex = 0;
 
             for (const [mainCat, subCats] of Object.entries(storeHierarchy)) {
                 let logoUrl = categoryLogos[mainCat] || DEFAULT_IMAGE;
-                let subPillsHtml = "";
-                let subContainersHtml = "";
+                let subPillsHtml = '';
+                let subContainersHtml = '';
 
                 subCats.forEach((subCat, subIdx) => {
                     let mappedSub = mapCategory(subCat);
-                    let matchingProducts = productsList.filter(p => resolveProductCategoryValue(p) === mappedSub);
-                    let countBadge = matchingProducts.length > 0 ? ` (${matchingProducts.length})` : "";
+                    let matchingProducts = productsList.filter(p => mapCategory(p.category) === mappedSub);
+                    let countBadge = matchingProducts.length > 0 ? ` (${matchingProducts.length})` : '';
                     let subId = `sub-${mainIndex}-${subIdx}`;
 
                     subPillsHtml += `<button type="button" class="sub-cat-pill" id="pill-${subId}" onclick="toggleSubCategory('${mainIndex}', '${subId}')">${mappedSub}${countBadge}</button>`;
 
-                    let cardsHtml = "";
+                    let cardsHtml = '';
                     if (matchingProducts.length > 0) {
                         matchingProducts.forEach(p => {
                             let realIndex = allProducts.findIndex(item => item.name === p.name);
@@ -1006,7 +879,7 @@
 
         function toggleMainCategory(index) {
             let card = document.getElementById(`mainCat-${index}`);
-            if (card) card.classList.toggle("active");
+            if (card) card.classList.toggle('active');
         }
 
         function toggleSubCategory(mainIndex, subId) {
@@ -1015,20 +888,20 @@
 
             let targetBox = document.getElementById(`box-${subId}`);
             let targetPill = document.getElementById(`pill-${subId}`);
-            let wasActive = targetBox && targetBox.classList.contains("active");
+            let wasActive = targetBox && targetBox.classList.contains('active');
 
-            card.querySelectorAll(".sub-cat-products-container").forEach(box => box.classList.remove("active"));
-            card.querySelectorAll(".sub-cat-pill").forEach(pill => pill.classList.remove("active"));
+            card.querySelectorAll('.sub-cat-products-container').forEach(box => box.classList.remove('active'));
+            card.querySelectorAll('.sub-cat-pill').forEach(pill => pill.classList.remove('active'));
 
             if (!wasActive && targetBox && targetPill) {
-                targetBox.classList.add("active");
-                targetPill.classList.add("active");
+                targetBox.classList.add('active');
+                targetPill.classList.add('active');
             }
         }
 
         function searchStoreProducts() {
-            let query = document.getElementById("searchInput").value.trim().toLowerCase();
-            let container = document.getElementById("accordionContainer");
+            let query = document.getElementById('searchInput').value.trim().toLowerCase();
+            let container = document.getElementById('accordionContainer');
 
             if (!query) {
                 renderAccordionStore(allProducts);
@@ -1037,7 +910,7 @@
 
             let filtered = allProducts.filter(p =>
                 (p.name && p.name.toLowerCase().includes(query)) ||
-                (p.category && resolveProductCategoryValue(p).toLowerCase().includes(query))
+                (p.category && mapCategory(p.category).toLowerCase().includes(query))
             );
 
             if (filtered.length === 0) {
@@ -1045,7 +918,7 @@
                 return;
             }
 
-            let cardsHtml = "";
+            let cardsHtml = '';
             filtered.forEach(p => {
                 let realIndex = allProducts.findIndex(item => item.name === p.name);
                 cardsHtml += buildProductCardHtml(p, realIndex, false);
@@ -1066,7 +939,7 @@
         function addToCart(index) {
             let prod = allProducts[index];
             if (!prod || isProductOutOfStock(prod)) {
-                alert("⚠️ عذراً، نفدت الكمية المتوفرة من هذا المنتج حالياً.");
+                alert('⚠️ عذراً، نفدت الكمية المتوفرة من هذا المنتج حالياً.');
                 return;
             }
             let maxStock = getAvailableStock(prod);
@@ -1089,7 +962,7 @@
                 cart.push({
                     name: prod.name,
                     price: prod.price,
-                    category: resolveProductCategoryValue(prod) || "",
+                    category: mapCategory(prod.category) || '',
                     qty: qty
                 });
             }
@@ -1101,19 +974,19 @@
 
         function updateCartBadge() {
             let totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
-            document.getElementById("cartCount").innerText = totalCount;
+            document.getElementById('cartCount').innerText = totalCount;
         }
 
         function openCart() {
-            let list = document.getElementById("cartItemsList");
+            let list = document.getElementById('cartItemsList');
             if (cart.length === 0) {
                 list.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted);">السلة فارغة حالياً.</div>`;
             } else {
-                let html = "";
+                let html = '';
                 cart.forEach((item, idx) => {
                     let prod = allProducts.find(p => p && p.name === item.name);
                     let maxStock = getAvailableStock(prod);
-                    let stockNote = Number.isFinite(maxStock) ? `<div style="font-size:11px; color:#0284c7; font-weight:700;">المتاح: ${maxStock}</div>` : "";
+                    let stockNote = Number.isFinite(maxStock) ? `<div style="font-size:11px; color:#0284c7; font-weight:700;">المتاح: ${maxStock}</div>` : '';
                     html += `
                         <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #f1f5f9; gap:8px;">
                             <div>
@@ -1133,7 +1006,7 @@
                 list.innerHTML = html;
             }
             renderCartTotals();
-            document.getElementById("cartModal").style.display = "flex";
+            document.getElementById('cartModal').style.display = 'flex';
         }
 
         function updateCartItemQty(idx, delta) {
@@ -1169,9 +1042,9 @@
             let sub = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
             let fee = cart.length > 0 ? getDeliveryFee() : 0;
             let total = sub + fee;
-            document.getElementById("subTotal").innerText = sub + " ج.م";
-            document.getElementById("deliveryFeeDisplay").innerText = fee + " ج.م";
-            document.getElementById("grandTotal").innerText = total + " ج.م";
+            document.getElementById('subTotal').innerText = sub + ' ج.م';
+            document.getElementById('deliveryFeeDisplay').innerText = fee + ' ج.م';
+            document.getElementById('grandTotal').innerText = total + ' ج.م';
         }
 
         function validateCartStockAgainstProducts(productsSource = allProducts) {
@@ -1189,35 +1062,35 @@
 
         function goToCheckout() {
             if (cart.length === 0) {
-                alert("⚠️ السلة فارغة، أضف منتجات أولاً!");
+                alert('⚠️ السلة فارغة، أضف منتجات أولاً!');
                 return;
             }
             if (!validateCartStockAgainstProducts(allProducts)) {
                 openCart();
                 return;
             }
-            closeModal("cartModal");
+            closeModal('cartModal');
             checkPaymentMethod();
-            document.getElementById("checkoutModal").style.display = "flex";
+            document.getElementById('checkoutModal').style.display = 'flex';
         }
 
         function openCaptainModal() {
-            document.getElementById("captainModal").style.display = "flex";
+            document.getElementById('captainModal').style.display = 'flex';
         }
 
         function openCustomOrderModal() {
-            document.getElementById("customOrderModal").style.display = "flex";
+            document.getElementById('customOrderModal').style.display = 'flex';
         }
 
         function closeModal(id) {
             let el = document.getElementById(id);
-            if (el) el.style.display = "none";
+            if (el) el.style.display = 'none';
         }
 
         function sendWhatsAppMessage(text) {
             let targetNum = activeWhatsAppGlobal || FIXED_WHATSAPP_NUMBER;
             let url = `https://wa.me/${targetNum}?text=${encodeURIComponent(text)}`;
-            window.open(url, "_blank");
+            window.open(url, '_blank');
         }
 
         async function pushMergedCloudData(patchObj) {
@@ -1234,10 +1107,10 @@
             };
 
             try {
-                let res = await fetch(`${API_URL}?_=${Date.now()}`, { cache: "no-store" });
+                let res = await fetch(API_URL + "?t=" + new Date().getTime(), { cache: "no-store" });
                 if (res.ok) {
                     let latest = await res.json();
-                    if (latest && typeof latest === "object" && !Array.isArray(latest)) {
+                    if (latest && typeof latest === 'object' && !Array.isArray(latest)) {
                         base = { ...base, ...latest };
                     }
                 }
@@ -1256,61 +1129,59 @@
 
             rawCloudSnapshot = payload;
             try {
-                localStorage.setItem("gahiz_lightning_cache", JSON.stringify(payload));
+                localStorage.setItem('gahiz_lightning_cache', JSON.stringify(payload));
             } catch (_) {}
 
             try {
                 await fetch(API_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
             } catch (_) {}
         }
 
         async function submitOrderToWhatsApp() {
-            let name = document.getElementById("custName").value.trim();
-            let phone = document.getElementById("custPhone").value.trim();
-            let address = document.getElementById("custAddress").value.trim();
-            let areaSelect = document.getElementById("outsideAreaKm");
+            let name = document.getElementById('custName').value.trim();
+            let phone = document.getElementById('custPhone').value.trim();
+            let address = document.getElementById('custAddress').value.trim();
+            let areaSelect = document.getElementById('outsideAreaKm');
             let areaText = areaSelect.options[areaSelect.selectedIndex].text;
             let fee = getDeliveryFee();
-            let payMethod = document.getElementById("payMethod").value;
+            let payMethod = document.getElementById('payMethod').value;
 
             if (!name || !phone || !address) {
-                alert("⚠️ يرجى إدخال الاسم ورقم الجوال والعنوان بالكامل.");
+                alert('⚠️ يرجى إدخال الاسم ورقم الجوال والعنوان بالكامل.');
                 return;
             }
 
             if (cart.length === 0) {
-                alert("⚠️ السلة فارغة، أضف منتجات أولاً!");
+                alert('⚠️ السلة فارغة، أضف منتجات أولاً!');
                 return;
             }
 
             if (!validateCartStockAgainstProducts(allProducts)) {
-                closeModal("checkoutModal");
+                closeModal('checkoutModal');
                 openCart();
                 return;
             }
 
             try {
-                let res = await fetch(`${API_URL}?_=${Date.now()}`, { cache: "no-store" });
+                let res = await fetch(API_URL + "?t=" + new Date().getTime(), { cache: "no-store" });
                 if (res.ok) {
                     let latest = await res.json();
-                    if (latest && typeof latest === "object" && !Array.isArray(latest)) {
+                    if (latest && typeof latest === 'object' && !Array.isArray(latest)) {
                         rawCloudSnapshot = latest;
-                        categoryAliases = {
-                            ...BUILTIN_ALIASES,
-                            ...(latest.categoryAliases && typeof latest.categoryAliases === "object" ? latest.categoryAliases : {})
-                        };
-                        const latestProducts = normalizeProductsArray(extractRawProductsFromResponse(latest));
-                        if (latestProducts.length > 0) {
-                            allProducts = latestProducts;
+                        if (latest.categoryAliases && typeof latest.categoryAliases === 'object') {
+                            categoryAliases = latest.categoryAliases;
+                        }
+                        if (Array.isArray(latest.products) && latest.products.length > 0) {
+                            allProducts = latest.products;
                             buildStoreHierarchyFromCloud(latest.categoriesTree);
                             if (!validateCartStockAgainstProducts(allProducts)) {
                                 renderDailyOffers();
                                 renderAccordionStore(allProducts);
-                                closeModal("checkoutModal");
+                                closeModal('checkoutModal');
                                 openCart();
                                 return;
                             }
@@ -1324,7 +1195,7 @@
             let grandTotal = subTotal + fee;
             let orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
 
-            let itemsLines = cart.map(i => `• ${i.name} (×${i.qty}) - ${i.price * i.qty} ج.م`).join("\n");
+            let itemsLines = cart.map(i => `• ${i.name} (×${i.qty}) - ${i.price * i.qty} ج.م`).join('\n');
             let msg = `🛒 *طلب جديد من منصة جاهز - رقم #${orderId}*\n\n` +
                       `👤 *العميل:* ${name}\n` +
                       `📞 *الهاتف:* ${phone}\n` +
@@ -1358,42 +1229,42 @@
 
             cart = [];
             updateCartBadge();
-            closeModal("checkoutModal");
+            closeModal('checkoutModal');
             sendWhatsAppMessage(msg);
         }
 
         function submitCaptainToWhatsApp() {
-            let name = document.getElementById("capName").value.trim();
-            let phone = document.getElementById("capPhone").value.trim();
-            let vf = document.getElementById("capVodafoneCash").value.trim();
-            let insta = document.getElementById("capInstaPay").value.trim();
-            let addr = document.getElementById("capAddress").value.trim();
+            let name = document.getElementById('capName').value.trim();
+            let phone = document.getElementById('capPhone').value.trim();
+            let vf = document.getElementById('capVodafoneCash').value.trim();
+            let insta = document.getElementById('capInstaPay').value.trim();
+            let addr = document.getElementById('capAddress').value.trim();
 
             if (!name || !phone) {
-                alert("⚠️ يرجى إدخال اسم الكابتن ورقم الموبايل.");
+                alert('⚠️ يرجى إدخال اسم الكابتن ورقم الموبايل.');
                 return;
             }
 
             let msg = `🛵 *طلب انضمام كابتن جديد - جاهز*\n\n` +
                       `👤 *الاسم:* ${name}\n` +
                       `📞 *الموبايل:* ${phone}\n` +
-                      `📱 *فودافون كاش:* ${vf || "غير محدد"}\n` +
-                      `💳 *إنستا باي:* ${insta || "غير محدد"}\n` +
-                      `📍 *المنطقة/العنوان:* ${addr || "غير محدد"}`;
+                      `📱 *فودافون كاش:* ${vf || 'غير محدد'}\n` +
+                      `💳 *إنستا باي:* ${insta || 'غير محدد'}\n` +
+                      `📍 *المنطقة/العنوان:* ${addr || 'غير محدد'}`;
 
-            closeModal("captainModal");
+            closeModal('captainModal');
             sendWhatsAppMessage(msg);
         }
 
         function submitCustomOrderToWhatsApp() {
-            let name = document.getElementById("customName").value.trim();
-            let phone = document.getElementById("customPhone").value.trim();
-            let details = document.getElementById("customDetails").value.trim();
-            let zone = document.getElementById("customExternalZoneSelect").value;
-            let addr = document.getElementById("customAddress").value.trim();
+            let name = document.getElementById('customName').value.trim();
+            let phone = document.getElementById('customPhone').value.trim();
+            let details = document.getElementById('customDetails').value.trim();
+            let zone = document.getElementById('customExternalZoneSelect').value;
+            let addr = document.getElementById('customAddress').value.trim();
 
             if (!name || !phone || !details) {
-                alert("⚠️ يرجى إدخال الاسم ورقم الجوال وتفاصيل الطلب.");
+                alert('⚠️ يرجى إدخال الاسم ورقم الجوال وتفاصيل الطلب.');
                 return;
             }
 
@@ -1401,10 +1272,10 @@
                       `👤 *العميل:* ${name}\n` +
                       `📞 *الهاتف:* ${phone}\n` +
                       `📍 *المنطقة:* ${zone}\n` +
-                      `🏠 *العنوان:* ${addr || "غير محدد"}\n\n` +
+                      `🏠 *العنوان:* ${addr || 'غير محدد'}\n\n` +
                       `📝 *التفاصيل:*\n${details}`;
 
-            closeModal("customOrderModal");
+            closeModal('customOrderModal');
             sendWhatsAppMessage(msg);
         }
 
