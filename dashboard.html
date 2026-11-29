@@ -1228,11 +1228,16 @@
         const AUTH_SESSION_KEY = "gahiz_admin_auth_v2";
         const ADMIN_KPI_STORAGE_KEY = "gahiz_admin_kpi_overrides_v1";
 
+        const broadcastChannel = typeof BroadcastChannel !== "undefined"
+            ? new BroadcastChannel("gahiz_store_live_sync")
+            : null;
+
         let isAdminAuthenticated = false;
         let activeAdminHash = "";
+        let cloudSnapshot = {};
 
         let allProducts = [
-            { name: "زيت عافية ذرة 800 مل", price: 95, cost: 80, oldPrice: 105, stock: 100, initialStock: 100, category: "سوبر ماركت - الزيت", image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500", outOfStock: false, isOffer: true }, 
+            { name: "زيت عافية ذرة 800 مل", price: 95, cost: 80, oldPrice: 105, stock: 100, initialStock: 100, category: "سوبر ماركت - الزيت", image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500", outOfStock: false, isOffer: true },
             { name: "زيت سلاست عباد الشمس 1 لتر", price: 75, cost: 65, oldPrice: 85, stock: 100, initialStock: 100, category: "سوبر ماركت - الزيت", image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500", outOfStock: false, isOffer: false },
             { name: "سمنة روابي / عبلة 1.5 كيلو", price: 135, cost: 115, oldPrice: 150, stock: 100, initialStock: 100, category: "سوبر ماركت - السمن", image: "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=500", outOfStock: false, isOffer: false },
             { name: "سكر الأبيض الممتلز 1 كجم", price: 35, cost: 30, oldPrice: 40, stock: 100, initialStock: 100, category: "سوبر ماركت - الشاي والسكر", image: "https://images.unsplash.com/photo-1581441363689-1f3c3c5db3cb?w=500", outOfStock: false, isOffer: false },
@@ -2047,6 +2052,7 @@
                 : stockQty;
 
             const prodObj = {
+                id: existingProd?.id || ("PRD-" + Date.now() + "-" + Math.floor(Math.random() * 1000)),
                 name,
                 price,
                 cost: isNaN(cost) ? Math.round(price * 0.78) : cost,
@@ -2334,6 +2340,7 @@
                     if (Array.isArray(data)) {
                         allProducts = data;
                     } else if (data && typeof data === 'object') {
+                        cloudSnapshot = data;
                         if (Array.isArray(data.products) && data.products.length > 0) allProducts = data.products;
                         if (Array.isArray(data.sales)) allSales = data.sales;
                         if (Array.isArray(data.captains) && data.captains.length > 0) allCaptains = data.captains;
@@ -2371,19 +2378,25 @@
                     if (anyStockDeducted) {
                         await pushCloudState();
                     }
-                    localStorage.setItem('gahiz_lightning_cache', JSON.stringify({
-                        products: allProducts,
-                        sales: allSales,
-                        captains: allCaptains,
-                        cashiers: allCashiers,
-                        captainRatings: allCaptainRatings
-                    }));
+                    try {
+                        localStorage.setItem('gahiz_lightning_cache', JSON.stringify({
+                            ...(cloudSnapshot && typeof cloudSnapshot === 'object' ? cloudSnapshot : {}),
+                            products: allProducts,
+                            sales: allSales,
+                            captains: allCaptains,
+                            cashiers: allCashiers,
+                            captainRatings: allCaptainRatings,
+                            captain_ratings: allCaptainRatings,
+                            lastUpdatedAt: Date.now()
+                        }));
+                    } catch (_) {}
                 }
             } catch (_) {
                 const cached = localStorage.getItem('gahiz_lightning_cache');
                 if (cached) {
                     try {
                         const c = JSON.parse(cached);
+                        if (c && typeof c === 'object') cloudSnapshot = c;
                         if (Array.isArray(c.products) && c.products.length > 0) allProducts = c.products;
                         if (Array.isArray(c.sales)) allSales = c.sales;
                         if (Array.isArray(c.captains) && c.captains.length > 0) allCaptains = c.captains;
@@ -2400,7 +2413,26 @@
         async function pushCloudState() {
             if (!isAdminAuthenticated) return;
             allProducts.forEach(normalizeProductStock);
+
+            let latestBase = (cloudSnapshot && typeof cloudSnapshot === 'object' && !Array.isArray(cloudSnapshot))
+                ? { ...cloudSnapshot }
+                : {};
+
+            try {
+                const getRes = await fetch(`${API_URL}?_=${Date.now()}`, {
+                    cache: "no-store",
+                    headers: { "Cache-Control": "no-cache" }
+                });
+                if (getRes.ok) {
+                    const latestJson = await getRes.json();
+                    if (latestJson && typeof latestJson === 'object' && !Array.isArray(latestJson)) {
+                        latestBase = latestJson;
+                    }
+                }
+            } catch (_) {}
+
             const payload = {
+                ...latestBase,
                 products: allProducts,
                 sales: allSales,
                 captains: allCaptains,
@@ -2412,11 +2444,20 @@
                     daily: adminKpiOverrides.daily,
                     monthly: adminKpiOverrides.monthly,
                     yearly: adminKpiOverrides.yearly
-                }
+                },
+                lastUpdatedAt: Date.now()
             };
+
+            cloudSnapshot = payload;
 
             try {
                 localStorage.setItem('gahiz_lightning_cache', JSON.stringify(payload));
+            } catch (_) {}
+
+            try {
+                if (broadcastChannel) {
+                    broadcastChannel.postMessage({ type: "PRODUCTS_UPDATED", at: Date.now() });
+                }
             } catch (_) {}
 
             try {
