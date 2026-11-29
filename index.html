@@ -547,30 +547,76 @@
             return categoryAliases[trimmed] || BUILTIN_ALIASES[trimmed] || trimmed;
         }
 
+        function isBakeryLabel(text = "") {
+            const t = String(text).trim().toLowerCase();
+            if (!t) return false;
+            return (
+                t.includes("مخبوزات") ||
+                t.includes("المبوزات") ||
+                t.includes("bakery") ||
+                t.includes("فطير") ||
+                t.includes("فطائر") ||
+                t.includes("معجنات") ||
+                t.includes("حلويات") ||
+                t.includes("عيش") ||
+                t.includes("كحك") ||
+                t.includes("بسكويت")
+            );
+        }
+
+        function extractRawProductsFromResponse(data) {
+            if (!data) return [];
+            if (Array.isArray(data)) return data;
+            if (Array.isArray(data.products)) return data.products;
+            if (data.products && typeof data.products === "object") return Object.values(data.products);
+            if (data.data && Array.isArray(data.data.products)) return data.data.products;
+            if (data.store && Array.isArray(data.store.products)) return data.store.products;
+            if (Array.isArray(data.items)) return data.items;
+            return [];
+        }
+
         function resolveProductCategoryValue(prod) {
             if (!prod || typeof prod !== "object") return "";
-            const rawCat = prod.category || prod.mainCategory || prod.main_category || prod.section || "";
-            const rawSub = prod.subCategory || prod.subcategory || prod.sub_category || prod.subSection || "";
+            const rawCat = String(
+                prod.category ?? prod.mainCategory ?? prod.main_category ?? prod.section ?? prod.dept ?? ""
+            ).trim();
+            const rawSub = String(
+                prod.subCategory ?? prod.subcategory ?? prod.sub_category ?? prod.subSection ?? prod.type ?? ""
+            ).trim();
 
             const mappedCat = mapCategory(rawCat);
-            if (rawSub) {
-                const subStr = String(rawSub).trim();
-                const mappedSub = mapCategory(subStr);
-                if (mappedSub && mappedSub !== subStr) {
-                    return mappedSub;
-                }
-                if (mappedCat === BAKERY_MAIN_KEY && !subStr.startsWith("مخبوزات جاهز Store")) {
-                    const combined = `مخبوزات جاهز Store - ${subStr}`;
-                    return mapCategory(combined) || combined;
-                }
+            const mappedSub = mapCategory(rawSub);
+
+            if (rawSub && mappedSub !== rawSub) {
+                return mappedSub;
             }
-            return mappedCat;
+
+            if (mappedCat === BAKERY_MAIN_KEY || isBakeryLabel(rawCat)) {
+                if (rawSub) {
+                    const combined = `${BAKERY_MAIN_KEY.replace("🥐 ", "")} - ${rawSub}`;
+                    const mappedCombined = mapCategory(combined);
+                    if (mappedCombined && mappedCombined !== combined) return mappedCombined;
+
+                    const bakerySubs = storeHierarchy[BAKERY_MAIN_KEY] || [];
+                    const matchedExistingSub = bakerySubs.find(
+                        s => s === rawSub || s.endsWith(`- ${rawSub}`) || s.includes(rawSub)
+                    );
+                    if (matchedExistingSub) return matchedExistingSub;
+
+                    return rawSub;
+                }
+                return BAKERY_MAIN_KEY;
+            }
+
+            if (rawSub && mappedSub) return mappedSub;
+            return mappedCat || rawCat;
         }
 
         function normalizeProductsArray(list) {
             if (!Array.isArray(list)) return [];
             return list
                 .filter(p => p && typeof p === "object" && (p.name || p.title))
+                .filter(p => p.isHidden !== true && p.hidden !== true && p.isAvailable !== false)
                 .map(p => {
                     const name = String(p.name || p.title || "").trim();
                     const price = Number(p.price ?? 0);
@@ -582,6 +628,28 @@
                         category: resolvedCat
                     };
                 });
+        }
+
+        function isProductInMainCategory(prod, mainCat) {
+            const resolved = resolveProductCategoryValue(prod);
+            if (!resolved) return false;
+            if (resolved === mainCat) return true;
+
+            const subs = storeHierarchy[mainCat] || [];
+            if (subs.includes(resolved)) return true;
+
+            if (mainCat === BAKERY_MAIN_KEY) {
+                return (
+                    isBakeryLabel(resolved) ||
+                    resolved.startsWith("مخبوزات جاهز Store") ||
+                    resolved.includes("فطير") ||
+                    resolved.includes("معجنات") ||
+                    resolved.includes("حلويات")
+                );
+            }
+
+            const cleanMain = String(mainCat).replace(/^[^\s]+\s+/, "").trim();
+            return cleanMain && resolved.includes(cleanMain);
         }
 
         function buildStoreHierarchyFromCloud(treeFromCloud) {
@@ -664,8 +732,13 @@
             Object.entries(state.activeSubByMain || {}).forEach(([idx, subId]) => {
                 const box = document.getElementById(`box-${subId}`);
                 const pill = document.getElementById(`pill-${subId}`);
-                if (box) box.classList.add("active");
-                if (pill) pill.classList.add("active");
+                const card = document.getElementById(`mainCat-${idx}`);
+                if (card && box && pill) {
+                    card.querySelectorAll(".sub-cat-products-container").forEach(b => b.classList.remove("active"));
+                    card.querySelectorAll(".sub-cat-pill").forEach(p => p.classList.remove("active"));
+                    box.classList.add("active");
+                    pill.classList.add("active");
+                }
             });
         }
 
@@ -749,7 +822,7 @@
                             ...BUILTIN_ALIASES,
                             ...(data.categoryAliases && typeof data.categoryAliases === "object" ? data.categoryAliases : {})
                         };
-                        allProducts = normalizeProductsArray(Array.isArray(data.products) ? data.products : []);
+                        allProducts = normalizeProductsArray(extractRawProductsFromResponse(data));
                         allSales = Array.isArray(data.sales) ? data.sales : [];
                         allCaptains = Array.isArray(data.captains) ? data.captains : [];
                         allCashiers = Array.isArray(data.cashiers) ? data.cashiers : [];
@@ -774,7 +847,7 @@
                             ...BUILTIN_ALIASES,
                             ...(cData.categoryAliases && typeof cData.categoryAliases === "object" ? cData.categoryAliases : {})
                         };
-                        if (Array.isArray(cData.products)) allProducts = normalizeProductsArray(cData.products);
+                        allProducts = normalizeProductsArray(extractRawProductsFromResponse(cData));
                         if (Array.isArray(cData.sales)) allSales = cData.sales;
                         if (Array.isArray(cData.captains)) allCaptains = cData.captains;
                         if (Array.isArray(cData.cashiers)) allCashiers = cData.cashiers;
@@ -885,16 +958,38 @@
 
             for (const [mainCat, subCats] of Object.entries(storeHierarchy)) {
                 let logoUrl = categoryLogos[mainCat] || DEFAULT_IMAGE;
-                let subPillsHtml = "";
-                let subContainersHtml = "";
+                let allMainProducts = productsList.filter(p => isProductInMainCategory(p, mainCat));
+                let allSubId = `sub-${mainIndex}-all`;
+
+                let subPillsHtml = `
+                    <button type="button" class="sub-cat-pill active" id="pill-${allSubId}" onclick="toggleSubCategory('${mainIndex}', '${allSubId}', true)">
+                        الكل (${allMainProducts.length})
+                    </button>
+                `;
+
+                let allCardsHtml = "";
+                if (allMainProducts.length > 0) {
+                    allMainProducts.forEach(p => {
+                        let realIndex = allProducts.findIndex(item => item.name === p.name);
+                        allCardsHtml += buildProductCardHtml(p, realIndex, false);
+                    });
+                } else {
+                    allCardsHtml = `<div style="grid-column: 1 / -1; text-align:center; padding:18px; color:var(--text-muted); font-size:14px;">لا توجد منتجات مضافة في هذا القسم حالياً.</div>`;
+                }
+
+                let subContainersHtml = `
+                    <div class="sub-cat-products-container active" id="box-${allSubId}">
+                        <div class="products-grid">${allCardsHtml}</div>
+                    </div>
+                `;
 
                 subCats.forEach((subCat, subIdx) => {
                     let mappedSub = mapCategory(subCat);
-                    let matchingProducts = productsList.filter(p => resolveProductCategoryValue(p) === mappedSub);
+                    let matchingProducts = allMainProducts.filter(p => resolveProductCategoryValue(p) === mappedSub);
                     let countBadge = matchingProducts.length > 0 ? ` (${matchingProducts.length})` : "";
                     let subId = `sub-${mainIndex}-${subIdx}`;
 
-                    subPillsHtml += `<button type="button" class="sub-cat-pill" id="pill-${subId}" onclick="toggleSubCategory('${mainIndex}', '${subId}')">${mappedSub}${countBadge}</button>`;
+                    subPillsHtml += `<button type="button" class="sub-cat-pill" id="pill-${subId}" onclick="toggleSubCategory('${mainIndex}', '${subId}', false)">${mappedSub}${countBadge}</button>`;
 
                     let cardsHtml = "";
                     if (matchingProducts.length > 0) {
@@ -918,7 +1013,7 @@
                         <div class="main-cat-header" onclick="toggleMainCategory(${mainIndex})">
                             <div class="cat-header-title-wrap">
                                 <img src="${logoUrl}" alt="${mainCat}" class="cat-logo-img">
-                                <span>${mainCat}</span>
+                                <span>${mainCat} (${allMainProducts.length})</span>
                             </div>
                             <span class="main-cat-arrow">▼</span>
                         </div>
@@ -936,23 +1031,35 @@
 
         function toggleMainCategory(index) {
             let card = document.getElementById(`mainCat-${index}`);
-            if (card) card.classList.toggle("active");
+            if (!card) return;
+            card.classList.toggle("active");
+
+            const hasActiveSub = Array.from(card.querySelectorAll(".sub-cat-products-container"))
+                .some(box => box.classList.contains("active"));
+
+            if (!hasActiveSub) {
+                toggleSubCategory(index, `sub-${index}-all`, true);
+            }
         }
 
-        function toggleSubCategory(mainIndex, subId) {
+        function toggleSubCategory(mainIndex, subId, isAllTab = false) {
             let card = document.getElementById(`mainCat-${mainIndex}`);
             if (!card) return;
 
             let targetBox = document.getElementById(`box-${subId}`);
             let targetPill = document.getElementById(`pill-${subId}`);
-            let wasActive = targetBox && targetBox.classList.contains("active");
 
             card.querySelectorAll(".sub-cat-products-container").forEach(box => box.classList.remove("active"));
             card.querySelectorAll(".sub-cat-pill").forEach(pill => pill.classList.remove("active"));
 
-            if (!wasActive && targetBox && targetPill) {
+            if (targetBox && targetPill) {
                 targetBox.classList.add("active");
                 targetPill.classList.add("active");
+            } else if (!isAllTab) {
+                const fallbackBox = document.getElementById(`box-sub-${mainIndex}-all`);
+                const fallbackPill = document.getElementById(`pill-sub-${mainIndex}-all`);
+                if (fallbackBox) fallbackBox.classList.add("active");
+                if (fallbackPill) fallbackPill.classList.add("active");
             }
         }
 
@@ -1233,8 +1340,9 @@
                             ...BUILTIN_ALIASES,
                             ...(latest.categoryAliases && typeof latest.categoryAliases === "object" ? latest.categoryAliases : {})
                         };
-                        if (Array.isArray(latest.products) && latest.products.length > 0) {
-                            allProducts = normalizeProductsArray(latest.products);
+                        const latestProducts = normalizeProductsArray(extractRawProductsFromResponse(latest));
+                        if (latestProducts.length > 0) {
+                            allProducts = latestProducts;
                             buildStoreHierarchyFromCloud(latest.categoriesTree);
                             if (!validateCartStockAgainstProducts(allProducts)) {
                                 renderDailyOffers();
