@@ -727,6 +727,14 @@
                 }
             });
 
+            window.addEventListener("focus", () => {
+                loadStoreProducts(false, true);
+            });
+
+            window.addEventListener("pageshow", () => {
+                loadStoreProducts(false, true);
+            });
+
             window.addEventListener("storage", (e) => {
                 if (e.key === "gahiz_lightning_cache") {
                     loadStoreProducts(false, true);
