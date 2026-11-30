@@ -1335,102 +1335,94 @@
                 navigator.serviceWorker.register("sw.js").catch(() => {});
             });
         }
-    <script>
 (function enableGahizLiveStoreSync() {
-    const STORE_API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
-    const STORE_CACHE_KEY = "gahiz_lightning_cache";
-    const STORE_CHANNEL_NAME = "gahiz_store_live_sync";
+    var API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
+    var CACHE_KEY = "gahiz_lightning_cache";
+    var CHANNEL_NAME = "gahiz_store_live_sync";
 
     if (typeof window.rawCloudSnapshot !== "object" || window.rawCloudSnapshot === null) {
         window.rawCloudSnapshot = {};
     }
 
-    function rerenderStoreViews(productsList) {
-        if (Array.isArray(productsList)) {
-            window.allProducts = productsList;
+    function refreshStoreViews(list) {
+        if (Array.isArray(list)) {
+            window.allProducts = list;
             try {
-                localStorage.setItem("storeProducts", JSON.stringify(productsList));
-            } catch (_) {}
+                localStorage.setItem("storeProducts", JSON.stringify(list));
+            } catch (e) {}
         }
 
-        const targetProducts = Array.isArray(window.allProducts) ? window.allProducts : [];
-
+        var items = Array.isArray(window.allProducts) ? window.allProducts : [];
         if (typeof window.renderDailyOffers === "function") {
             window.renderDailyOffers();
         }
         if (typeof window.renderAccordionStore === "function") {
-            window.renderAccordionStore(targetProducts);
+            window.renderAccordionStore(items);
         } else if (typeof window.renderProducts === "function") {
-            window.renderProducts(targetProducts);
+            window.renderProducts(items);
         }
     }
 
-    window.applyFreshCloudProductsToStore = async function applyFreshCloudProductsToStore(cloudData) {
-        if (!cloudData || typeof cloudData !== "object" || Array.isArray(cloudData)) return;
-
-        window.rawCloudSnapshot = { ...window.rawCloudSnapshot, ...cloudData };
-
+    window.applyFreshCloudProductsToStore = function (cloudData) {
+        if (!cloudData || typeof cloudData !== "object") return;
+        window.rawCloudSnapshot = Object.assign({}, window.rawCloudSnapshot, cloudData);
         try {
-            localStorage.setItem(STORE_CACHE_KEY, JSON.stringify(window.rawCloudSnapshot));
-        } catch (_) {}
-
+            localStorage.setItem(CACHE_KEY, JSON.stringify(window.rawCloudSnapshot));
+        } catch (e) {}
         if (Array.isArray(cloudData.products)) {
-            rerenderStoreViews(cloudData.products);
+            refreshStoreViews(cloudData.products);
         }
     };
 
-    window.syncStoreFromCloudNow = async function syncStoreFromCloudNow(forceNetwork = true) {
+    window.syncStoreFromCloudNow = function (forceNetwork) {
         if (!forceNetwork) {
             try {
-                const cached = JSON.parse(localStorage.getItem(STORE_CACHE_KEY) || "{}");
+                var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
                 if (cached && Array.isArray(cached.products)) {
-                    rerenderStoreViews(cached.products);
+                    refreshStoreViews(cached.products);
                 }
-            } catch (_) {}
+            } catch (e) {}
         }
 
-        try {
-            const res = await fetch(`${STORE_API_URL}?_=${Date.now()}`, {
-                cache: "no-store",
-                headers: { "Cache-Control": "no-cache" }
-            });
-            if (!res.ok) return;
-            const latest = await res.json();
-            await window.applyFreshCloudProductsToStore(latest);
-        } catch (_) {
-            try {
-                const fallbackCache = JSON.parse(localStorage.getItem(STORE_CACHE_KEY) || "{}");
-                if (fallbackCache && Array.isArray(fallbackCache.products)) {
-                    rerenderStoreViews(fallbackCache.products);
+        fetch(API_URL + "?_=" + Date.now(), { cache: "no-store" })
+            .then(function (res) {
+                return res.ok ? res.json() : null;
+            })
+            .then(function (data) {
+                if (data) {
+                    window.applyFreshCloudProductsToStore(data);
                 }
-            } catch (_) {}
-        }
+            })
+            .catch(function () {
+                try {
+                    var fallback = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+                    if (fallback && Array.isArray(fallback.products)) {
+                        refreshStoreViews(fallback.products);
+                    }
+                } catch (e) {}
+            });
     };
 
     if (typeof BroadcastChannel !== "undefined") {
-        const storeSyncChannel = new BroadcastChannel(STORE_CHANNEL_NAME);
-        storeSyncChannel.addEventListener("message", (event) => {
-            const msg = event && event.data;
-            if (msg && msg.type === "PRODUCTS_UPDATED") {
+        var ch = new BroadcastChannel(CHANNEL_NAME);
+        ch.addEventListener("message", function (ev) {
+            if (ev && ev.data && ev.data.type === "PRODUCTS_UPDATED") {
                 window.syncStoreFromCloudNow(true);
             }
         });
     }
 
-    window.addEventListener("storage", (event) => {
-        if (event.key === STORE_CACHE_KEY || event.key === "storeProducts") {
+    window.addEventListener("storage", function (ev) {
+        if (ev.key === CACHE_KEY || ev.key === "storeProducts") {
             window.syncStoreFromCloudNow(false);
         }
     });
 
-    window.addEventListener("focus", () => {
+    window.addEventListener("focus", function () {
         window.syncStoreFromCloudNow(true);
     });
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", function () {
         window.syncStoreFromCloudNow(true);
     });
 })();
-</script>
-    /body>
-</html>
