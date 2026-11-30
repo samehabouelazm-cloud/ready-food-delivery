@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="theme-color" content="#f97316">
-    <meta name="description" content="جاهز READY - متجر متكامل للأقسام والمنتجات والطلبات السريعة">
-    <title>جاهز READY | المتجر الرسمي</title>
+    <meta name="description" content="جاهز READY - متجر متكامل في بلطيم للأقسام والمنتجات والطلب الخاص وكابتن جاهز">
+    <title>جاهز READY | المتجر الرسمي في بلطيم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -324,6 +324,152 @@
             font-size: 0.78rem;
             color: #cbd5e1;
             font-weight: 600;
+        }
+
+        /* ==================== بطاقة كابتن جاهز والطلب الخاص والتوصيل ==================== */
+        .services-highlight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .service-feature-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .service-card-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--brand-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .service-pill {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+            background: #fff7ed;
+            color: var(--brand-primary-dark);
+            border: 1px solid #fed7aa;
+        }
+
+        .service-desc {
+            font-size: 0.86rem;
+            color: var(--text-sub);
+        }
+
+        .captain-live-box {
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 11px 13px;
+            font-size: 0.84rem;
+            color: var(--text-main);
+        }
+
+        .captain-rating-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-sub);
+        }
+
+        .rating-stars-group {
+            display: flex;
+            gap: 4px;
+        }
+
+        .star-rate-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .star-rate-btn.active {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #b45309;
+        }
+
+        .zone-selector-pills {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .zone-option-btn {
+            padding: 9px 10px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-page);
+            color: var(--text-main);
+            font-size: 0.83rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition-fast);
+        }
+
+        .zone-option-btn.active {
+            background: #fff7ed;
+            border-color: var(--brand-primary);
+            color: var(--brand-primary-dark);
+        }
+
+        .special-request-textarea {
+            width: 100%;
+            min-height: 76px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-page);
+            font-size: 0.88rem;
+            color: var(--text-main);
+            resize: vertical;
+        }
+
+        .special-request-textarea:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            background: #ffffff;
+        }
+
+        .btn-orange-action {
+            width: 100%;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: #ffffff;
+            font-size: 0.86rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-orange-action:hover {
+            filter: brightness(1.05);
         }
 
         /* ==================== شريط البحث وفلترة الأقسام ==================== */
@@ -745,7 +891,7 @@
 
         .cart-drawer {
             width: 100%;
-            max-width: 440px;
+            max-width: 455px;
             height: 100%;
             background: #ffffff;
             box-shadow: var(--shadow-lg);
@@ -785,7 +931,7 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
         }
 
         .cart-items-list {
@@ -878,10 +1024,23 @@
             border-radius: var(--radius-sm);
             padding: 12px 14px;
             display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-weight: 700;
+            color: var(--text-main);
+            font-size: 0.86rem;
+        }
+
+        .cart-summary-total {
+            display: flex;
             justify-content: space-between;
             align-items: center;
+            font-size: 1rem;
             font-weight: 800;
             color: var(--brand-primary-dark);
+            border-top: 1px dashed #fdba74;
+            padding-top: 6px;
+            margin-top: 4px;
         }
 
         .btn-submit-order {
@@ -964,7 +1123,7 @@
 
 <header class="site-header">
     <div class="top-promo-bar">
-        <span class="top-promo-text">⚡ جاهز READY — تحديث فوري لحالة التوفر والأقسام والطلبات المباشرة</span>
+        <span class="top-promo-text">⚡ جاهز READY بلطيم — توصيل داخل بلطيم وخارج بلطيم + كابتن جاهز + اطلب اللي تحتاجه</span>
         <div class="top-promo-actions">
             <button type="button" class="promo-pill-btn" onclick="expandAllAccordions(true)">فتح كل الأقسام</button>
             <button type="button" class="promo-pill-btn" onclick="expandAllAccordions(false)">طي الأقسام</button>
@@ -976,7 +1135,7 @@
             <div class="brand-mark">جـ</div>
             <div class="brand-titles">
                 <h1>جاهز Store — READY</h1>
-                <p>تصفح الأقسام والمنتجات واطلب بسهولة</p>
+                <p>بلطيم • توصيل داخل وخارج بلطيم</p>
             </div>
         </div>
 
@@ -997,10 +1156,10 @@
 <main class="page-container">
     <section class="hero-banner">
         <div class="hero-content">
-            <span class="hero-tag">تحديث لحظي للأسعار وحالة التوفر</span>
+            <span class="hero-tag">جاهز READY • بلطيم</span>
             <h2 class="hero-title">أهلاً بك في متجر جاهز READY</h2>
             <p class="hero-subtitle">
-                اكتشف كافة الأقسام والمنتجات المضافة مباشرة من لوحة الإدارة، مع عرض واضح للمنتجات المتوفرة وغير المتوفرة وإرسال طلبك فوراً.
+                اطلب منتجاتك من الأقسام المختلفة أو أرسل «طلب خاص» لأي صنف تحتاجه، مع متابعة كابتن جاهز وتوصيل سريع داخل بلطيم وخارج بلطيم.
             </p>
         </div>
         <div class="hero-stats">
@@ -1016,6 +1175,96 @@
                 <div id="statAvailableCount" class="stat-value">0</div>
                 <div class="stat-label">متوفر الآن</div>
             </div>
+        </div>
+    </section>
+
+    <!-- كابتن جاهز + التوصيل داخل وخارج بلطيم + اطلب اللي تحتاجه -->
+    <section class="services-highlight-grid">
+        <!-- كابتن جاهز -->
+        <div class="service-feature-card">
+            <div>
+                <div class="service-card-title">
+                    <span>🛵 كابتن جاهز والتتبع</span>
+                    <span id="captainStatusTag" class="service-pill">متاح</span>
+                </div>
+                <p class="service-desc" style="margin-top:6px;">
+                    متابعة مباشرة لحالة كابتن جاهز في بلطيم وإمكانية تقييم تجربة التوصيل.
+                </p>
+                <div id="captainLiveInfoBox" class="captain-live-box" style="margin-top:10px;">
+                    <div><strong>الكابتن:</strong> <span id="liveCaptainName">كابتن جاهز</span></div>
+                    <div><strong>الموقع / الحالة:</strong> <span id="liveCaptainLocation">بلطيم — جاهز لاستقبال الطلبات</span></div>
+                    <div><strong>التقييم الحالي:</strong> <span id="liveCaptainRating">4.9</span> ★</div>
+                </div>
+            </div>
+
+            <div class="captain-rating-row">
+                <span>قيّم كابتن جاهز:</span>
+                <div class="rating-stars-group" id="captainRatingButtons">
+                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(1)">1★</button>
+                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(2)">2★</button>
+                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(3)">3★</button>
+                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(4)">4★</button>
+                    <button type="button" class="star-rate-btn active" onclick="rateGahizCaptain(5)">5★</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- التوصيل داخل بلطيم وخارج بلطيم -->
+        <div class="service-feature-card">
+            <div>
+                <div class="service-card-title">
+                    <span>📍 نطاق التوصيل</span>
+                    <span class="service-pill">بلطيم</span>
+                </div>
+                <p class="service-desc" style="margin-top:6px;">
+                    اختر منطقة التوصيل ليتم احتساب رسوم التوصيل وإرفاقها تلقائياً مع طلبك:
+                </p>
+                <div class="zone-selector-pills" style="margin-top:10px;">
+                    <button
+                        type="button"
+                        id="zoneInsideBaltimBtn"
+                        class="zone-option-btn active"
+                        onclick="selectDeliveryZone('داخل بلطيم')"
+                    >
+                        🏙️ داخل بلطيم (15 ج.م)
+                    </button>
+                    <button
+                        type="button"
+                        id="zoneOutsideBaltimBtn"
+                        class="zone-option-btn"
+                        onclick="selectDeliveryZone('خارج بلطيم')"
+                    >
+                        🛣️ خارج بلطيم (30 ج.م)
+                    </button>
+                </div>
+            </div>
+
+            <div id="selectedZoneSummary" style="font-size:0.82rem; font-weight:700; color:#ea580c; background:#fff7ed; padding:8px 10px; border-radius:8px; border:1px solid #fed7aa;">
+                النطاق المحدد حالياً: داخل بلطيم — رسوم التوصيل 15 جنيه
+            </div>
+        </div>
+
+        <!-- اطلب اللي تحتاجه (طلب خاص) -->
+        <div class="service-feature-card">
+            <div>
+                <div class="service-card-title">
+                    <span>✍️ اطلب اللي تحتاجه</span>
+                    <span class="service-pill">طلب خاص</span>
+                </div>
+                <p class="service-desc" style="margin-top:6px;">
+                    اكتب أي صنف أو غرض ناقصك ومش موجود في القائمة، واحنا هنجهزه ونوصله لحد باب بيتك فوراً.
+                </p>
+                <textarea
+                    id="specialRequestText"
+                    class="special-request-textarea"
+                    style="margin-top:10px;"
+                    placeholder="اكتب لنا أي صنف أو طلب ناقصك، واحنا هنجهزه ويوصل لحد باب بيتك فوراً..."
+                ></textarea>
+            </div>
+
+            <button type="button" class="btn-orange-action" onclick="addSpecialRequestToCart()">
+                ➕ إضافة «طلب خاص» إلى السلة
+            </button>
         </div>
     </section>
 
@@ -1083,24 +1332,42 @@
             </div>
 
             <div class="cart-summary-box">
-                <span>الإجمالي المستحق:</span>
-                <span id="cartTotalAmount">0 جنيه</span>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>قيمة المنتجات / الطلب الخاص:</span>
+                    <span id="cartSubtotalAmount">0 جنيه</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>التوصيل (<span id="summaryZoneLabel">داخل بلطيم</span>):</span>
+                    <span id="cartDeliveryFeeAmount">15 جنيه</span>
+                </div>
+                <div class="cart-summary-total">
+                    <span>الإجمالي المستحق:</span>
+                    <span id="cartTotalAmount">15 جنيه</span>
+                </div>
             </div>
 
             <form id="orderCheckoutForm" class="checkout-form-box" onsubmit="submitCustomerOrder(event)">
+                <div class="form-field">
+                    <label for="deliveryZoneSelect">نطاق التوصيل *</label>
+                    <select id="deliveryZoneSelect" onchange="selectDeliveryZone(this.value)">
+                        <option value="داخل بلطيم">داخل بلطيم (15 جنيه)</option>
+                        <option value="خارج بلطيم">خارج بلطيم (30 جنيه)</option>
+                    </select>
+                </div>
+
                 <div class="form-field">
                     <label for="customerNameInput">الاسم الكامل *</label>
                     <input type="text" id="customerNameInput" required placeholder="اكتب اسمك">
                 </div>
 
                 <div class="form-field">
-                    <label for="customerPhoneInput">رقم الهاتف *</label>
+                    <label for="customerPhoneInput">رقم الهاتف / واتساب *</label>
                     <input type="tel" id="customerPhoneInput" required placeholder="01xxxxxxxxx">
                 </div>
 
                 <div class="form-field">
                     <label for="customerAddressInput">العنوان بالتفصيل *</label>
-                    <input type="text" id="customerAddressInput" required placeholder="الحي / الشارع / علامة مميزة">
+                    <input type="text" id="customerAddressInput" required placeholder="بلطيم / الحي / الشارع / علامة مميزة">
                 </div>
 
                 <div class="form-field">
@@ -1112,8 +1379,8 @@
                 </div>
 
                 <div class="form-field">
-                    <label for="orderNotesInput">ملاحظات إضافية (اختياري)</label>
-                    <textarea id="orderNotesInput" rows="2" placeholder="أي تعليمات للتوصيل أو الأصناف..."></textarea>
+                    <label for="orderNotesInput">ملاحظات إضافية أو طلب خاص</label>
+                    <textarea id="orderNotesInput" rows="2" placeholder="أي تعليمات للتوصيل أو أصناف إضافية..."></textarea>
                 </div>
 
                 <button type="submit" id="submitOrderBtn" class="btn-submit-order">
@@ -1127,7 +1394,7 @@
 <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
 <footer class="site-footer">
-    <p><strong>جاهز Store — READY</strong> © 2026 | جميع الأقسام والمنتجات والطلبات متزامنة لحظياً.</p>
+    <p><strong>جاهز Store — READY</strong> © 2026 | بلطيم • توصيل داخل بلطيم وخارج بلطيم • كابتن جاهز</p>
 </footer>
 
 <script>
@@ -1137,7 +1404,14 @@
     const STORE_PRODUCTS_KEY = "storeProducts";
     const LOCAL_ORDERS_KEY = "ready_orders";
     const CART_STORAGE_KEY = "gahiz_customer_cart_v1";
+    const DELIVERY_ZONE_KEY = "gahiz_delivery_zone_v1";
+    const CAPTAIN_RATING_KEY = "gahiz_captain_rating_v1";
     const CHANNEL_NAME = "gahiz_store_live_sync";
+
+    const DELIVERY_FEES = {
+        "داخل بلطيم": 15,
+        "خارج بلطيم": 30
+    };
 
     const syncChannel = typeof BroadcastChannel !== "undefined"
         ? new BroadcastChannel(CHANNEL_NAME)
@@ -1153,6 +1427,8 @@
     let expandedCategories = new Set();
     let hasInitializedExpansion = false;
     let cartItems = [];
+    let currentDeliveryZone = "داخل بلطيم";
+    let captainRating = 5;
     let isSyncing = false;
 
     function showToast(message) {
@@ -1254,6 +1530,102 @@
         return [];
     }
 
+    /* ==================== كابتن جاهز والتقييم ==================== */
+    function renderCaptainWidget() {
+        const snap = { ...readSnapshotFromCache(), ...window.rawCloudSnapshot };
+        const cloudCaptains = Array.isArray(snap.captains) ? snap.captains : [];
+        const activeCap = cloudCaptains.find(c => c.status === "متاح") || cloudCaptains[0] || null;
+
+        const nameEl = document.getElementById("liveCaptainName");
+        const locEl = document.getElementById("liveCaptainLocation");
+        const statusTag = document.getElementById("captainStatusTag");
+        const ratingEl = document.getElementById("liveCaptainRating");
+
+        if (activeCap) {
+            if (nameEl) nameEl.textContent = activeCap.name || "كابتن جاهز";
+            if (locEl) locEl.textContent = activeCap.locationNote || activeCap.zone || "بلطيم";
+            if (statusTag) statusTag.textContent = activeCap.status || "متاح";
+        } else {
+            if (nameEl) nameEl.textContent = "كابتن جاهز";
+            if (locEl) locEl.textContent = `بلطيم — التوصيل (${currentDeliveryZone})`;
+            if (statusTag) statusTag.textContent = "جاهز للتوصيل";
+        }
+
+        if (ratingEl) ratingEl.textContent = String(captainRating);
+
+        const btns = document.querySelectorAll("#captainRatingButtons .star-rate-btn");
+        btns.forEach((btn, idx) => {
+            btn.classList.toggle("active", (idx + 1) <= captainRating);
+        });
+    }
+
+    window.rateGahizCaptain = function rateGahizCaptain(stars) {
+        captainRating = Number(stars) || 5;
+        try {
+            localStorage.setItem(CAPTAIN_RATING_KEY, String(captainRating));
+        } catch (_) {}
+        renderCaptainWidget();
+        showToast(`شكراً لتقييمك كابتن جاهز (${captainRating} نجوم) ⭐`);
+    };
+
+    /* ==================== التوصيل داخل وخارج بلطيم ==================== */
+    window.selectDeliveryZone = function selectDeliveryZone(zone) {
+        currentDeliveryZone = zone === "خارج بلطيم" ? "خارج بلطيم" : "داخل بلطيم";
+        try {
+            localStorage.setItem(DELIVERY_ZONE_KEY, currentDeliveryZone);
+        } catch (_) {}
+
+        const insideBtn = document.getElementById("zoneInsideBaltimBtn");
+        const outsideBtn = document.getElementById("zoneOutsideBaltimBtn");
+        const summaryBox = document.getElementById("selectedZoneSummary");
+        const zoneSelect = document.getElementById("deliveryZoneSelect");
+
+        if (insideBtn) insideBtn.classList.toggle("active", currentDeliveryZone === "داخل بلطيم");
+        if (outsideBtn) outsideBtn.classList.toggle("active", currentDeliveryZone === "خارج بلطيم");
+        if (zoneSelect && zoneSelect.value !== currentDeliveryZone) zoneSelect.value = currentDeliveryZone;
+
+        const fee = DELIVERY_FEES[currentDeliveryZone] || 15;
+        if (summaryBox) {
+            summaryBox.textContent = `النطاق المحدد حالياً: ${currentDeliveryZone} — رسوم التوصيل ${fee} جنيه`;
+        }
+
+        renderCaptainWidget();
+        renderCartDrawer();
+        showToast(`تم اختيار التوصيل: ${currentDeliveryZone} (${fee} ج.م)`);
+    };
+
+    /* ==================== اطلب اللي تحتاجه (طلب خاص) ==================== */
+    window.addSpecialRequestToCart = function addSpecialRequestToCart() {
+        const textarea = document.getElementById("specialRequestText");
+        const notesInput = document.getElementById("orderNotesInput");
+        const requestText = textarea ? textarea.value.trim() : "";
+
+        if (!requestText) {
+            alert("اكتب أولاً الصنف أو الطلب الخاص الذي تحتاجه.");
+            if (textarea) textarea.focus();
+            return;
+        }
+
+        cartItems.push({
+            name: `طلب خاص: ${requestText.slice(0, 45)}${requestText.length > 45 ? "..." : ""}`,
+            price: 0,
+            category: "طلب خاص",
+            specialDetails: requestText,
+            qty: 1
+        });
+
+        if (notesInput) {
+            const prev = notesInput.value.trim();
+            notesInput.value = prev ? `${prev}\nطلب خاص: ${requestText}` : `طلب خاص: ${requestText}`;
+        }
+
+        if (textarea) textarea.value = "";
+        saveCartToStorage();
+        showToast("تمت إضافة طلبك الخاص إلى السلة ✍️");
+        window.openCartDrawer();
+    };
+
+    /* ==================== الإحصائيات وعرض المتجر ==================== */
     function updateStatsCounters(products) {
         const categoriesSet = new Set(products.map(p => p.category));
         const availableCount = products.filter(p => p._isAvailable).length;
@@ -1422,6 +1794,7 @@
         updateStatsCounters(window.allProducts);
         renderCategoryTabs(window.allProducts);
         window.renderDailyOffers();
+        renderCaptainWidget();
 
         if (loadingBanner) {
             loadingBanner.style.display = "none";
@@ -1433,7 +1806,7 @@
             if (summaryMeta) summaryMeta.textContent = "0 منتج";
             accordionContainer.innerHTML = `
                 <div class="status-banner-box">
-                    لا توجد منتجات مضافة في المتجر حالياً. يمكنك إضافة منتجات من لوحة الإدارة.
+                    لا توجد منتجات مضافة في المتجر حالياً. يمكنك إضافة منتجات من لوحة الإدارة أو استخدام «اطلب اللي تحتاجه» بالأعلى.
                 </div>
             `;
             return;
@@ -1568,6 +1941,8 @@
                 localStorage.setItem(STORE_PRODUCTS_KEY, JSON.stringify(cloudData.products));
             } catch (_) {}
             window.renderAccordionStore(cloudData.products);
+        } else {
+            renderCaptainWidget();
         }
     };
 
@@ -1636,7 +2011,7 @@
         const unitPrice = Number(price) || 0;
         if (!cleanName) return;
 
-        const existing = cartItems.find(item => item.name === cleanName);
+        const existing = cartItems.find(item => item.name === cleanName && item.category !== "طلب خاص");
         if (existing) {
             existing.qty += 1;
         } else {
@@ -1673,29 +2048,41 @@
     function renderCartDrawer() {
         const countPill = document.getElementById("cartCountPill");
         const listEl = document.getElementById("cartItemsList");
+        const subtotalEl = document.getElementById("cartSubtotalAmount");
+        const zoneLblEl = document.getElementById("summaryZoneLabel");
+        const deliveryFeeEl = document.getElementById("cartDeliveryFeeAmount");
         const totalEl = document.getElementById("cartTotalAmount");
 
         const totalQty = cartItems.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
-        const totalPrice = cartItems.reduce((acc, item) => acc + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+        const subtotalPrice = cartItems.reduce((acc, item) => acc + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+        const deliveryFee = DELIVERY_FEES[currentDeliveryZone] || 15;
+        const grandTotal = subtotalPrice + deliveryFee;
 
         if (countPill) countPill.textContent = String(totalQty);
-        if (totalEl) totalEl.textContent = `${totalPrice} جنيه`;
+        if (subtotalEl) subtotalEl.textContent = `${subtotalPrice} جنيه`;
+        if (zoneLblEl) zoneLblEl.textContent = currentDeliveryZone;
+        if (deliveryFeeEl) deliveryFeeEl.textContent = `${deliveryFee} جنيه`;
+        if (totalEl) totalEl.textContent = `${grandTotal} جنيه`;
 
         if (!listEl) return;
 
         if (cartItems.length === 0) {
-            listEl.innerHTML = `<p style="text-align:center; color:#64748b; padding:18px;">السلة فارغة حالياً.</p>`;
+            listEl.innerHTML = `<p style="text-align:center; color:#64748b; padding:18px;">السلة فارغة حالياً (يمكنك إضافة منتجات أو طلب خاص).</p>`;
             return;
         }
 
         listEl.innerHTML = cartItems.map((item, idx) => {
             const qty = Number(item.qty) || 1;
             const unitPrice = Number(item.price) || 0;
+            const priceLabel = item.category === "طلب خاص"
+                ? "تسعير عند التجهيز"
+                : `${unitPrice} ج.م × ${qty} = ${unitPrice * qty} ج.م`;
+
             return `
                 <div class="cart-item-row">
                     <div class="cart-item-info">
                         <div class="cart-item-name">${escapeHtml(item.name)}</div>
-                        <div class="cart-item-sub">${unitPrice} ج.م × ${qty} = ${unitPrice * qty} ج.م</div>
+                        <div class="cart-item-sub">${escapeHtml(priceLabel)}</div>
                     </div>
                     <div class="qty-controls">
                         <button type="button" class="qty-btn" onclick="changeCartItemQty(${idx}, 1)">+</button>
@@ -1726,8 +2113,12 @@
 
     window.submitCustomerOrder = async function submitCustomerOrder(event) {
         event.preventDefault();
-        if (cartItems.length === 0) {
-            alert("أضف منتجاً واحداً على الأقل إلى السلة قبل إرسال الطلب.");
+        const specialDraft = (document.getElementById("specialRequestText")?.value || "").trim();
+        const notesField = document.getElementById("orderNotesInput");
+        const rawNotes = (notesField?.value || "").trim();
+
+        if (cartItems.length === 0 && !specialDraft && !rawNotes) {
+            alert("أضف منتجاً إلى السلة أو اكتب طلباً خاصاً قبل إرسال الطلب.");
             return;
         }
 
@@ -1735,26 +2126,48 @@
         const customerPhone = (document.getElementById("customerPhoneInput")?.value || "").trim();
         const customerAddress = (document.getElementById("customerAddressInput")?.value || "").trim();
         const paymentMethod = document.getElementById("paymentMethodSelect")?.value || "الدفع عند الاستلام";
-        const notes = (document.getElementById("orderNotesInput")?.value || "").trim();
+        const deliveryZone = document.getElementById("deliveryZoneSelect")?.value || currentDeliveryZone;
+        const deliveryFee = DELIVERY_FEES[deliveryZone] || 15;
 
         if (!customerName || !customerPhone || !customerAddress) {
             alert("يرجى إدخال الاسم ورقم الهاتف والعنوان.");
             return;
         }
 
-        const total = cartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+        const combinedNotes = [
+            rawNotes,
+            specialDraft ? `طلب خاص: ${specialDraft}` : ""
+        ].filter(Boolean).join(" | ");
+
+        const effectiveItems = [...cartItems];
+        if (effectiveItems.length === 0 && combinedNotes) {
+            effectiveItems.push({
+                name: `طلب خاص: ${combinedNotes.slice(0, 45)}`,
+                price: 0,
+                category: "طلب خاص",
+                specialDetails: combinedNotes,
+                qty: 1
+            });
+        }
+
+        const subtotal = effectiveItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+        const total = subtotal + deliveryFee;
+
         const newOrder = {
             orderId: `ORD-${Date.now().toString().slice(-6)}`,
             customerName,
             customerPhone,
             customerAddress,
+            deliveryZone,
+            deliveryFee,
             paymentMethod,
-            notes,
+            notes: combinedNotes,
+            captainRating,
             status: "جديد",
             createdAt: new Date().toISOString(),
             total,
-            items: cartItems.map(i => ({
-                name: i.name,
+            items: effectiveItems.map(i => ({
+                name: i.specialDetails ? `${i.name} (${i.specialDetails})` : i.name,
                 price: Number(i.price) || 0,
                 qty: Number(i.qty) || 1,
                 category: i.category || "عام"
@@ -1821,10 +2234,13 @@
 
             cartItems = [];
             saveCartToStorage();
+            const specialEl = document.getElementById("specialRequestText");
+            if (specialEl) specialEl.value = "";
             const formEl = document.getElementById("orderCheckoutForm");
             if (formEl) formEl.reset();
+            window.selectDeliveryZone(deliveryZone);
             window.closeCartDrawer();
-            alert(`✅ تم إرسال طلبك بنجاح! رقم الطلب: ${newOrder.orderId}`);
+            alert(`✅ تم إرسال طلبك (${deliveryZone}) بنجاح! رقم الطلب: ${newOrder.orderId}`);
         } catch (_) {
             if (syncChannel) {
                 try {
@@ -1851,7 +2267,7 @@
             const msg = event && event.data;
             if (msg && msg.type === "PRODUCTS_UPDATED") {
                 window.syncStoreFromCloudNow(true);
-                showToast("⚡ تم تحديث المنتجات من لوحة الإدارة");
+                showToast("⚡ تم تحديث المنتجات والكباتن من لوحة الإدارة");
             }
         });
     }
@@ -1871,7 +2287,21 @@
     });
 
     document.addEventListener("DOMContentLoaded", () => {
+        try {
+            const savedZone = localStorage.getItem(DELIVERY_ZONE_KEY);
+            if (savedZone === "داخل بلطيم" || savedZone === "خارج بلطيم") {
+                currentDeliveryZone = savedZone;
+            }
+            const savedRating = Number(localStorage.getItem(CAPTAIN_RATING_KEY));
+            if (savedRating >= 1 && savedRating <= 5) {
+                captainRating = savedRating;
+            }
+        } catch (_) {}
+
+        window.selectDeliveryZone(currentDeliveryZone);
+        renderCaptainWidget();
         loadCartFromStorage();
+
         const initialProducts = readProductsFromLocalStorage();
         if (initialProducts.length > 0) {
             window.renderAccordionStore(initialProducts);
