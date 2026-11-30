@@ -1335,6 +1335,102 @@
                 navigator.serviceWorker.register("sw.js").catch(() => {});
             });
         }
-    </script>
-</body>
+    <script>
+(function enableGahizLiveStoreSync() {
+    const STORE_API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
+    const STORE_CACHE_KEY = "gahiz_lightning_cache";
+    const STORE_CHANNEL_NAME = "gahiz_store_live_sync";
+
+    if (typeof window.rawCloudSnapshot !== "object" || window.rawCloudSnapshot === null) {
+        window.rawCloudSnapshot = {};
+    }
+
+    function rerenderStoreViews(productsList) {
+        if (Array.isArray(productsList)) {
+            window.allProducts = productsList;
+            try {
+                localStorage.setItem("storeProducts", JSON.stringify(productsList));
+            } catch (_) {}
+        }
+
+        const targetProducts = Array.isArray(window.allProducts) ? window.allProducts : [];
+
+        if (typeof window.renderDailyOffers === "function") {
+            window.renderDailyOffers();
+        }
+        if (typeof window.renderAccordionStore === "function") {
+            window.renderAccordionStore(targetProducts);
+        } else if (typeof window.renderProducts === "function") {
+            window.renderProducts(targetProducts);
+        }
+    }
+
+    window.applyFreshCloudProductsToStore = async function applyFreshCloudProductsToStore(cloudData) {
+        if (!cloudData || typeof cloudData !== "object" || Array.isArray(cloudData)) return;
+
+        window.rawCloudSnapshot = { ...window.rawCloudSnapshot, ...cloudData };
+
+        try {
+            localStorage.setItem(STORE_CACHE_KEY, JSON.stringify(window.rawCloudSnapshot));
+        } catch (_) {}
+
+        if (Array.isArray(cloudData.products)) {
+            rerenderStoreViews(cloudData.products);
+        }
+    };
+
+    window.syncStoreFromCloudNow = async function syncStoreFromCloudNow(forceNetwork = true) {
+        if (!forceNetwork) {
+            try {
+                const cached = JSON.parse(localStorage.getItem(STORE_CACHE_KEY) || "{}");
+                if (cached && Array.isArray(cached.products)) {
+                    rerenderStoreViews(cached.products);
+                }
+            } catch (_) {}
+        }
+
+        try {
+            const res = await fetch(`${STORE_API_URL}?_=${Date.now()}`, {
+                cache: "no-store",
+                headers: { "Cache-Control": "no-cache" }
+            });
+            if (!res.ok) return;
+            const latest = await res.json();
+            await window.applyFreshCloudProductsToStore(latest);
+        } catch (_) {
+            try {
+                const fallbackCache = JSON.parse(localStorage.getItem(STORE_CACHE_KEY) || "{}");
+                if (fallbackCache && Array.isArray(fallbackCache.products)) {
+                    rerenderStoreViews(fallbackCache.products);
+                }
+            } catch (_) {}
+        }
+    };
+
+    if (typeof BroadcastChannel !== "undefined") {
+        const storeSyncChannel = new BroadcastChannel(STORE_CHANNEL_NAME);
+        storeSyncChannel.addEventListener("message", (event) => {
+            const msg = event && event.data;
+            if (msg && msg.type === "PRODUCTS_UPDATED") {
+                window.syncStoreFromCloudNow(true);
+            }
+        });
+    }
+
+    window.addEventListener("storage", (event) => {
+        if (event.key === STORE_CACHE_KEY || event.key === "storeProducts") {
+            window.syncStoreFromCloudNow(false);
+        }
+    });
+
+    window.addEventListener("focus", () => {
+        window.syncStoreFromCloudNow(true);
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        window.syncStoreFromCloudNow(true);
+    });
+})();
+</script>
+    /body>
 </html>
