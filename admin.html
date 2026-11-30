@@ -49,6 +49,7 @@
                 <th>الاسم</th>
                 <th>القسم</th>
                 <th>السعر</th>
+                <th>الحالة</th>
                 <th>إجراء</th>
             </tr>
         </thead>
@@ -148,21 +149,60 @@
         tbody.innerHTML = "";
 
         if (!Array.isArray(products) || products.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="color: #94a3b8;">لا توجد منتجات حالياً.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="color: #94a3b8;">لا توجد منتجات حالياً.</td></tr>`;
             return;
         }
 
         products.forEach((p, idx) => {
+            const isOut = Boolean(p.outOfStock) || Number(p.stock) === 0;
+            const statusText = isOut ? "❌ غير متوفر" : "✅ متوفر";
+            const statusColor = isOut ? "#f87171" : "#34d399";
+
             tbody.innerHTML += `
                 <tr>
                     <td><img src="${p.image || ''}" width="35" height="35" style="object-fit:cover; border-radius:4px;" onerror="this.style.display='none'"></td>
                     <td><b>${p.name}</b></td>
                     <td>${p.category || "عام"}</td>
                     <td>${p.price} ج.م</td>
-                    <td><button type="button" onclick="deleteProd(${idx})" style="background:#ef4444; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">حذف</button></td>
+                    <td style="color:${statusColor}; font-weight:bold;">${statusText}</td>
+                    <td>
+                        <button type="button" onclick="toggleProductAvailability(${idx})" style="background:#0284c7; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-left:4px;">
+                            ${isOut ? "جعله متوفراً" : "غير متوفر"}
+                        </button>
+                        <button type="button" onclick="deleteProd(${idx})" style="background:#ef4444; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">حذف</button>
+                    </td>
                 </tr>
             `;
         });
+    }
+
+    async function toggleProductAvailability(idx) {
+        if (!Array.isArray(products) || !products[idx]) return;
+
+        const current = products[idx];
+        const isCurrentlyOut = Boolean(current.outOfStock) || Number(current.stock) === 0;
+
+        if (isCurrentlyOut) {
+            current.outOfStock = false;
+            const currentStock = Number(current.stock);
+            current.stock = Number.isFinite(currentStock) && currentStock > 0 ? currentStock : 50;
+            if (!current.initialStock || Number(current.initialStock) <= 0) {
+                current.initialStock = current.stock;
+            }
+        } else {
+            current.outOfStock = true;
+            current.stock = 0;
+        }
+
+        current.updatedAt = new Date().toISOString();
+        renderAdminProducts();
+
+        const synced = await syncProductsToCloud(products);
+        alert(
+            synced
+                ? `✅ تم تحديث حالة "${current.name}" إلى (${current.outOfStock ? "غير متوفر" : "متوفر"}) ومزامنتها.`
+                : "⚠️ تم التعديل محلياً، تعذر تأكيد الحفظ في السحابة."
+        );
     }
 
     async function addProduct() {
