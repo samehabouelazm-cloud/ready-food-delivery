@@ -1826,6 +1826,16 @@
             window.closeCartDrawer();
             alert(`✅ تم إرسال طلبك بنجاح! رقم الطلب: ${newOrder.orderId}`);
         } catch (_) {
+            if (syncChannel) {
+                try {
+                    syncChannel.postMessage({ type: "ORDERS_UPDATED", at: Date.now() });
+                } catch (_) {}
+            }
+            cartItems = [];
+            saveCartToStorage();
+            const formEl = document.getElementById("orderCheckoutForm");
+            if (formEl) formEl.reset();
+            window.closeCartDrawer();
             alert("✅ تم حفظ طلبك محلياً وسيتم مزامنته، كما يمكنك متابعته في لوحة الإدارة.");
         } finally {
             if (submitBtn) {
@@ -1853,6 +1863,10 @@
     });
 
     window.addEventListener("focus", () => {
+        window.syncStoreFromCloudNow(true);
+    });
+
+    window.addEventListener("online", () => {
         window.syncStoreFromCloudNow(true);
     });
 
