@@ -3,24 +3,343 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة التحكم والإدارة - جاهز</title>
+    <title>لوحة التحكم والإدارة المتكاملة - جاهز READY</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { background: #0f172a; color: #f8fafc; padding: 20px; direction: rtl; text-align: right; }
-        .container { max-width: 1000px; margin: 0 auto; background: #1e293b; border: 2px dashed #6366f1; border-radius: 12px; padding: 20px; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
-        h1 { color: #38bdf8; font-size: 20px; margin: 0; }
-        input, select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; }
-        .btn { background: #10b981; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; margin-bottom: 20px; }
-        .btn:hover { background: #059669; }
-        .btn-refresh { background: #0284c7; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
-        .btn-lock { background: #475569; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
-        th, td { border: 1px solid #334155; padding: 8px; text-align: center; }
-        th { background: #334155; color: #38bdf8; }
-        .orders-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 24px 0 12px; flex-wrap: wrap; }
-        .order-card { background: #0f172a; padding: 15px; border-radius: 8px; color: #f8fafc; border: 1px solid #334155; margin-bottom: 12px; }
-        .back-btn { background: #3b82f6; color: #fff; padding: 8px 15px; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 15px; font-weight: bold; }
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-soft: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-primary: #f97316;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            padding: 18px;
+            direction: rtl;
+            text-align: right;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1160px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 2px dashed #6366f1;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--bg-soft);
+        }
+
+        h1 {
+            color: var(--accent-blue);
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .sync-pill {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-box {
+            background: var(--bg-dark);
+            border: 1px solid var(--bg-soft);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .kpi-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fb923c;
+        }
+
+        .kpi-lbl {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            background: var(--bg-dark);
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid var(--bg-soft);
+        }
+
+        .nav-tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .nav-tab-btn.active {
+            background: var(--accent-primary);
+            color: #fff;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .section-box {
+            background: var(--bg-dark);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--bg-soft);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: var(--accent-blue);
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--bg-dark);
+            color: #fff;
+            font-size: 13px;
+        }
+
+        .btn {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-blue { background: #0284c7; }
+        .btn-amber { background: #d97706; }
+        .btn-red { background: #ef4444; }
+        .btn-green { background: #10b981; }
+        .btn-slate { background: #475569; }
+        .btn-whatsapp { background: #16a34a; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+            font-size: 13px;
+            background: var(--bg-dark);
+        }
+
+        th, td {
+            border: 1px solid var(--bg-soft);
+            padding: 9px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th {
+            background: var(--bg-soft);
+            color: var(--accent-blue);
+            font-weight: 800;
+        }
+
+        .orders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .order-card {
+            background: var(--bg-dark);
+            padding: 16px;
+            border-radius: 10px;
+            color: var(--text-main);
+            border: 1px solid var(--bg-soft);
+            margin-bottom: 14px;
+        }
+
+        .order-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .stage-timer-pill {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .order-controls-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #1e293b;
+        }
+
+        .order-controls-bar select {
+            width: auto;
+            min-width: 165px;
+            margin-bottom: 0;
+            padding: 6px 10px;
+        }
+
+        .captains-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .captain-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--bg-soft);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .captain-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .captain-status-badge {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .captain-status-badge.online {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+        }
+
+        .captain-status-badge.busy {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+        }
+
+        .captain-status-badge.offline {
+            background: rgba(239, 68, 68, 0.18);
+            color: #f87171;
+        }
+
+        .back-btn {
+            background: #3b82f6;
+            color: #fff;
+            padding: 9px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: 700;
+            font-size: 13px;
+        }
 
         /* شاشة قفل الدخول */
         #adminLockOverlay {
@@ -33,9 +352,10 @@
             justify-content: center;
             padding: 20px;
         }
+
         .lock-card {
-            background: #1e293b;
-            border: 1px solid #475569;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 24px;
             max-width: 390px;
@@ -43,12 +363,57 @@
             text-align: center;
             box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
         }
-        .lock-card h2 { color: #38bdf8; font-size: 19px; margin-bottom: 8px; }
-        .lock-card p { color: #cbd5e1; font-size: 13px; margin-bottom: 14px; }
-        .lock-error { color: #f87171; font-size: 12px; font-weight: bold; margin-top: -4px; margin-bottom: 10px; display: none; }
-        .lock-actions { display: flex; gap: 8px; }
-        .lock-btn-enter { flex: 1; background: #10b981; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-        .lock-btn-home { background: #334155; color: #f8fafc; border: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; }
+
+        .lock-card h2 {
+            color: var(--accent-blue);
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .lock-card p {
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .lock-error {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: -4px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .lock-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .lock-btn-enter {
+            flex: 1;
+            background: var(--success);
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .lock-btn-home {
+            background: var(--bg-soft);
+            color: var(--text-main);
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+        }
     </style>
 </head>
 <body>
@@ -56,7 +421,7 @@
 <div id="adminLockOverlay">
     <div class="lock-card">
         <h2>🔐 دخول لوحة التحكم</h2>
-        <p>أدخل كلمة سر لوحة الإدارة للوصول إلى المنتجات والطلبات</p>
+        <p>أدخل كلمة سر لوحة الإدارة للوصول إلى المنتجات والطلبات والكباتن</p>
         <input
             type="password"
             id="adminPasswordInput"
@@ -74,40 +439,126 @@
 
 <div class="container">
     <div class="top-bar">
-        <h1>⚙️ لوحة التحكم وإدارة المنتجات والطلبات</h1>
-        <button type="button" class="btn-lock" onclick="lockAdminPanel()">🔒 قفل اللوحة</button>
+        <h1>⚙️ لوحة التحكم والإدارة المتكاملة — جاهز READY</h1>
+        <div class="top-actions">
+            <span id="adminSyncBadge" class="sync-pill">● مزامنة نشطة</span>
+            <button type="button" class="btn-sm btn-blue" onclick="refreshAllAdminData(true)">🔄 مزامنة شاملة</button>
+            <button type="button" class="btn-sm btn-slate" onclick="lockAdminPanel()">🔒 قفل اللوحة</button>
+        </div>
     </div>
 
-    <div style="background: #0f172a; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-        <h3 style="color: #38bdf8; font-size: 14px; margin-bottom: 10px;">📦 إضافة منتج جديد</h3>
-        <input type="text" id="pName" placeholder="اسم المنتج">
-        <input type="text" id="pCat" placeholder="القسم (خضروات، سوبر ماركت...)">
-        <input type="number" id="pPrice" placeholder="السعر بالجنيه">
-        <input type="text" id="pImg" placeholder="رابط الصورة (URL)">
-        <button type="button" class="btn" onclick="addProduct()">نشر المنتج في المتجر 🚀</button>
+    <div class="kpi-grid">
+        <div class="kpi-box">
+            <div id="kpiOrdersCount" class="kpi-val">0</div>
+            <div class="kpi-lbl">إجمالي الطلبات</div>
+        </div>
+        <div class="kpi-box">
+            <div id="kpiSalesTotal" class="kpi-val">0 ج.م</div>
+            <div class="kpi-lbl">إجمالي المبيعات</div>
+        </div>
+        <div class="kpi-box">
+            <div id="kpiProductsCount" class="kpi-val">0</div>
+            <div class="kpi-lbl">المنتجات المسجلة</div>
+        </div>
+        <div class="kpi-box">
+            <div id="kpiCaptainsCount" class="kpi-val">0</div>
+            <div class="kpi-lbl">كباتن التوصيل</div>
+        </div>
     </div>
 
-    <h3 style="color: #38bdf8; font-size: 14px; margin-bottom: 10px;">📋 المنتجات الحالية</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>الصورة</th>
-                <th>الاسم</th>
-                <th>القسم</th>
-                <th>السعر</th>
-                <th>الحالة</th>
-                <th>إجراء</th>
-            </tr>
-        </thead>
-        <tbody id="adminProductsList"></tbody>
-    </table>
-
-    <div class="orders-header">
-        <h3 style="color: #38bdf8; font-size: 15px; margin: 0;">📥 الطلبات الواردة</h3>
-        <button type="button" class="btn-refresh" onclick="loadAdminOrders(true)">🔄 تحديث الطلبات الآن</button>
+    <div class="nav-tabs">
+        <button type="button" class="nav-tab-btn active" data-tab="orders" onclick="switchAdminTab('orders')">📥 الطلبات والمراحل</button>
+        <button type="button" class="nav-tab-btn" data-tab="products" onclick="switchAdminTab('products')">📦 المنتجات والأقسام</button>
+        <button type="button" class="nav-tab-btn" data-tab="captains" onclick="switchAdminTab('captains')">🛵 كباتن التوصيل والتتبع</button>
+        <button type="button" class="nav-tab-btn" data-tab="settings" onclick="switchAdminTab('settings')">⚡ إعدادات المزامنة وواتساب</button>
     </div>
-    <div id="orders-container">
-        <p style="text-align:center; color:#94a3b8; padding: 20px;">جاري تحميل الطلبات...</p>
+
+    <!-- تبويب الطلبات -->
+    <div id="tab-orders" class="tab-panel active">
+        <div class="orders-header">
+            <h3 class="section-title" style="margin:0;">📥 الطلبات الواردة ومؤقتات المراحل</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="orderStatusFilter" style="width:auto; min-width:150px; margin-bottom:0;" onchange="renderAdminOrders()">
+                    <option value="ALL">كل الحالات</option>
+                    <option value="جديد">جديد</option>
+                    <option value="جاري التجهيز">جاري التجهيز</option>
+                    <option value="خرج للتوصيل">خرج للتوصيل</option>
+                    <option value="تم التسليم">تم التسليم</option>
+                </select>
+                <button type="button" class="btn-sm btn-blue" onclick="loadAdminOrders(true)">🔄 تحديث الطلبات</button>
+            </div>
+        </div>
+        <div id="orders-container">
+            <p style="text-align:center; color:#94a3b8; padding: 20px;">جاري تحميل الطلبات...</p>
+        </div>
+    </div>
+
+    <!-- تبويب المنتجات -->
+    <div id="tab-products" class="tab-panel">
+        <div class="section-box">
+            <h3 class="section-title">📦 إضافة منتج جديد</h3>
+            <div class="form-grid-2">
+                <input type="text" id="pName" placeholder="اسم المنتج">
+                <input type="text" id="pCat" placeholder="القسم (بقالة، خضروات، إلكترونيات...)">
+                <input type="number" id="pPrice" placeholder="السعر بالجنيه">
+                <input type="text" id="pImg" placeholder="رابط الصورة (URL)">
+            </div>
+            <button type="button" class="btn btn-full" onclick="addProduct()">نشر المنتج في المتجر 🚀</button>
+        </div>
+
+        <h3 class="section-title">📋 المنتجات الحالية وحالة التوفر</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>الصورة</th>
+                    <th>الاسم</th>
+                    <th>القسم</th>
+                    <th>السعر</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody id="adminProductsList"></tbody>
+        </table>
+    </div>
+
+    <!-- تبويب كباتن التوصيل -->
+    <div id="tab-captains" class="tab-panel">
+        <div class="section-box">
+            <h3 class="section-title">🛵 إضافة كابتن توصيل جديد</h3>
+            <div class="form-grid-2">
+                <input type="text" id="capName" placeholder="اسم الكابتن">
+                <input type="tel" id="capPhone" placeholder="رقم هاتف الكابتن (واتساب)">
+                <input type="text" id="capZone" placeholder="منطقة التغطية / الموقع الحالي">
+                <select id="capStatus">
+                    <option value="متاح">متاح</option>
+                    <option value="في مهمة توصيل">في مهمة توصيل</option>
+                    <option value="غير متصل">غير متصل</option>
+                </select>
+            </div>
+            <button type="button" class="btn btn-full" onclick="addCaptain()">➕ حفظ وإضافة الكابتن</button>
+        </div>
+
+        <h3 class="section-title">📡 تتبع الكباتن وتقييم الأداء</h3>
+        <div id="captainsGridContainer" class="captains-grid"></div>
+    </div>
+
+    <!-- تبويب إعدادات المزامنة وواتساب -->
+    <div id="tab-settings" class="tab-panel">
+        <div class="section-box">
+            <h3 class="section-title">⚡ إعدادات واتساب والإشعارات السريعة</h3>
+            <div class="form-grid-2">
+                <div>
+                    <label style="display:block; font-size:12px; color:#cbd5e1; margin-bottom:4px;">رقم واتساب الإدارة / العمليات (مع كود الدولة)</label>
+                    <input type="text" id="dispatchWhatsappNumber" placeholder="مثال: 2010xxxxxxxx">
+                </div>
+                <div>
+                    <label style="display:block; font-size:12px; color:#cbd5e1; margin-bottom:4px;">معرّف قناة المزامنة اللحظية</label>
+                    <input type="text" id="syncChannelDisplay" value="gahiz_store_live_sync" readonly>
+                </div>
+            </div>
+            <button type="button" class="btn" onclick="saveAdminSettings()">💾 حفظ إعدادات الإدارة</button>
+        </div>
     </div>
 
     <a href="index.html" class="back-btn">⬅ العودة لصفحة المتجر الرئيسي</a>
@@ -118,6 +569,8 @@
     const ADMIN_AUTH_KEY = "gahiz_admin_unlocked_v1";
     const ADMIN_API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
     const ADMIN_CACHE_KEY = "gahiz_lightning_cache";
+    const CAPTAINS_STORAGE_KEY = "gahiz_captains_v1";
+    const ADMIN_SETTINGS_KEY = "gahiz_admin_settings_v1";
     const ADMIN_CHANNEL_NAME = "gahiz_store_live_sync";
 
     const adminChannel = typeof BroadcastChannel !== "undefined"
@@ -125,8 +578,11 @@
         : null;
 
     let products = [];
+    let ordersList = [];
+    let captainsList = [];
     let cloudSnapshot = {};
 
+    /* ==================== الدخول والقفل ==================== */
     function applyLockState(isUnlocked) {
         const overlay = document.getElementById("adminLockOverlay");
         if (overlay) {
@@ -148,11 +604,9 @@
 
         if (entered === ADMIN_PASSCODE) {
             if (err) err.style.display = "none";
-            try {
-                sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
-            } catch (_) {}
+            try { sessionStorage.setItem(ADMIN_AUTH_KEY, "1"); } catch (_) {}
             applyLockState(true);
-            loadAdminOrders(false);
+            refreshAllAdminData(false);
         } else {
             if (err) err.style.display = "block";
             if (input) {
@@ -163,12 +617,21 @@
     }
 
     function lockAdminPanel() {
-        try {
-            sessionStorage.removeItem(ADMIN_AUTH_KEY);
-        } catch (_) {}
+        try { sessionStorage.removeItem(ADMIN_AUTH_KEY); } catch (_) {}
         applyLockState(false);
     }
 
+    /* ==================== التنقل بين التبويبات ==================== */
+    function switchAdminTab(tabName) {
+        document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+        });
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+            panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+        });
+    }
+
+    /* ==================== الكاش والمزامنة السحابية ==================== */
     function readCachedSnapshot() {
         try {
             const raw = localStorage.getItem(ADMIN_CACHE_KEY);
@@ -189,16 +652,23 @@
     }
 
     async function fetchLatestCloudData() {
-        const res = await fetch(`${ADMIN_API_URL}?_=${Date.now()}`, {
-            cache: "no-store",
-            headers: { "Cache-Control": "no-cache" }
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 4500) : null;
+        try {
+            const res = await fetch(`${ADMIN_API_URL}?_=${Date.now()}`, {
+                cache: "no-store",
+                headers: { "Cache-Control": "no-cache" },
+                signal: controller ? controller.signal : undefined
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
     }
 
-    async function syncProductsToCloud(updatedProducts) {
+    async function pushSnapshotToCloud(extraFields = {}) {
         let base = { ...readCachedSnapshot(), ...cloudSnapshot };
         try {
             const latest = await fetchLatestCloudData();
@@ -207,13 +677,12 @@
 
         const payload = {
             ...base,
-            products: updatedProducts,
+            ...extraFields,
             lastUpdatedAt: Date.now()
         };
 
         cloudSnapshot = payload;
         writeCachedSnapshot(payload);
-        localStorage.setItem("storeProducts", JSON.stringify(updatedProducts));
 
         try {
             if (adminChannel) {
@@ -233,6 +702,20 @@
         }
     }
 
+    function updateAdminKpis() {
+        const ordersEl = document.getElementById("kpiOrdersCount");
+        const salesEl = document.getElementById("kpiSalesTotal");
+        const prodsEl = document.getElementById("kpiProductsCount");
+        const capsEl = document.getElementById("kpiCaptainsCount");
+
+        const totalSales = ordersList.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+        if (ordersEl) ordersEl.textContent = String(ordersList.length);
+        if (salesEl) salesEl.textContent = `${totalSales} ج.م`;
+        if (prodsEl) prodsEl.textContent = String(products.length);
+        if (capsEl) capsEl.textContent = String(captainsList.length);
+    }
+
+    /* ==================== المنتجات ==================== */
     function renderAdminProducts() {
         const tbody = document.getElementById("adminProductsList");
         if (!tbody) return;
@@ -240,6 +723,7 @@
 
         if (!Array.isArray(products) || products.length === 0) {
             tbody.innerHTML = `<tr><td colspan="6" style="color: #94a3b8;">لا توجد منتجات حالياً.</td></tr>`;
+            updateAdminKpis();
             return;
         }
 
@@ -250,25 +734,25 @@
 
             tbody.innerHTML += `
                 <tr>
-                    <td><img src="${p.image || ''}" width="35" height="35" style="object-fit:cover; border-radius:4px;" onerror="this.style.display='none'"></td>
+                    <td><img src="${p.image || ''}" width="36" height="36" style="object-fit:cover; border-radius:5px; margin:auto;" onerror="this.style.display='none'"></td>
                     <td><b>${p.name}</b></td>
                     <td>${p.category || "عام"}</td>
                     <td>${p.price} ج.م</td>
-                    <td style="color:${statusColor}; font-weight:bold;">${statusText}</td>
+                    <td style="color:${statusColor}; font-weight:800;">${statusText}</td>
                     <td>
-                        <button type="button" onclick="toggleProductAvailability(${idx})" style="background:#0284c7; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-left:4px;">
+                        <button type="button" class="btn-sm btn-blue" onclick="toggleProductAvailability(${idx})">
                             ${isOut ? "جعله متوفراً" : "غير متوفر"}
                         </button>
-                        <button type="button" onclick="deleteProd(${idx})" style="background:#ef4444; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">حذف</button>
+                        <button type="button" class="btn-sm btn-red" onclick="deleteProd(${idx})">حذف</button>
                     </td>
                 </tr>
             `;
         });
+        updateAdminKpis();
     }
 
     async function toggleProductAvailability(idx) {
         if (!Array.isArray(products) || !products[idx]) return;
-
         const current = products[idx];
         const isCurrentlyOut = Boolean(current.outOfStock) || Number(current.stock) === 0;
 
@@ -285,9 +769,10 @@
         }
 
         current.updatedAt = new Date().toISOString();
+        localStorage.setItem("storeProducts", JSON.stringify(products));
         renderAdminProducts();
 
-        const synced = await syncProductsToCloud(products);
+        const synced = await pushSnapshotToCloud({ products });
         alert(
             synced
                 ? `✅ تم تحديث حالة "${current.name}" إلى (${current.outOfStock ? "غير متوفر" : "متوفر"}) ومزامنتها.`
@@ -322,18 +807,158 @@
         document.getElementById("pPrice").value = "";
         document.getElementById("pImg").value = "";
 
+        localStorage.setItem("storeProducts", JSON.stringify(products));
         renderAdminProducts();
-        const synced = await syncProductsToCloud(products);
-        alert(synced ? "تم إضافة المنتج ومزامنته بنجاح للعملاء!" : "تم الحفظ محلياً، تعذر تأكيد الرفع للسحابة.");
+        const synced = await pushSnapshotToCloud({ products });
+        alert(synced ? "✅ تم إضافة المنتج ومزامنته بنجاح للعملاء!" : "⚠️ تم الحفظ محلياً، تعذر تأكيد الرفع للسحابة.");
     }
 
     async function deleteProd(idx) {
         if (!confirm("هل أنت متأكد من الحذف؟")) return;
         products.splice(idx, 1);
+        localStorage.setItem("storeProducts", JSON.stringify(products));
         renderAdminProducts();
-        await syncProductsToCloud(products);
+        await pushSnapshotToCloud({ products });
     }
 
+    /* ==================== كباتن التوصيل والتتبع والتقييم ==================== */
+    function loadCaptainsFromStorage() {
+        try {
+            const raw = localStorage.getItem(CAPTAINS_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : null;
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                captainsList = parsed;
+                return;
+            }
+        } catch (_) {}
+
+        if (Array.isArray(cloudSnapshot.captains) && cloudSnapshot.captains.length > 0) {
+            captainsList = cloudSnapshot.captains;
+        } else {
+            captainsList = [
+                { id: "cap_1", name: "كابتن أحمد محمود", phone: "", zone: "وسط المدينة", status: "متاح", rating: 4.9, locationNote: "جاهز للانطلاق" }
+            ];
+        }
+    }
+
+    async function saveCaptainsState(syncCloud = true) {
+        try {
+            localStorage.setItem(CAPTAINS_STORAGE_KEY, JSON.stringify(captainsList));
+        } catch (_) {}
+        renderCaptainsGrid();
+        renderAdminOrders();
+        updateAdminKpis();
+        if (syncCloud) {
+            await pushSnapshotToCloud({ captains: captainsList });
+        }
+    }
+
+    async function addCaptain() {
+        const name = (document.getElementById("capName")?.value || "").trim();
+        const phone = (document.getElementById("capPhone")?.value || "").trim();
+        const zone = (document.getElementById("capZone")?.value || "").trim();
+        const status = document.getElementById("capStatus")?.value || "متاح";
+
+        if (!name) {
+            alert("أدخل اسم الكابتن أولاً.");
+            return;
+        }
+
+        captainsList.push({
+            id: "cap_" + Date.now(),
+            name,
+            phone,
+            zone: zone || "تغطية عامة",
+            status,
+            rating: 5.0,
+            locationNote: zone || "محدّث الآن",
+            updatedAt: new Date().toLocaleTimeString("ar-EG")
+        });
+
+        document.getElementById("capName").value = "";
+        document.getElementById("capPhone").value = "";
+        document.getElementById("capZone").value = "";
+
+        await saveCaptainsState(true);
+        alert("✅ تم إضافة الكابتن وتفعيل تتبعه.");
+    }
+
+    async function cycleCaptainStatus(idx) {
+        const cap = captainsList[idx];
+        if (!cap) return;
+        const order = ["متاح", "في مهمة توصيل", "غير متصل"];
+        const nextIdx = (order.indexOf(cap.status) + 1) % order.length;
+        cap.status = order[nextIdx];
+        cap.updatedAt = new Date().toLocaleTimeString("ar-EG");
+        await saveCaptainsState(true);
+    }
+
+    async function updateCaptainLocation(idx) {
+        const cap = captainsList[idx];
+        if (!cap) return;
+        const nextLoc = prompt("أدخل تحديث الموقع أو حالة التتبع للكابتن:", cap.locationNote || cap.zone || "");
+        if (nextLoc === null) return;
+        cap.locationNote = nextLoc.trim() || cap.zone;
+        cap.updatedAt = new Date().toLocaleTimeString("ar-EG");
+        await saveCaptainsState(true);
+    }
+
+    async function rateCaptain(idx, score) {
+        const cap = captainsList[idx];
+        if (!cap) return;
+        cap.rating = Number(score) || 5;
+        cap.updatedAt = new Date().toLocaleTimeString("ar-EG");
+        await saveCaptainsState(true);
+    }
+
+    async function removeCaptain(idx) {
+        if (!confirm("هل تريد حذف هذا الكابتن؟")) return;
+        captainsList.splice(idx, 1);
+        await saveCaptainsState(true);
+    }
+
+    function renderCaptainsGrid() {
+        const grid = document.getElementById("captainsGridContainer");
+        if (!grid) return;
+
+        if (!Array.isArray(captainsList) || captainsList.length === 0) {
+            grid.innerHTML = `<p style="color:#94a3b8;">لا يوجد كباتن مسجلون حالياً.</p>`;
+            return;
+        }
+
+        grid.innerHTML = captainsList.map((cap, idx) => {
+            const badgeClass = cap.status === "متاح" ? "online" : (cap.status === "في مهمة توصيل" ? "busy" : "offline");
+            return `
+                <div class="captain-card">
+                    <div class="captain-head">
+                        <strong style="color:#38bdf8; font-size:15px;">🛵 ${cap.name}</strong>
+                        <span class="captain-status-badge ${badgeClass}">${cap.status}</span>
+                    </div>
+                    <p style="font-size:12px; color:#cbd5e1; margin-bottom:4px;">📞 الهاتف: ${cap.phone || "غير مسجل"}</p>
+                    <p style="font-size:12px; color:#cbd5e1; margin-bottom:4px;">📍 التتبع: ${cap.locationNote || cap.zone || "غير محدد"}</p>
+                    <p style="font-size:12px; color:#fbbf24; margin-bottom:10px;">⭐ التقييم: ${cap.rating || 5.0} / 5</p>
+
+                    <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+                        <span style="font-size:12px; color:#94a3b8;">تقييم:</span>
+                        <select style="width:auto; margin-bottom:0; padding:4px 8px;" onchange="rateCaptain(${idx}, this.value)">
+                            <option value="5" ${Number(cap.rating) === 5 ? "selected" : ""}>5 ★</option>
+                            <option value="4.5" ${Number(cap.rating) === 4.5 ? "selected" : ""}>4.5 ★</option>
+                            <option value="4" ${Number(cap.rating) === 4 ? "selected" : ""}>4 ★</option>
+                            <option value="3" ${Number(cap.rating) === 3 ? "selected" : ""}>3 ★</option>
+                        </select>
+                    </div>
+
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn-sm btn-green" onclick="cycleCaptainStatus(${idx})">تغيير الحالة</button>
+                        <button type="button" class="btn-sm btn-blue" onclick="updateCaptainLocation(${idx})">تحديث التتبع</button>
+                        <button type="button" class="btn-sm btn-red" onclick="removeCaptain(${idx})">حذف</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    /* ==================== الطلبات ومؤقتات المراحل وواتساب ==================== */
     function extractOrdersList(data) {
         if (data && typeof data === "object") {
             if (Array.isArray(data.sales) && data.sales.length > 0) return data.sales;
@@ -346,42 +971,175 @@
         return [];
     }
 
-    function renderAdminOrders(orders) {
+    function formatStageElapsed(order) {
+        const startTs = order.stageStartedAt ? new Date(order.stageStartedAt).getTime() : (order.createdAt ? new Date(order.createdAt).getTime() : Date.now());
+        const diffSec = Math.max(0, Math.floor((Date.now() - startTs) / 1000));
+        const mins = Math.floor(diffSec / 60);
+        const secs = diffSec % 60;
+        return `${mins}د ${secs}ث`;
+    }
+
+    async function saveOrdersState(syncCloud = true) {
+        try {
+            localStorage.setItem("ready_orders", JSON.stringify(ordersList));
+        } catch (_) {}
+        renderAdminOrders();
+        updateAdminKpis();
+        if (syncCloud) {
+            await pushSnapshotToCloud({ sales: ordersList, orders: ordersList });
+        }
+    }
+
+    async function updateOrderStage(orderIndex, nextStatus) {
+        const order = ordersList[orderIndex];
+        if (!order) return;
+        order.status = nextStatus;
+        order.stageStartedAt = new Date().toISOString();
+        await saveOrdersState(true);
+    }
+
+    async function assignOrderCaptain(orderIndex, captainId) {
+        const order = ordersList[orderIndex];
+        if (!order) return;
+        const cap = captainsList.find(c => c.id === captainId);
+        order.captainId = captainId || "";
+        order.captainName = cap ? cap.name : "";
+        order.captainPhone = cap ? cap.phone : "";
+        await saveOrdersState(true);
+    }
+
+    function sendOrderOnWhatsApp(orderIndex) {
+        const order = ordersList[orderIndex];
+        if (!order) return;
+
+        let settings = {};
+        try {
+            settings = JSON.parse(localStorage.getItem(ADMIN_SETTINGS_KEY) || "{}");
+        } catch (_) {}
+
+        const targetPhone = (order.captainPhone || settings.whatsappNumber || "").replace(/[^\d]/g, "");
+        const itemsText = Array.isArray(order.items)
+            ? order.items.map(i => `• ${i.name} (×${i.qty || 1}) - ${(i.price || 0) * (i.qty || 1)} ج.م`).join("\n")
+            : "";
+
+        const message = [
+            `📦 *طلب رقم #${order.orderId || order.id || (orderIndex + 1)}*`,
+            `الحالة: ${order.status || "جديد"}`,
+            `العميل: ${order.customerName || order.name || ""}`,
+            `الهاتف: ${order.customerPhone || order.phone || ""}`,
+            order.customerAddress ? `العنوان: ${order.customerAddress}` : "",
+            order.captainName ? `الكابتن: ${order.captainName}` : "",
+            itemsText ? `\n*الأصناف:*\n${itemsText}` : "",
+            `\n*الإجمالي:* ${order.total || 0} جنيه`
+        ].filter(Boolean).join("\n");
+
+        const encoded = encodeURIComponent(message);
+        const url = targetPhone ? `https://wa.me/${targetPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function renderAdminOrders(incomingOrders) {
+        if (Array.isArray(incomingOrders)) {
+            ordersList = incomingOrders;
+        }
         const container = document.getElementById("orders-container");
         if (!container) return;
 
-        if (!Array.isArray(orders) || orders.length === 0) {
-            container.innerHTML = '<p style="text-align:center; color:#94a3b8; padding: 20px;">لا توجد طلبات جديدة حالياً</p>';
+        const filterStatus = document.getElementById("orderStatusFilter")?.value || "ALL";
+        const visibleOrders = ordersList
+            .map((order, originalIndex) => ({ order, originalIndex }))
+            .filter(({ order }) => filterStatus === "ALL" || (order.status || "جديد") === filterStatus);
+
+        if (visibleOrders.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#94a3b8; padding: 20px;">لا توجد طلبات مطابقة حالياً</p>';
+            updateAdminKpis();
             return;
         }
 
-        container.innerHTML = orders.map((order, index) => {
-            const orderId = order.orderId || order.id || (index + 1);
+        const captainOptionsHtml = `<option value="">-- اختر كابتن التوصيل --</option>` +
+            captainsList.map(c => `<option value="${c.id}">${c.name} (${c.status})</option>`).join("");
+
+        container.innerHTML = visibleOrders.map(({ order, originalIndex }) => {
+            const orderId = order.orderId || order.id || (originalIndex + 1);
             const customerName = order.customerName || order.name || "غير متوفر";
             const phone = order.customerPhone || order.phone || "غير متوفر";
             const address = order.customerAddress || order.address || "";
             const payMethod = order.paymentMethod || "";
             const status = order.status || "جديد";
             const total = order.total ?? 0;
+            const elapsed = formatStageElapsed(order);
+
             const itemsHtml = Array.isArray(order.items) && order.items.length > 0
                 ? `<div style="margin-top:8px; font-size:13px; color:#cbd5e1;">${order.items.map(i => `• ${i.name} (×${i.qty || 1}) - ${(i.price || 0) * (i.qty || 1)} ج.م`).join("<br>")}</div>`
                 : "";
 
             return `
                 <div class="order-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                    <div class="order-top-row">
                         <h4 style="color:#38bdf8; margin:0;">📦 طلب رقم #${orderId}</h4>
-                        <span style="font-size:12px; background:#1e293b; padding:4px 10px; border-radius:999px; color:#fbbf24;">${status}</span>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <span class="stage-timer-pill">⏱️ زمن المرحلة: ${elapsed}</span>
+                            <span style="font-size:12px; background:#1e293b; padding:4px 10px; border-radius:999px; color:#34d399; font-weight:700;">${status}</span>
+                        </div>
                     </div>
                     <p style="margin:4px 0;"><strong>👤 العميل:</strong> ${customerName}</p>
                     <p style="margin:4px 0;"><strong>📞 الهاتف:</strong> ${phone}</p>
                     ${address ? `<p style="margin:4px 0;"><strong>📍 العنوان:</strong> ${address}</p>` : ""}
                     ${payMethod ? `<p style="margin:4px 0;"><strong>💳 الدفع:</strong> ${payMethod}</p>` : ""}
+                    ${order.captainName ? `<p style="margin:4px 0; color:#fbbf24;"><strong>🛵 الكابتن المعين:</strong> ${order.captainName}</p>` : ""}
                     <p style="margin:4px 0;"><strong>💰 الإجمالي:</strong> ${total} جنيه</p>
                     ${itemsHtml}
+
+                    <div class="order-controls-bar">
+                        <select onchange="updateOrderStage(${originalIndex}, this.value)">
+                            <option value="جديد" ${status === "جديد" ? "selected" : ""}>جديد</option>
+                            <option value="جاري التجهيز" ${status === "جاري التجهيز" ? "selected" : ""}>جاري التجهيز</option>
+                            <option value="خرج للتوصيل" ${status === "خرج للتوصيل" ? "selected" : ""}>خرج للتوصيل</option>
+                            <option value="تم التسليم" ${status === "تم التسليم" ? "selected" : ""}>تم التسليم</option>
+                        </select>
+
+                        <select onchange="assignOrderCaptain(${originalIndex}, this.value)">
+                            ${captainOptionsHtml}
+                        </select>
+
+                        <button type="button" class="btn-sm btn-whatsapp" onclick="sendOrderOnWhatsApp(${originalIndex})">
+                            💬 إرسال واتساب
+                        </button>
+                    </div>
                 </div>
             `;
         }).join("");
+
+        // ضبط قيمة الكابتن المختار لكل طلب
+        const cards = container.querySelectorAll(".order-card");
+        visibleOrders.forEach(({ order }, idx) => {
+            const selects = cards[idx]?.querySelectorAll("select");
+            if (selects && selects[1] && order.captainId) {
+                selects[1].value = order.captainId;
+            }
+        });
+
+        updateAdminKpis();
+    }
+
+    /* ==================== الإعدادات والمزامنة ==================== */
+    function loadAdminSettings() {
+        try {
+            const raw = localStorage.getItem(ADMIN_SETTINGS_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                const inp = document.getElementById("dispatchWhatsappNumber");
+                if (inp && parsed.whatsappNumber) inp.value = parsed.whatsappNumber;
+            }
+        } catch (_) {}
+    }
+
+    function saveAdminSettings() {
+        const whatsappNumber = (document.getElementById("dispatchWhatsappNumber")?.value || "").trim();
+        try {
+            localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify({ whatsappNumber }));
+        } catch (_) {}
+        alert("✅ تم حفظ إعدادات الإدارة.");
     }
 
     async function loadAdminOrders(showNotice = false) {
@@ -402,6 +1160,12 @@
                 renderAdminProducts();
             }
 
+            if (Array.isArray(latest.captains) && latest.captains.length > 0) {
+                captainsList = latest.captains;
+                localStorage.setItem(CAPTAINS_STORAGE_KEY, JSON.stringify(captainsList));
+                renderCaptainsGrid();
+            }
+
             renderAdminOrders(extractOrdersList(latest));
             if (showNotice) alert("✅ تم تحديث الطلبات من السحابة بنجاح.");
         } catch (_) {
@@ -410,6 +1174,12 @@
             }
             if (showNotice) alert("⚠️ تعذر الاتصال بالسحابة حالياً، تم عرض البيانات المحفوظة محلياً.");
         }
+    }
+
+    async function refreshAllAdminData(showNotice = false) {
+        await loadAdminOrders(showNotice);
+        renderCaptainsGrid();
+        updateAdminKpis();
     }
 
     if (adminChannel) {
@@ -421,8 +1191,10 @@
     }
 
     window.addEventListener("storage", (ev) => {
-        if (ev.key === "ready_orders" || ev.key === ADMIN_CACHE_KEY) {
+        if (ev.key === "ready_orders" || ev.key === ADMIN_CACHE_KEY || ev.key === CAPTAINS_STORAGE_KEY) {
             loadAdminOrders(false);
+            loadCaptainsFromStorage();
+            renderCaptainsGrid();
         }
     });
 
@@ -434,6 +1206,7 @@
             unlocked = false;
         }
         applyLockState(unlocked);
+        loadAdminSettings();
 
         const cached = readCachedSnapshot();
         cloudSnapshot = cached;
@@ -446,13 +1219,22 @@
                 products = [];
             }
         }
+
+        loadCaptainsFromStorage();
         renderAdminProducts();
+        renderCaptainsGrid();
         await loadAdminOrders(false);
     });
 
     window.addEventListener("focus", () => {
         loadAdminOrders(false);
     });
+
+    setInterval(() => {
+        if (document.getElementById("tab-orders")?.classList.contains("active")) {
+            renderAdminOrders();
+        }
+    }, 1000);
 
     setInterval(() => {
         loadAdminOrders(false);
