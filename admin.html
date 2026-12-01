@@ -3,2495 +3,2019 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>جاهز - لوحة التحكم الشاملة والإدارة المتقدمة</title>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <title>لوحة التحكم والإدارة المتكاملة - جاهز READY</title>
     <style>
         :root {
-            --primary: #0284c7;
-            --primary-dark: #0369a1;
-            --secondary: #10b981;
-            --accent: #f59e0b;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-soft: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-primary: #f97316;
+            --success: #10b981;
+            --warning: #f59e0b;
             --danger: #ef4444;
-            --bg-light: #f1f5f9;
-            --surface: #ffffff;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --radius-lg: 16px;
-            --radius-md: 12px;
-            --radius-sm: 8px;
-            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
-            --shadow-md: 0 8px 20px rgba(0,0,0,0.06);
-            --shadow-lg: 0 12px 30px rgba(0,0,0,0.12);
+            --border: #475569;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Tajawal', sans-serif;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
         }
 
         body {
-            background: var(--bg-light);
-            color: var(--text-dark);
-            padding-bottom: 48px;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            padding: 18px;
             direction: rtl;
             text-align: right;
             line-height: 1.6;
         }
 
-        .header {
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(10px);
-            padding: 15px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--shadow-sm);
-            border-bottom: 1px solid var(--border-color);
-            flex-wrap: wrap;
-            gap: 12px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .header[hidden],
-        .container[hidden] {
-            display: none !important;
-        }
-
-        .brand h2 {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--primary-dark);
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
         .container {
-            max-width: 1220px;
-            margin: 22px auto;
-            padding: 0 16px;
+            max-width: 1280px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 2px dashed #6366f1;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
         }
 
-        .kpi-section-wrapper {
-            margin-bottom: 22px;
-        }
-
-        .kpi-header-bar {
-            background: var(--surface);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 12px 16px;
-            margin-bottom: 14px;
+        .top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             flex-wrap: wrap;
-            gap: 10px;
-            box-shadow: var(--shadow-sm);
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--bg-soft);
         }
 
-        .kpi-start-info {
+        h1 {
+            color: var(--accent-blue);
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .top-actions {
             display: flex;
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--text-dark);
         }
 
-        .kpi-start-badge {
-            background: #ecfdf5;
-            color: #047857;
-            border: 1px solid #a7f3d0;
-            padding: 3px 10px;
-            border-radius: 20px;
+        .sync-pill {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            padding: 5px 12px;
+            border-radius: 999px;
             font-size: 12px;
-            font-weight: 800;
+            font-weight: 700;
         }
 
-        .kpi-toolbar-actions {
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-box {
+            background: var(--bg-dark);
+            border: 1px solid var(--bg-soft);
+            border-radius: 10px;
+            padding: 13px;
+            text-align: center;
+        }
+
+        .kpi-val {
+            font-size: 19px;
+            font-weight: 800;
+            color: #fb923c;
+        }
+
+        .kpi-lbl {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .nav-tabs {
             display: flex;
-            align-items: center;
             gap: 8px;
             flex-wrap: wrap;
-        }
-
-        .kpi-period-tabs {
-            display: inline-flex;
-            background: #f1f5f9;
-            padding: 3px;
+            margin-bottom: 20px;
+            background: var(--bg-dark);
+            padding: 8px;
             border-radius: 10px;
-            border: 1px solid #cbd5e1;
-            gap: 3px;
+            border: 1px solid var(--bg-soft);
         }
 
-        .kpi-period-btn {
-            border: none;
+        .nav-tab-btn {
             background: transparent;
             color: var(--text-muted);
-            padding: 5px 13px;
+            border: none;
+            padding: 9px 14px;
             border-radius: 8px;
+            font-weight: 700;
             font-size: 13px;
-            font-weight: 800;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: 0.2s ease;
         }
 
-        .kpi-period-btn.active {
-            background: var(--primary);
+        .nav-tab-btn.active {
+            background: var(--accent-primary);
             color: #fff;
-            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
         }
 
-        .kpi-edit-trigger {
-            background: #0f172a;
-            color: #fff;
-            border: none;
-            padding: 7px 13px;
-            border-radius: 9px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: background 0.2s ease;
+        .tab-panel {
+            display: none;
         }
 
-        .kpi-edit-trigger:hover {
-            background: #1e293b;
-        }
-
-        .kpi-dashboard {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-            gap: 15px;
-        }
-
-        .kpi-card {
-            background: var(--surface);
-            border-radius: var(--radius-md);
-            padding: 18px;
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .kpi-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .kpi-info {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-
-        .kpi-info h4 {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 2px;
-            font-weight: 700;
-        }
-
-        .kpi-info span {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--text-dark);
-        }
-
-        .kpi-sub {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-
-        .kpi-icon {
-            font-size: 28px;
-            background: #e0f2fe;
-            width: 52px;
-            height: 52px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 12px;
-            flex-shrink: 0;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 16px;
-            margin-bottom: 22px;
-        }
-
-        .stat-banner {
-            margin-bottom: 0;
-            color: #fff;
-            border: none;
-        }
-
-        .stat-banner.sales {
-            background: linear-gradient(135deg, #0284c7, #0369a1);
-        }
-
-        .stat-banner.profit {
-            background: linear-gradient(135deg, #10b981, #059669);
-        }
-
-        .stat-banner.orders {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-        }
-
-        .stat-banner-label {
-            font-size: 14px;
-            opacity: 0.92;
-            margin-bottom: 6px;
-            font-weight: 700;
-        }
-
-        .stat-banner-value {
-            font-size: 26px;
-            font-weight: 800;
-        }
-
-        .card {
-            background: var(--surface);
-            border-radius: var(--radius-lg);
-            padding: 22px;
-            margin-bottom: 22px;
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border-color);
-        }
-
-        .card h3 {
-            font-size: 18px;
-            font-weight: 800;
-            margin-bottom: 16px;
-            color: var(--text-dark);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .card-header-flex {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
-        .form-group {
-            margin-bottom: 10px;
-        }
-
-        .form-group label {
+        .tab-panel.active {
             display: block;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 6px;
-            color: var(--text-dark);
         }
 
-        .form-group input,
-        .form-group select {
+        .section-box {
+            background: var(--bg-dark);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--bg-soft);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: var(--accent-blue);
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            color: #cbd5e1;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        input, select, textarea {
             width: 100%;
             padding: 10px 12px;
-            border-radius: var(--radius-sm);
-            border: 1px solid #cbd5e1;
-            font-size: 14px;
-            outline: none;
-            background: #f8fafc;
-            transition: border-color 0.2s ease, background 0.2s ease;
+            margin-bottom: 10px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: #0b1220;
+            color: #fff;
+            font-size: 13px;
         }
 
-        .form-group input:focus,
-        .form-group select:focus {
-            border-color: var(--primary);
-            background: #ffffff;
+        .profit-preview-bar {
+            background: #132238;
+            border: 1px solid #2563eb;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #93c5fd;
         }
 
         .btn {
-            background: var(--primary);
+            background: var(--success);
             color: #fff;
             border: none;
             padding: 10px 18px;
-            border-radius: var(--radius-sm);
+            border-radius: 8px;
             font-weight: 700;
-            font-size: 14px;
             cursor: pointer;
-            transition: background 0.2s ease, transform 0.15s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
+            font-size: 13px;
         }
 
         .btn:hover {
-            background: var(--primary-dark);
+            filter: brightness(1.08);
         }
 
-        .btn:active {
-            transform: scale(0.99);
-        }
-
-        .btn-export {
-            background: var(--secondary);
-            margin-bottom: 0;
-        }
-
-        .btn-export:hover {
-            background: #059669;
-        }
-
-        .btn-secondary-muted {
-            background: #64748b;
-            margin-right: 8px;
-        }
-
-        .btn-secondary-muted:hover {
-            background: #475569;
+        .btn-full {
+            width: 100%;
         }
 
         .btn-sm {
-            padding: 6px 10px;
+            padding: 5px 9px;
             font-size: 12px;
             border-radius: 6px;
             border: none;
-            cursor: pointer;
+            color: #fff;
             font-weight: 700;
-            transition: opacity 0.2s ease;
-            display: inline-flex;
+            cursor: pointer;
+            margin: 2px;
+        }
+
+        .btn-blue { background: #0284c7; }
+        .btn-amber { background: #d97706; }
+        .btn-red { background: #ef4444; }
+        .btn-green { background: #10b981; }
+        .btn-slate { background: #475569; }
+        .btn-whatsapp { background: #16a34a; }
+
+        .filter-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 4px;
-            white-space: nowrap;
+            margin-bottom: 12px;
         }
 
-        .btn-sm:hover {
-            opacity: 0.9;
+        .filter-toolbar input,
+        .filter-toolbar select {
+            width: auto;
+            min-width: 190px;
+            margin-bottom: 0;
         }
 
-        .stock-badge-ok {
-            background: #dcfce7;
-            color: #15803d;
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 800;
-            display: inline-block;
-        }
-
-        .stock-badge-low {
-            background: #fef3c7;
-            color: #b45309;
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 800;
-            display: inline-block;
-        }
-
-        .stock-badge-out {
-            background: #fee2e2;
-            color: #dc2626;
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 800;
-            display: inline-block;
-        }
-
-        .rating-stars-pill {
-            background: #fef3c7;
-            color: #b45309;
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            white-space: nowrap;
-        }
-
-        .table-responsive {
+        .table-wrap {
             overflow-x: auto;
-            margin-top: 12px;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 8px;
-            font-size: 14px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            background: var(--bg-dark);
         }
 
         th, td {
-            padding: 12px;
-            text-align: right;
-            border-bottom: 1px solid var(--border-color);
+            border: 1px solid var(--bg-soft);
+            padding: 8px 7px;
+            text-align: center;
             vertical-align: middle;
         }
 
         th {
-            background: #f8fafc;
-            font-weight: 800;
-            color: var(--text-muted);
-            white-space: nowrap;
-        }
-
-        tbody tr:hover {
-            background: #f8fafc;
-        }
-
-        .badge-shift {
-            background: #e0f2fe;
-            color: #0369a1;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 12px;
-            display: inline-block;
-            white-space: nowrap;
-        }
-
-        .badge-shift-evening {
-            background: #fef3c7;
-            color: #b45309;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 12px;
-            display: inline-block;
-            white-space: nowrap;
-        }
-
-        .drawer-box {
-            margin-top: 20px;
-            background: #f8fafc;
-            padding: 16px;
-            border-radius: var(--radius-md);
-            border: 1px solid #cbd5e1;
-        }
-
-        .drawer-box h4 {
-            margin-bottom: 12px;
-            color: var(--primary-dark);
-            font-size: 15px;
+            background: var(--bg-soft);
+            color: var(--accent-blue);
             font-weight: 800;
         }
 
-        .drawer-total {
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--secondary);
-            margin-top: 8px;
-        }
-
-        .captain-form-box {
-            background: #f8fafc;
-            padding: 14px;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border-color);
-            margin-bottom: 14px;
-        }
-
-        .action-group {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .filter-controls {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .filter-select {
-            padding: 6px 12px;
-            border-radius: var(--radius-sm);
-            border: 1px solid #cbd5e1;
-            font-size: 13px;
-            background: #f8fafc;
-            outline: none;
-            font-weight: 700;
-        }
-
-        .kpi-modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(15, 23, 42, 0.65);
-            backdrop-filter: blur(4px);
-            justify-content: center;
-            align-items: center;
-            z-index: 2000;
-            padding: 16px;
-        }
-
-        .kpi-modal-card {
-            background: var(--surface);
-            width: 100%;
-            max-width: 480px;
-            border-radius: var(--radius-lg);
-            padding: 24px;
-            box-shadow: var(--shadow-lg);
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .kpi-modal-head {
+        .orders-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border-color);
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
         }
 
-        .kpi-modal-head h3 {
-            margin-bottom: 0;
-            font-size: 17px;
-            color: var(--primary-dark);
+        .order-card {
+            background: var(--bg-dark);
+            padding: 16px;
+            border-radius: 10px;
+            color: var(--text-main);
+            border: 1px solid var(--bg-soft);
+            margin-bottom: 14px;
         }
 
-        .kpi-modal-close {
-            cursor: pointer;
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--text-muted);
-        }
-
-        #authOverlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #0f172a;
+        .order-top-row {
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
-            z-index: 9999;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .stage-timer-pill {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .order-controls-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #1e293b;
+        }
+
+        .order-controls-bar select {
+            width: auto;
+            min-width: 165px;
+            margin-bottom: 0;
+            padding: 6px 10px;
+        }
+
+        .captains-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .captain-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--bg-soft);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .captain-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .captain-status-badge {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .captain-status-badge.online {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+        }
+
+        .captain-status-badge.busy {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+        }
+
+        .captain-status-badge.offline {
+            background: rgba(239, 68, 68, 0.18);
+            color: #f87171;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.82);
+            z-index: 9500;
+            display: none;
+            align-items: center;
+            justify-content: center;
             padding: 16px;
         }
 
-        .auth-box {
-            background: #fff;
-            padding: 30px;
-            border-radius: var(--radius-lg);
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 560px;
             width: 100%;
-            max-width: 400px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .back-btn {
+            background: #3b82f6;
+            color: #fff;
+            padding: 9px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        #adminLockOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.98);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .lock-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 390px;
+            width: 100%;
             text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
         }
 
-        .auth-box h3 {
-            margin-bottom: 12px;
-            font-size: 20px;
-            color: var(--primary-dark);
-            font-weight: 800;
+        .lock-card h2 {
+            color: var(--accent-blue);
+            font-size: 19px;
+            margin-bottom: 8px;
         }
 
-        .auth-box input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: var(--radius-sm);
-            margin-bottom: 15px;
-            font-size: 16px;
-            text-align: center;
-            outline: none;
+        .lock-card p {
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-bottom: 14px;
         }
 
-        .auth-box button {
-            width: 100%;
-            padding: 12px;
-            background: var(--primary);
+        .lock-error {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: -4px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .lock-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .lock-btn-enter {
+            flex: 1;
+            background: var(--success);
             color: #fff;
             border: none;
-            border-radius: var(--radius-sm);
-            font-weight: 800;
-            font-size: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 700;
             cursor: pointer;
         }
 
-        .auth-box button:hover {
-            background: var(--primary-dark);
-        }
-
-        @media print {
-            #authOverlay,
-            .kpi-modal-overlay,
-            .header,
-            .btn,
-            .btn-sm,
-            .filter-controls,
-            .captain-form-box,
-            .drawer-box .form-row,
-            .kpi-toolbar-actions {
-                display: none !important;
-            }
-            body {
-                background: #fff;
-                padding-bottom: 0;
-            }
-            .card,
-            .kpi-card,
-            .kpi-header-bar {
-                box-shadow: none;
-                border: 1px solid #cbd5e1;
-                break-inside: avoid;
-            }
+        .lock-btn-home {
+            background: var(--bg-soft);
+            color: var(--text-main);
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
         }
     </style>
 </head>
 <body>
 
-    <div id="authOverlay">
-        <div class="auth-box">
-            <h3>🔒 دخول لوحة الإدارة المحمية</h3>
-            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">يرجى إدخال كلمة المرور المعتمدة للمتابعة:</p>
-            <input type="password" id="adminPasswordInput" placeholder="أدخل كلمة المرور" autocomplete="current-password" onkeydown="if(event.key === 'Enter') checkAdminPassword()">
-            <button type="button" id="adminLoginBtn" onclick="checkAdminPassword()">دخول آمن 🔓</button>
+<div id="adminLockOverlay">
+    <div class="lock-card">
+        <h2>🔐 دخول لوحة التحكم</h2>
+        <p>أدخل كلمة سر لوحة الإدارة للوصول إلى المنتجات والعروض والإعلانات والكباتن والطلبات</p>
+        <input
+            type="password"
+            id="adminPasswordInput"
+            placeholder="أدخل كلمة السر"
+            autocomplete="current-password"
+            onkeydown="if (event.key === 'Enter') { event.preventDefault(); verifyAdminAccess(); }"
+        >
+        <div id="adminLockError" class="lock-error">كلمة المرور غير صحيحة! حاول مرة أخرى.</div>
+        <div class="lock-actions">
+            <button type="button" class="lock-btn-enter" onclick="verifyAdminAccess()">دخول اللوحة</button>
+            <a href="index.html" class="lock-btn-home">المتجر</a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="top-bar">
+        <h1>⚙️ لوحة التحكم والإدارة المتكاملة — جاهز READY</h1>
+        <div class="top-actions">
+            <span id="adminSyncBadge" class="sync-pill">● مزامنة نشطة</span>
+            <button type="button" class="btn-sm btn-amber" onclick="restoreDefaultCatalogAndSync()">📥 استعادة الكتالوج والعروض</button>
+            <button type="button" class="btn-sm btn-blue" onclick="refreshAllAdminData(true)">🔄 مزامنة شاملة</button>
+            <button type="button" class="btn-sm btn-slate" onclick="lockAdminPanel()">🔒 قفل اللوحة</button>
         </div>
     </div>
 
-    <header class="header" id="adminHeader" hidden>
-        <div class="brand">
-            <h2>⚙️ لوحة تحكم جاهز - الإدارة الشاملة والتحليلات</h2>
+    <div class="kpi-grid">
+        <div class="kpi-box">
+            <div id="kpiOrdersCount" class="kpi-val">0</div>
+            <div class="kpi-lbl">إجمالي الطلبات</div>
         </div>
-        <div class="header-actions">
-            <button type="button" onclick="syncAllData(true)" style="background:#10b981; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:700; cursor:pointer; font-size:13px;">🔄 مزامنة</button>
-            <button type="button" onclick="logoutAdmin()" style="background:#ef4444; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:700; cursor:pointer; font-size:13px;">تسجيل خروج 🔒</button>
-            <a href="index.html" style="background:#0284c7; color:#fff; padding:8px 16px; border-radius:8px; text-decoration:none; font-weight:700; font-size:13px;">العودة لصفحة المتجر 🛒</a>
+        <div class="kpi-box">
+            <div id="kpiSalesTotal" class="kpi-val">0 ج.م</div>
+            <div class="kpi-lbl">إجمالي المبيعات</div>
         </div>
-    </header>
-
-    <div class="container" id="adminMainContainer" hidden>
-
-        <section class="kpi-section-wrapper" aria-label="لوحة مؤشرات الأداء">
-            <div class="kpi-header-bar">
-                <div class="kpi-start-info">
-                    <span>📌 المؤشرات الزمنية</span>
-                    <span class="kpi-start-badge" id="kpiStartFromBadge">بدء من اليوم: 28 نوفمبر 2026</span>
-                </div>
-                <div class="kpi-toolbar-actions">
-                    <div class="kpi-period-tabs" role="tablist" aria-label="اختيار الفترة الزمنية">
-                        <button type="button" class="kpi-period-btn active" id="kpiBtn-daily" onclick="switchAdminKpiPeriod('daily')">يومي</button>
-                        <button type="button" class="kpi-period-btn" id="kpiBtn-monthly" onclick="switchAdminKpiPeriod('monthly')">شهري</button>
-                        <button type="button" class="kpi-period-btn" id="kpiBtn-yearly" onclick="switchAdminKpiPeriod('yearly')">سنوي</button>
-                    </div>
-                    <button type="button" class="kpi-edit-trigger" onclick="openAdminKpiEditModal()">✏️ تعديل المؤشرات</button>
-                </div>
-            </div>
-
-            <div class="kpi-dashboard">
-                <div class="kpi-card">
-                    <div class="kpi-info">
-                        <h4>إجمالي الإيرادات</h4>
-                        <span id="kpiTotalRevenue" style="color: var(--primary);">0 ج.م</span>
-                        <small class="kpi-sub" id="kpiRevenueSub">يومي • بدء من اليوم</small>
-                    </div>
-                    <div class="kpi-icon">💰</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-info">
-                        <h4>متوسط سرعة التوصيل</h4>
-                        <span id="kpiDeliverySpeed" style="color: var(--secondary);">25 دقيقة</span>
-                        <small class="kpi-sub" id="kpiSpeedSub">يومي • بدء من اليوم</small>
-                    </div>
-                    <div class="kpi-icon">⚡</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-info">
-                        <h4>العملاء والزوار</h4>
-                        <span id="kpiTotalCustomers">0</span>
-                        <small class="kpi-sub" id="kpiCustomersSub">يومي • بدء من اليوم</small>
-                    </div>
-                    <div class="kpi-icon">👥</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-info">
-                        <h4>إجمالي الطلبات</h4>
-                        <span id="kpiTotalOrders">0</span>
-                        <small class="kpi-sub" id="kpiOrdersSub">يومي • بدء من اليوم</small>
-                    </div>
-                    <div class="kpi-icon">📦</div>
-                </div>
-            </div>
-        </section>
-
-        <div class="stats-grid">
-            <div class="card stat-banner sales">
-                <div class="stat-banner-label">🛒 إجمالي مبيعات الطلبات</div>
-                <div id="statTotalSales" class="stat-banner-value">0 ج.م</div>
-            </div>
-            <div class="card stat-banner profit">
-                <div class="stat-banner-label">💰 هامش الأرباح المقدر</div>
-                <div id="statTotalProfit" class="stat-banner-value">0 ج.م</div>
-            </div>
-            <div class="card stat-banner orders">
-                <div class="stat-banner-label">📦 عدد الطلبات المسجلة</div>
-                <div id="statOrdersCount" class="stat-banner-value">0</div>
-            </div>
+        <div class="kpi-box">
+            <div id="kpiProfitTotal" class="kpi-val">0 ج.م</div>
+            <div class="kpi-lbl">إجمالي هامش الربح</div>
         </div>
-
-        <div class="card">
-            <h3>👥 إدارة كاشيري الأقسام وشفتات العمل</h3>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>اسم الكاشير:</label>
-                    <input type="text" id="cashierName" placeholder="أدخل اسم الكاشير">
-                </div>
-                <div class="form-group">
-                    <label>رقم الواتساب:</label>
-                    <input type="tel" id="cashierPhone" placeholder="010xxxxxxx">
-                </div>
-                <div class="form-group">
-                    <label>القسم المسؤول عنه:</label>
-                    <select id="cashierSection">
-                        <option value="🛒 قسم السوبر ماركت">🛒 قسم السوبر ماركت</option>
-                        <option value="🍗 قسم هابي ميلز">🍗 قسم هابي ميلز</option>
-                        <option value="🍳 قسم فول وطعمية">🍳 قسم فول وطعمية</option>
-                        <option value="🐟 قسم سمكة مشوية">🐟 قسم سمكة مشوية</option>
-                        <option value="📱 إلكترونيات جاهز Store">📱 إلكترونيات جاهز Store</option>
-                        <option value="🌿 عطارة جاهز Store">🌿 عطارة جاهز Store</option>
-                        <option value="💊 صيدلية جاهز Store">💊 صيدلية جاهز Store</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>نوع الشفت:</label>
-                    <select id="cashierShift">
-                        <option value="🌅 شفت صباحي">🌅 شفت صباحي</option>
-                        <option value="🌙 شفت مسائي">🌙 شفت مسائي</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>رقم محفظة الكاش / انستا باي:</label>
-                    <input type="text" id="cashierWallet" placeholder="010xxxxxxxx">
-                </div>
-            </div>
-            <button type="button" class="btn" onclick="addCashier()">➕ إضافة أو تحديث الكاشير والشفت</button>
-
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>اسم الكاشير</th>
-                            <th>القسم</th>
-                            <th>الشفت</th>
-                            <th>الهاتف</th>
-                            <th>المحفظة</th>
-                            <th>مبيعات القسم</th>
-                            <th>الإجراء</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cashiersTableBody">
-                        <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">جاري تحميل الكاشير...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="drawer-box">
-                <h4>🧮 حاسبة عهدة ونقدية الكاشير (إغلاق الشفت)</h4>
-                <div class="form-row" style="margin-bottom: 8px;">
-                    <div class="form-group">
-                        <label>إجمالي نقدية الدرج (الكاش):</label>
-                        <input type="number" id="drawerCash" placeholder="0" oninput="calculateDrawerTotal()">
-                    </div>
-                    <div class="form-group">
-                        <label>إجمالي فودافون كاش / انستا باي:</label>
-                        <input type="number" id="drawerWallets" placeholder="0" oninput="calculateDrawerTotal()">
-                    </div>
-                    <div class="form-group">
-                        <label>العهدَة البداية (الفرعية):</label>
-                        <input type="number" id="drawerStartFloat" placeholder="0" oninput="calculateDrawerTotal()">
-                    </div>
-                </div>
-                <div class="drawer-total">
-                    💰 إجمالي محصلات الدرج الفعلية: <span id="drawerFinalTotal">0</span> ج.م
-                </div>
-            </div>
+        <div class="kpi-box">
+            <div id="kpiProductsCount" class="kpi-val">0</div>
+            <div class="kpi-lbl">المنتجات المسجلة</div>
         </div>
-
-        <div class="card">
-            <div class="card-header-flex">
-                <h3 style="margin-bottom: 0;">🛵 إدارة مناديب التوصيل (الكباتن) وتقرير الأرباح</h3>
-                <button type="button" class="btn btn-export" onclick="exportCaptainsReportToExcel()">📥 تصدير تقرير أرباح الكباتن (Excel/CSV)</button>
-            </div>
-
-            <input type="hidden" id="editCaptainIndex" value="-1">
-            <div class="form-row captain-form-box">
-                <div class="form-group">
-                    <label>اسم الكابتن:</label>
-                    <input type="text" id="captainNameInput" placeholder="اسم الكابتن">
-                </div>
-                <div class="form-group">
-                    <label>رقم الهاتف / الواتساب:</label>
-                    <input type="tel" id="captainPhoneInput" placeholder="010xxxxxxxx">
-                </div>
-                <div class="form-group">
-                    <label>فودافون كاش:</label>
-                    <input type="text" id="captainVodafoneInput" placeholder="رقم فودافون كاش">
-                </div>
-                <div class="form-group">
-                    <label>انستا باي:</label>
-                    <input type="text" id="captainInstaInput" placeholder="حساب انستا باي">
-                </div>
-                <div class="form-group" style="display: flex; align-items: flex-end;">
-                    <button type="button" class="btn" id="saveCaptainBtn" onclick="saveCaptainData()" style="width: 100%;">💾 حفظ بيانات الكابتن</button>
-                </div>
-            </div>
-
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>اسم الكابتن</th>
-                            <th>الهاتف</th>
-                            <th>فودافون كاش / انستا باي</th>
-                            <th>عدد الأوردرات</th>
-                            <th>إجمالي المبيعات</th>
-                            <th>مستحقات التوصيل (10 ج.م/أوردر)</th>
-                            <th>الإجراء</th>
-                        </tr>
-                    </thead>
-                    <tbody id="captainsTableBody">
-                        <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">جاري تحميل الكباتن...</td></tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="kpi-box">
+            <div id="kpiOffersCount" class="kpi-val">0</div>
+            <div class="kpi-lbl">العروض النشطة</div>
         </div>
-
-        <div class="card">
-            <div class="card-header-flex">
-                <h3 style="margin-bottom: 0;">⭐ ترتيب وتقييم كباتن جاهز (حسب رقم الأوردر ولكل كابتن على حدة)</h3>
-                <button type="button" class="btn" onclick="renderCaptainRatingsBoard()" style="padding: 7px 14px; font-size: 13px;">🔄 تحديث التقييمات</button>
-            </div>
-
-            <div class="form-row captain-form-box">
-                <div class="form-group">
-                    <label>الكابتن:</label>
-                    <select id="rateBoardCaptainSelect"></select>
-                </div>
-                <div class="form-group">
-                    <label>رقم الأوردر المرتبط:</label>
-                    <input type="text" id="rateBoardOrderId" placeholder="مثال: ORD-1024">
-                </div>
-                <div class="form-group">
-                    <label>التقييم (من 1 إلى 5):</label>
-                    <select id="rateBoardScore">
-                        <option value="5">⭐⭐⭐⭐⭐ (5)</option>
-                        <option value="4">⭐⭐⭐⭐ (4)</option>
-                        <option value="3">⭐⭐⭐ (3)</option>
-                        <option value="2">⭐⭐ (2)</option>
-                        <option value="1">⭐ (1)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>وسم سريع:</label>
-                    <select id="rateBoardTag">
-                        <option value="توصيل سريع">توصيل سريع</option>
-                        <option value="أسلوب محترم">أسلوب محترم</option>
-                        <option value="الطلب سليم">الطلب سليم</option>
-                        <option value="تأخير بسيط">تأخير بسيط</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>ملاحظة العميل / الإدارة:</label>
-                    <input type="text" id="rateBoardComment" placeholder="ملاحظة مرتبطة بالأوردر (اختياري)">
-                </div>
-                <div class="form-group" style="display: flex; align-items: flex-end;">
-                    <button type="button" class="btn" onclick="submitAdminCaptainRating()" style="width: 100%;">➕ تسجيل تقييم الأوردر</button>
-                </div>
-            </div>
-
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>الترتيب</th>
-                            <th>الكابتن</th>
-                            <th>متوسط التقييم</th>
-                            <th>عدد التقييمات</th>
-                            <th>أبرز الوسوم</th>
-                            <th>آخر الملاحظات (برقم الأوردر)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="captainRatingsBoardBody">
-                        <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">جاري تحميل تقييمات الكباتن...</td></tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="kpi-box">
+            <div id="kpiAdsCount" class="kpi-val">0</div>
+            <div class="kpi-lbl">الإعلانات النشطة</div>
         </div>
-
-        <div class="card">
-            <h3>📦 إدارة المنتجات والأصناف والمخزون</h3>
-            <input type="hidden" id="editIndex" value="-1">
-            <div class="form-row">
-                <div class="form-group">
-                    <label>اسم المنتج:</label>
-                    <input type="text" id="prodName" placeholder="مثال: بيبسي كولا دايت">
-                </div>
-                <div class="form-group">
-                    <label>سعر البيع الحالي (ج.م):</label>
-                    <input type="number" id="prodPrice" placeholder="السعر للعميل">
-                </div>
-                <div class="form-group">
-                    <label>تكلفة المنتج (لحساب هامش الربح):</label>
-                    <input type="number" id="prodCost" placeholder="التكلفة">
-                </div>
-                <div class="form-group">
-                    <label>السعر القديم / قبل البيع (اختياري للشطب):</label>
-                    <input type="number" id="prodOldPrice" placeholder="السعر قبل الخصم">
-                </div>
-                <div class="form-group">
-                    <label>الكمية المتوفرة في المخزون:</label>
-                    <input type="number" id="prodStockQty" min="0" value="100" placeholder="مثال: 100">
-                </div>
-                <div class="form-group">
-                    <label>القسم الفرعي والرئيسي:</label>
-                    <select id="prodCategory">
-                        <optgroup label="🛒 قسم السوبر ماركت">
-                            <option value="سوبر ماركت - الزيت">سوبر ماركت - الزيت</option>
-                            <option value="سوبر ماركت - السمن">سوبر ماركت - السمن</option>
-                            <option value="سوبر ماركت - الشاي والسكر">سوبر ماركت - الشاي والسكر</option>
-                            <option value="سوبر ماركت - الدقيق">سوبر ماركت - الدقيق</option>
-                            <option value="سوبر ماركت - المكرونة">سوبر ماركت - المكرونة</option>
-                            <option value="سوبر ماركت - الأجبان والألبان">سوبر ماركت - الأجبان والألبان</option>
-                            <option value="سوبر ماركت - الشيبسي">سوبر ماركت - الشيبسي</option>
-                            <option value="سوبر ماركت - البسكويت والفطائر">سوبر ماركت - البسكويت والفطائر</option>
-                            <option value="سوبر ماركت - العصائر والمياه">سوبر ماركت - العصائر والمياه</option>
-                            <option value="سوبر ماركت - مياه غازية">سوبر ماركت - مياه غازية</option>
-                            <option value="سوبر ماركت - شيكولاتة ونوتيلا">سوبر ماركت - شيكولاتة ونوتيلا</option>
-                            <option value="سوبر ماركت - عسل وطحينة">سوبر ماركت - عسل وطحينة</option>
-                            <option value="سوبر ماركت - خل">سوبر ماركت - خل</option>
-                            <option value="سوبر ماركت - صوصات">سوبر ماركت - صوصات</option>
-                            <option value="سوبر ماركت - مجمدات">سوبر ماركت - مجمدات</option>
-                            <option value="سوبر ماركت - مناديل">سوبر ماركت - مناديل</option>
-                            <option value="سوبر ماركت - منوعات">سوبر ماركت - منوعات</option>
-                        </optgroup>
-                        <optgroup label="🍗 قسم هابي ميلز">
-                            <option value="هابي ميلز">هابي ميلز</option>
-                            <option value="قسم الغربي">قسم الغربي</option>
-                            <option value="تشيكن تندر">تشيكن تندر</option>
-                            <option value="فرايد تشيكن">فرايد تشيكن</option>
-                            <option value="مشويات">مشويات</option>
-                            <option value="شاورما - قسم الساندوتشات">شاورما - ساندوتشات</option>
-                            <option value="شاورما - فتة">شاورما - فتة</option>
-                            <option value="شاورما - قسم الوجبات">شاورما - وجبات</option>
-                            <option value="كريب - قسم الكريب الحادق">كريب حادق</option>
-                            <option value="كريب - قسم الكريب الحلو">كريب حلو</option>
-                            <option value="قسم البيتزا">قسم البيتزا</option>
-                            <option value="فطير هابي ميلز - فطير اسكندراني">فطير اسكندراني</option>
-                            <option value="فطير هابي ميلز - فطير حلو">فطير حلو</option>
-                        </optgroup>
-                        <optgroup label="🍳 قسم فول وطعمية">
-                            <option value="فول وطعمية - الأطباق والساندوتشات">أطباق وساندوتشات فول وطعمية</option>
-                            <option value="فول وطعمية - عجينة وقلي">عجينة وقلي</option>
-                            <option value="فول وطعمية - سلطات ومخللات">سلطات ومخللات</option>
-                        </optgroup>
-                        <optgroup label="🐟 قسم سمكة مشوية">
-                            <option value="سمكة مشوية - أسماك طازجة ومشويات">أسماك طازجة ومشويات</option>
-                            <option value="سمكة مشوية - سي فود وسنجاري">سي فود وسنجاري</option>
-                            <option value="سمكة مشوية - أرز ووربات وشوربة">أرز وشوربة</option>
-                        </optgroup>
-                        <optgroup label="📱 إلكترونيات جاهز Store">
-                            <option value="إلكترونيات جاهز Store - شواحن وكابلات">إلكترونيات جاهز Store - شواحن وكابلات</option>
-                            <option value="إلكترونيات جاهز Store - سماعات وإكسسوارات">إلكترونيات جاهز Store - سماعات وإكسسوارات</option>
-                            <option value="إلكترونيات جاهز Store - أجهزة ومنوعات">إلكترونيات جاهز Store - أجهزة ومنوعات</option>
-                        </optgroup>
-                        <optgroup label="🌿 عطارة جاهز Store">
-                            <option value="عطارة جاهز Store - توابل وبهارات">عطارة جاهز Store - توابل وبهارات</option>
-                            <option value="عطارة جاهز Store - أعشاب ومشروبات">عطارة جاهز Store - أعشاب ومشروبات</option>
-                            <option value="عطارة جاهز Store - حبوب وبقوليات">عطارة جاهز Store - حبوب وبقوليات</option>
-                        </optgroup>
-                        <optgroup label="💊 صيدلية جاهز Store">
-                            <option value="صيدلية جاهز Store - مستلزمات طبية">صيدلية جاهز Store - مستلزمات طبية</option>
-                            <option value="صيدلية جاهز Store - عناية شخصية">صيدلية جاهز Store - عناية شخصية</option>
-                            <option value="صيدلية جاهز Store - أدوية ومنتجات عامة">صيدلية جاهز Store - أدوية ومنتجات عامة</option>
-                        </optgroup>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>رابط الصورة:</label>
-                    <input type="text" id="prodImage" placeholder="https://...">
-                </div>
-                <div class="form-group">
-                    <label>حالة المنتج:</label>
-                    <select id="prodStock">
-                        <option value="false">🟢 متوفر</option>
-                        <option value="true">🔴 نفذت الكمية</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>عرض خاص؟ (في العروض اليومية):</label>
-                    <select id="prodIsOffer">
-                        <option value="false">عادي</option>
-                        <option value="true">🔥 عرض خاص</option>
-                    </select>
-                </div>
-            </div>
-
-            <button type="button" class="btn" id="saveProdBtn" onclick="saveProduct()">➕ إضافة منتج جديد</button>
-            <button type="button" class="btn btn-secondary-muted" id="cancelEditBtn" onclick="resetProductForm()" style="display:none;">إلغاء التعديل</button>
-
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>الترتيب</th>
-                            <th>المنتج</th>
-                            <th>السعر الحالي</th>
-                            <th>هامش الربح</th>
-                            <th>المتبقي / المخزون</th>
-                            <th>القسم</th>
-                            <th>الحالة</th>
-                            <th>الإجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody id="productsTableBody">
-                        <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">جاري تحميل المنتجات...</td></tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="kpi-box">
+            <div id="kpiCaptainsCount" class="kpi-val">0</div>
+            <div class="kpi-lbl">كباتن التوصيل</div>
         </div>
-
-        <div class="card">
-            <div class="card-header-flex">
-                <h3 style="margin-bottom: 0;">📋 متابعة الطلبات والمبيعات</h3>
-                <div class="filter-controls">
-                    <button type="button" class="btn" onclick="printSalesReport()" style="background: var(--secondary); padding: 6px 14px; font-size: 13px;">🖨️ طباعة تقرير المبيعات</button>
-                    <label for="salesFilterSelect" style="font-size: 13px; font-weight: 700;">فلتر العرض:</label>
-                    <select id="salesFilterSelect" class="filter-select" onchange="renderSalesTable()">
-                        <option value="all">📊 كافة الطلبات المسجلة</option>
-                        <option value="today">📅 طلبات اليوم فقط</option>
-                    </select>
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>رقم الطلب</th>
-                            <th>التاريخ والوقت</th>
-                            <th>العميل</th>
-                            <th>الهاتف والعنوان</th>
-                            <th>الإجمالي والدفع</th>
-                            <th>مندوب التوصيل (الكابتن)</th>
-                            <th>تقييم الكابتن (للأوردر)</th>
-                            <th>حالة الطلب</th>
-                            <th>الإجراءات والإشعارات</th>
-                        </tr>
-                    </thead>
-                    <tbody id="salesTableBody">
-                        <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">لا توجد طلبات مسجلة حالياً.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
     </div>
 
-    <div class="kpi-modal-overlay" id="editOrderModal">
-        <div class="kpi-modal-card">
-            <div class="kpi-modal-head">
-                <h3>✏️ تعديل بيانات الطلب <span id="editOrderIdBadge"></span></h3>
-                <span class="kpi-modal-close" onclick="closeEditOrderModal()">✕</span>
+    <div class="nav-tabs">
+        <button type="button" class="nav-tab-btn active" data-tab="orders" onclick="switchAdminTab('orders')">📥 الطلبات والمراحل</button>
+        <button type="button" class="nav-tab-btn" data-tab="products" onclick="switchAdminTab('products')">📦 الأقسام والفروع والمنتجات</button>
+        <button type="button" class="nav-tab-btn" data-tab="offers" onclick="switchAdminTab('offers')">🎁 شاشة العروض</button>
+        <button type="button" class="nav-tab-btn" data-tab="ads" onclick="switchAdminTab('ads')">📢 الإعلانات</button>
+        <button type="button" class="nav-tab-btn" data-tab="captains" onclick="switchAdminTab('captains')">🛵 كباتن التوصيل والتتبع</button>
+        <button type="button" class="nav-tab-btn" data-tab="settings" onclick="switchAdminTab('settings')">⚡ إعدادات المزامنة وواتساب</button>
+    </div>
+
+    <div id="tab-orders" class="tab-panel active">
+        <div class="orders-header">
+            <h3 class="section-title" style="margin:0;">📥 الطلبات الواردة ومؤقتات المراحل</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="orderStatusFilter" style="width:auto; min-width:150px; margin-bottom:0;" onchange="renderAdminOrders()">
+                    <option value="ALL">كل الحالات</option>
+                    <option value="جديد">جديد</option>
+                    <option value="جاري التجهيز">جاري التجهيز</option>
+                    <option value="خرج للتوصيل">خرج للتوصيل</option>
+                    <option value="تم التسليم">تم التسليم</option>
+                </select>
+                <button type="button" class="btn-sm btn-blue" onclick="loadAdminOrders(true)">🔄 تحديث الطلبات</button>
+            </div>
+        </div>
+        <div id="orders-container">
+            <p style="text-align:center; color:#94a3b8; padding: 20px;">جاري تحميل الطلبات...</p>
+        </div>
+    </div>
+
+    <div id="tab-products" class="tab-panel">
+        <div class="section-box">
+            <h3 class="section-title">📦 إضافة منتج أو تنظيم قسم وفرع بمرونة كاملة</h3>
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="pName">اسم المنتج *</label>
+                    <input type="text" id="pName" placeholder="مثال: ساندوتش فول / بلطي مشوي">
+                </div>
+
+                <div>
+                    <label class="field-label" for="pCatSelect">القسم *</label>
+                    <select id="pCatSelect" onchange="syncCustomCategoryFromSelect()">
+                        <option value="">-- اختر قسماً موجوداً --</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="field-label" for="pCatCustom">أو اكتب قسماً جديداً مباشرة</label>
+                    <input type="text" id="pCatCustom" placeholder="اسم قسم جديد (اختياري)">
+                </div>
             </div>
 
-            <input type="hidden" id="editOrderIndex" value="-1">
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="pBranchCustom">الفرع التابع للمنتج</label>
+                    <input type="text" id="pBranchCustom" list="existingBranchesDatalist" placeholder="مثال: فرع بلطيم الرئيسي / فرع السوق">
+                    <datalist id="existingBranchesDatalist"></datalist>
+                </div>
 
-            <div class="form-group">
-                <label>اسم العميل:</label>
-                <input type="text" id="editOrderCustomerName" placeholder="اسم العميل">
+                <div>
+                    <label class="field-label" for="pCost">سعر التكلفة / الشراء (ج.م)</label>
+                    <input type="number" id="pCost" step="0.01" min="0" placeholder="0" oninput="updateAddProfitPreview()">
+                </div>
+
+                <div>
+                    <label class="field-label" for="pPrice">سعر البيع للعميل (ج.م) *</label>
+                    <input type="number" id="pPrice" step="0.01" min="0" placeholder="0" oninput="updateAddProfitPreview()">
+                </div>
             </div>
 
-            <div class="form-group">
-                <label>رقم الهاتف:</label>
-                <input type="tel" id="editOrderCustomerPhone" placeholder="01xxxxxxxxx">
+            <div class="form-grid-2">
+                <div>
+                    <label class="field-label" for="pImg">رابط الصورة (URL)</label>
+                    <input type="text" id="pImg" placeholder="https://...">
+                </div>
+                <div>
+                    <label class="field-label" for="pStock">الكمية المتاحة</label>
+                    <input type="number" id="pStock" min="0" placeholder="100">
+                </div>
             </div>
 
-            <div class="form-group">
-                <label>العنوان التفصيلي:</label>
-                <input type="text" id="editOrderCustomerAddress" placeholder="العنوان">
+            <div class="profit-preview-bar" id="addProfitPreview">
+                <span>صافي الربح للوحدة: <strong>0 ج.م</strong></span>
+                <span>هامش الربح: <strong>0%</strong></span>
             </div>
 
-            <div class="form-group">
-                <label>الإجمالي (ج.م):</label>
-                <input type="number" step="any" id="editOrderTotal" placeholder="0">
+            <button type="button" class="btn btn-full" onclick="addProduct()">نشر المنتج في المتجر 🚀</button>
+        </div>
+
+        <h3 class="section-title">📋 المنتجات الحالية (تعديل، إعادة تسمية، قسم/فرع، هامش الربح، حالة التوفر)</h3>
+        <div class="filter-toolbar">
+            <input type="text" id="adminProductSearch" placeholder="ابحث باسم المنتج أو القسم أو الفرع..." oninput="renderAdminProducts()">
+            <select id="adminProductCatFilter" onchange="renderAdminProducts()">
+                <option value="ALL">كل الأقسام</option>
+            </select>
+            <select id="adminProductBranchFilter" onchange="renderAdminProducts()">
+                <option value="ALL">كل الفروع</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الصورة</th>
+                        <th>الاسم</th>
+                        <th>القسم / الفرع</th>
+                        <th>التكلفة</th>
+                        <th>سعر البيع</th>
+                        <th>هامش الربح</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="adminProductsList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-offers" class="tab-panel">
+        <div class="section-box">
+            <h3 class="section-title">🎁 إضافة أو تعديل عرض في شاشة العروض</h3>
+            <input type="hidden" id="offerEditId">
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="offerTitle">عنوان العرض *</label>
+                    <input type="text" id="offerTitle" placeholder="مثال: عرض وجبة الفطار أو عرض السمك المشوي">
+                </div>
+                <div>
+                    <label class="field-label" for="offerBadge">شارة العرض</label>
+                    <input type="text" id="offerBadge" placeholder="مثال: عرض خاص / وفر 25%">
+                </div>
+                <div>
+                    <label class="field-label" for="offerCategory">القسم / الفرع</label>
+                    <input type="text" id="offerCategory" placeholder="مثال: عروض جاهز - فرع بلطيم">
+                </div>
             </div>
 
-            <div class="form-group">
-                <label>طريقة الدفع:</label>
-                <input type="text" id="editOrderPaymentMethod" placeholder="الدفع نقداً عند الاستلام">
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="offerOldPrice">السعر قبل العرض (ج.م)</label>
+                    <input type="number" id="offerOldPrice" step="0.01" min="0" placeholder="0">
+                </div>
+                <div>
+                    <label class="field-label" for="offerPrice">سعر العرض الحالي (ج.م) *</label>
+                    <input type="number" id="offerPrice" step="0.01" min="0" placeholder="0">
+                </div>
+                <div>
+                    <label class="field-label" for="offerActive">حالة العرض</label>
+                    <select id="offerActive">
+                        <option value="true">نشط (يظهر في شاشة العروض)</option>
+                        <option value="false">متوقف مؤقتاً</option>
+                    </select>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label>حالة الطلب:</label>
-                <select id="editOrderStatus">
-                    <option value="قيد الانتظار ⏳">قيد الانتظار ⏳</option>
-                    <option value="جاري التجهيز 👨🍳">جاري التجهيز 👨🍳</option>
-                    <option value="خرج للتوصيل 🛵">خرج للتوصيل 🛵</option>
-                    <option value="تم التسليم ✅">تم التسليم ✅</option>
-                    <option value="ملغي ❌">ملغي ❌</option>
+            <div class="form-grid-2">
+                <div>
+                    <label class="field-label" for="offerImg">رابط صورة العرض (URL)</label>
+                    <input type="text" id="offerImg" placeholder="https://...">
+                </div>
+                <div>
+                    <label class="field-label" for="offerDesc">وصف مختصر للعرض</label>
+                    <input type="text" id="offerDesc" placeholder="تفاصيل العرض ومحتوياته">
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn" style="flex:1;" onclick="saveOfferItem()">💾 حفظ العرض</button>
+                <button type="button" class="btn-sm btn-slate" style="padding:10px 16px;" onclick="resetOfferForm()">تفريغ الحقول</button>
+            </div>
+        </div>
+
+        <h3 class="section-title">🏷️ قائمة العروض في شاشة العروض</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>العرض</th>
+                        <th>القسم / الفرع</th>
+                        <th>قبل العرض</th>
+                        <th>سعر العرض</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="adminOffersTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-ads" class="tab-panel">
+        <div class="section-box">
+            <h3 class="section-title">📢 إضافة أو تعديل إعلان ترويجي</h3>
+            <input type="hidden" id="adEditId">
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="adTitle">عنوان الإعلان *</label>
+                    <input type="text" id="adTitle" placeholder="مثال: توصيل سريع داخل بلطيم وخارجها">
+                </div>
+                <div>
+                    <label class="field-label" for="adPlacement">مكان ظهور الإعلان</label>
+                    <select id="adPlacement">
+                        <option value="banner">بانر إعلاني بارز في المتجر</option>
+                        <option value="ticker">شريط إعلانات علوي متحرك</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="adBadge">شارة الإعلان</label>
+                    <input type="text" id="adBadge" placeholder="مثال: إعلان / جديد / خصم">
+                </div>
+            </div>
+
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="adTargetCategory">الانتقال لقسم عند الضغط (اختياري)</label>
+                    <input type="text" id="adTargetCategory" placeholder="مثال: فول وطعمية أو سمكة مشوية">
+                </div>
+                <div>
+                    <label class="field-label" for="adLink">رابط خارجي أو واتساب (اختياري)</label>
+                    <input type="text" id="adLink" placeholder="https://wa.me/201042377974">
+                </div>
+                <div>
+                    <label class="field-label" for="adActive">حالة الإعلان</label>
+                    <select id="adActive">
+                        <option value="true">نشط</option>
+                        <option value="false">متوقف</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="field-label" for="adMessage">نص الإعلان *</label>
+                <textarea id="adMessage" rows="2" placeholder="اكتب نص الرسالة الإعلانية التي ستظهر للعملاء..."></textarea>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn" style="flex:1;" onclick="saveAdItem()">💾 حفظ الإعلان</button>
+                <button type="button" class="btn-sm btn-slate" style="padding:10px 16px;" onclick="resetAdForm()">تفريغ الحقول</button>
+            </div>
+        </div>
+
+        <h3 class="section-title">📣 قائمة الإعلانات المسجلة</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الإعلان</th>
+                        <th>المكان</th>
+                        <th>النص</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="adminAdsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-captains" class="tab-panel">
+        <div class="section-box">
+            <h3 class="section-title">🛵 إضافة كابتن توصيل جديد</h3>
+            <div class="form-grid-2">
+                <input type="text" id="capName" placeholder="اسم الكابتن">
+                <input type="tel" id="capPhone" placeholder="رقم هاتف الكابتن (واتساب)">
+                <input type="text" id="capZone" placeholder="منطقة التغطية / الموقع الحالي">
+                <select id="capStatus">
+                    <option value="متاح">متاح</option>
+                    <option value="في مهمة توصيل">في مهمة توصيل</option>
+                    <option value="غير متصل">غير متصل</option>
                 </select>
             </div>
+            <button type="button" class="btn btn-full" onclick="addCaptain()">➕ حفظ وإضافة الكابتن</button>
+        </div>
 
-            <div class="form-group">
-                <label>مندوب التوصيل (الكابتن):</label>
-                <select id="editOrderCaptain"></select>
+        <h3 class="section-title">📡 تتبع الكباتن وتقييم الأداء</h3>
+        <div id="captainsGridContainer" class="captains-grid"></div>
+    </div>
+
+    <div id="tab-settings" class="tab-panel">
+        <div class="section-box">
+            <h3 class="section-title">⚡ إعدادات واتساب والإشعارات السريعة</h3>
+            <div class="form-grid-2">
+                <div>
+                    <label class="field-label" for="dispatchWhatsappNumber">رقم واتساب الإدارة / العمليات (الافتراضي: 01042377974)</label>
+                    <input type="text" id="dispatchWhatsappNumber" value="01042377974" placeholder="01042377974">
+                </div>
+                <div>
+                    <label class="field-label" for="syncChannelDisplay">معرّف قناة المزامنة اللحظية</label>
+                    <input type="text" id="syncChannelDisplay" value="gahiz_store_live_sync" readonly>
+                </div>
             </div>
-
-            <button type="button" class="btn" style="width:100%; margin-top:6px;" onclick="saveOrderEdit()">💾 حفظ تعديل الطلب</button>
-            <button type="button" class="btn-sm" style="width:100%; margin-top:8px; padding:10px; background:#fee2e2; color:#dc2626;" onclick="closeEditOrderModal()">إلغاء</button>
+            <button type="button" class="btn" onclick="saveAdminSettings()">💾 حفظ إعدادات الإدارة</button>
         </div>
     </div>
 
-    <div class="kpi-modal-overlay" id="adminKpiEditModal">
-        <div class="kpi-modal-card">
-            <div class="kpi-modal-head">
-                <h3>✏️ تعديل المؤشرات (يومي / شهري / سنوي)</h3>
-                <span class="kpi-modal-close" onclick="closeAdminKpiEditModal()">✕</span>
-            </div>
+    <a href="index.html" class="back-btn">⬅ العودة لصفحة المتجر الرئيسي</a>
+</div>
 
-            <div class="form-group">
-                <label>الفترة الزمنية:</label>
-                <select id="adminKpiPeriodSelect" onchange="populateAdminKpiForm()">
-                    <option value="daily">يومي</option>
-                    <option value="monthly">شهري</option>
-                    <option value="yearly">سنوي</option>
-                </select>
-            </div>
+<div id="editProductModal" class="modal-backdrop" onclick="if (event.target === this) closeEditProductModal()">
+    <div class="modal-card">
+        <h3 class="section-title">✏️ تعديل وإعادة تسمية المنتج</h3>
+        <input type="hidden" id="editProdIndex">
 
-            <div class="form-group">
-                <label>إجمالي الإيرادات (ج.م):</label>
-                <input type="number" step="any" id="adminKpiRevenueInput" placeholder="مثال: 1265">
-            </div>
+        <label class="field-label" for="editProdName">اسم المنتج *</label>
+        <input type="text" id="editProdName" required>
 
-            <div class="form-group">
-                <label>متوسط سرعة التوصيل (دقيقة):</label>
-                <input type="number" step="any" id="adminKpiSpeedInput" placeholder="مثال: 25">
+        <div class="form-grid-2">
+            <div>
+                <label class="field-label" for="editProdCat">القسم *</label>
+                <input type="text" id="editProdCat" list="existingCategoriesDatalist" required>
             </div>
-
-            <div class="form-group">
-                <label>العملاء والزوار:</label>
-                <input type="number" step="1" id="adminKpiCustomersInput" placeholder="مثال: 3">
+            <div>
+                <label class="field-label" for="editProdBranch">الفرع</label>
+                <input type="text" id="editProdBranch" list="existingBranchesDatalist" placeholder="الفرع">
             </div>
+        </div>
 
-            <div class="form-group">
-                <label>إجمالي الطلبات:</label>
-                <input type="number" step="1" id="adminKpiOrdersInput" placeholder="مثال: 4">
+        <datalist id="existingCategoriesDatalist"></datalist>
+
+        <div class="form-grid-2">
+            <div>
+                <label class="field-label" for="editProdCost">سعر التكلفة (ج.م)</label>
+                <input type="number" id="editProdCost" step="0.01" min="0" oninput="updateEditProfitPreview()">
             </div>
+            <div>
+                <label class="field-label" for="editProdPrice">سعر البيع (ج.م) *</label>
+                <input type="number" id="editProdPrice" step="0.01" min="0" oninput="updateEditProfitPreview()">
+            </div>
+        </div>
 
-            <button type="button" class="btn" style="width:100%; margin-top:6px;" onclick="saveAdminKpiOverrides()">💾 حفظ تعديل المؤشرات</button>
-            <button type="button" class="btn btn-secondary-muted" style="width:100%; margin:8px 0 0 0;" onclick="resetAdminKpiPeriod()">🔄 استعادة الحساب التلقائي لهذه الفترة</button>
-            <button type="button" class="btn-sm" style="width:100%; margin-top:8px; padding:10px; background:#fee2e2; color:#dc2626;" onclick="closeAdminKpiEditModal()">إغلاق</button>
+        <div class="profit-preview-bar" id="editProfitPreview">
+            <span>صافي الربح: <strong>0 ج.م</strong></span>
+            <span>هامش الربح: <strong>0%</strong></span>
+        </div>
+
+        <label class="field-label" for="editProdImg">رابط الصورة (URL)</label>
+        <input type="text" id="editProdImg">
+
+        <label class="field-label" for="editProdAvailability">حالة التوفر</label>
+        <select id="editProdAvailability">
+            <option value="available">متوفر</option>
+            <option value="unavailable">غير متوفر</option>
+        </select>
+
+        <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn" style="flex:1;" onclick="saveEditedProduct()">💾 حفظ التعديلات</button>
+            <button type="button" class="btn-sm btn-slate" style="padding:10px 16px;" onclick="closeEditProductModal()">إلغاء</button>
         </div>
     </div>
+</div>
 
-    <script>
-        const ADMIN_SECRET_PHRASE = ["Ss@12345", "6789012345", "67890"].join("");
-        const API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
-        const DEFAULT_PROD_IMAGE = "https://images.unsplash.com/photo-1542838132-92c53300491e?w=500";
-        const AUTH_SESSION_KEY = "gahiz_admin_auth_v2";
-        const ADMIN_KPI_STORAGE_KEY = "gahiz_admin_kpi_overrides_v1";
+<script>
+    const ADMIN_PASSCODE = "Ss@1234567890";
+    const ADMIN_AUTH_KEY = "gahiz_admin_unlocked_v1";
+    const ADMIN_API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
+    const ADMIN_CACHE_KEY = "gahiz_lightning_cache";
+    const CAPTAINS_STORAGE_KEY = "gahiz_captains_v1";
+    const OFFERS_STORAGE_KEY = "gahiz_offers_v1";
+    const ADS_STORAGE_KEY = "gahiz_ads_v1";
+    const ADMIN_SETTINGS_KEY = "gahiz_admin_settings_v1";
+    const ADMIN_CHANNEL_NAME = "gahiz_store_live_sync";
+    const DEFAULT_WHATSAPP_NUMBER = "01042377974";
 
-        const broadcastChannel = typeof BroadcastChannel !== "undefined"
-            ? new BroadcastChannel("gahiz_store_live_sync")
-            : null;
+    const DEFAULT_CATALOG_PRODUCTS = [
+        { id: "ft_1", name: "ساندوتش فول سادة / زيت حار", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 6, price: 10, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_2", name: "ساندوتش طعمية مقرمشة", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 5, price: 8, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_3", name: "ساندوتش فول بالخلطة / إسكندراني", category: "فول وطعمية", branch: "فرع السوق", costPrice: 8, price: 13, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_4", name: "ساندوتش طعمية محشية بالجبنة / الهريسة", category: "فول وطعمية", branch: "فرع السوق", costPrice: 7, price: 12, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_5", name: "علبة فول بالزيت الحار أو السمن", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 12, price: 20, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_6", name: "علبة طعمية محشية (6 قطع)", category: "فول وطعمية", branch: "فرع السوق", costPrice: 14, price: 22, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_7", name: "ساندوتش بطاطس محمرة / باذنجان مخلل", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 6, price: 10, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_8", name: "وجبة فول وطعمية وبطاطس ومخلل", category: "فول وطعمية", branch: "فرع السوق", costPrice: 22, price: 35, image: "", stock: 80, initialStock: 80, outOfStock: false },
 
-        let isAdminAuthenticated = false;
-        let activeAdminHash = "";
-        let cloudSnapshot = {};
+        { id: "fish_1", name: "سمك بلطي مشوي ردة (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 85, price: 110, image: "", stock: 60, initialStock: 60, outOfStock: false },
+        { id: "fish_2", name: "سمك بلطي سنجاري / زيت وليمون (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 95, price: 125, image: "", stock: 50, initialStock: 50, outOfStock: false },
+        { id: "fish_3", name: "سمك بوري مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 130, price: 165, image: "", stock: 50, initialStock: 50, outOfStock: false },
+        { id: "fish_4", name: "سمك ماكريل سنجاري / مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع البرج", costPrice: 115, price: 145, image: "", stock: 50, initialStock: 50, outOfStock: false },
+        { id: "fish_5", name: "جمبري مشوي / مقلي (ربع كيلو)", category: "سمكة مشوية", branch: "فرع البرج", costPrice: 95, price: 130, image: "", stock: 40, initialStock: 40, outOfStock: false },
+        { id: "fish_6", name: "أرز صيادية بالبصل (طبق)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 16, price: 25, image: "", stock: 80, initialStock: 80, outOfStock: false },
+        { id: "fish_7", name: "سلطة طحينة وسلطة خضراء بلدي", category: "سمكة مشوية", branch: "فرع البرج", costPrice: 10, price: 15, image: "", stock: 80, initialStock: 80, outOfStock: false },
+        { id: "fish_8", name: "طاجن سي فود / جمبري مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع السوق", costPrice: 185, price: 240, image: "", stock: 45, initialStock: 45, outOfStock: false },
+        { id: "fish_9", name: "شوربة سي فود بحرية (طبق)", category: "سمكة مشوية", branch: "فرع السوق", costPrice: 30, price: 45, image: "", stock: 70, initialStock: 70, outOfStock: false },
 
-        let allProducts = [
-            { name: "زيت عافية ذرة 800 مل", price: 95, cost: 80, oldPrice: 105, stock: 100, initialStock: 100, category: "سوبر ماركت - الزيت", image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500", outOfStock: false, isOffer: true }, 
-            { name: "زيت سلاست عباد الشمس 1 لتر", price: 75, cost: 65, oldPrice: 85, stock: 100, initialStock: 100, category: "سوبر ماركت - الزيت", image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500", outOfStock: false, isOffer: false },
-            { name: "سمنة روابي / عبلة 1.5 كيلو", price: 135, cost: 115, oldPrice: 150, stock: 100, initialStock: 100, category: "سوبر ماركت - السمن", image: "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=500", outOfStock: false, isOffer: false },
-            { name: "سكر الأبيض الممتلز 1 كجم", price: 35, cost: 30, oldPrice: 40, stock: 100, initialStock: 100, category: "سوبر ماركت - الشاي والسكر", image: "https://images.unsplash.com/photo-1581441363689-1f3c3c5db3cb?w=500", outOfStock: false, isOffer: false },
-            { name: "شاي العروسة 250 جم", price: 60, cost: 50, oldPrice: 70, stock: 100, initialStock: 100, category: "سوبر ماركت - الشاي والسكر", image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500", outOfStock: false, isOffer: false },
-            { name: "مكرونة الملكة / حبة و نص 400 جم", price: 22, cost: 18, oldPrice: 25, stock: 100, initialStock: 100, category: "سوبر ماركت - المكرونة", image: "https://images.unsplash.com/photo-1621996346565-e3d5d6281298?w=500", outOfStock: false, isOffer: true },
-            { name: "جبنة براميلي إسطنبولي 500 جم", price: 55, cost: 45, oldPrice: 65, stock: 100, initialStock: 100, category: "سوبر ماركت - الأجبان والألبان", image: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=500", outOfStock: false, isOffer: false },
-            { name: "حليب جهينة / المراعي 1 لتر", price: 42, cost: 36, oldPrice: 48, stock: 100, initialStock: 100, category: "سوبر ماركت - الأجبان والألبان", image: "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=500", outOfStock: false, isOffer: false },
-            { name: "شيبسي عائلي طماطم / كباب", price: 10, cost: 8, oldPrice: 12, stock: 100, initialStock: 100, category: "سوبر ماركت - الشيبسي", image: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=500", outOfStock: false, isOffer: false },
-            { name: "بسكويت أولكر بيمبو / اولكر شوكولاتة", price: 6, cost: 4.5, oldPrice: 7, stock: 100, initialStock: 100, category: "سوبر ماركت - البسكويت والفطائر", image: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500", outOfStock: false, isOffer: false },
-            { name: "مياه معدنية نستله / أكوافينا 1.5 لتر", price: 12, cost: 9, oldPrice: 15, stock: 100, initialStock: 100, category: "سوبر ماركت - العصائر والمياه", image: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=500", outOfStock: false, isOffer: false },
-            { name: "بيبسي / كوكاكولا زجاجة 1 لتر", price: 25, cost: 20, oldPrice: 30, stock: 100, initialStock: 100, category: "سوبر ماركت - مياه غازية", image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500", outOfStock: false, isOffer: false },
-            { name: "شيكولاتة نوتيلا برطمان 350 جم", price: 120, cost: 100, oldPrice: 140, stock: 100, initialStock: 100, category: "سوبر ماركت - شيكولاتة ونوتيلا", image: "https://images.unsplash.com/photo-1511381939415-e44015466834?w=500", outOfStock: false, isOffer: false },
-            { name: "وجبة فرايد تشيكن كرسبي (3 قطع + أرز + كول سلو)", price: 145, cost: 110, oldPrice: 165, stock: 100, initialStock: 100, category: "فرايد تشيكن", image: "https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=500", outOfStock: false, isOffer: true },
-            { name: "تشيكن تندر مقرمش (5 قطع مع الصوص والبطاطس)", price: 125, cost: 95, oldPrice: 140, stock: 100, initialStock: 100, category: "تشيكن تندر", image: "https://images.unsplash.com/photo-1562967914-608f82629710?w=500", outOfStock: false, isOffer: false },
-            { name: "شاورما دجاج ساندوتش وسط سوري", price: 65, cost: 48, oldPrice: 75, stock: 100, initialStock: 100, category: "شاورما - قسم الساندوتشات", image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=500", outOfStock: false, isOffer: false },
-            { name: "فتة شاورما دجاج عائلي بالصلصة والثومية", price: 130, cost: 98, oldPrice: 150, stock: 100, initialStock: 100, category: "شاورما - فتة", image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500", outOfStock: false, isOffer: false },
-            { name: "كريب دجاج زنگر حادق مع الموتزاريلا", price: 85, cost: 62, oldPrice: 95, stock: 100, initialStock: 100, category: "كريب - قسم الكريب الحادق", image: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=500", outOfStock: false, isOffer: false },
-            { name: "كريب شوكولاتة نوتيلا وموز حليبي", price: 60, cost: 42, oldPrice: 70, stock: 100, initialStock: 100, category: "كريب - قسم الكريب الحلو", image: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=500", outOfStock: false, isOffer: false },
-            { name: "بيتزا مكس جبن وعليها قطع دجاج (وسط)", price: 110, cost: 80, oldPrice: 130, stock: 100, initialStock: 100, category: "قسم البيتزا", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500", outOfStock: false, isOffer: false },
-            { name: "فطير اسكندراني بالسجق والجبنة الموتزاريلا", price: 115, cost: 85, oldPrice: 130, stock: 100, initialStock: 100, category: "فطير هابي ميلز - فطير اسكندراني", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500", outOfStock: false, isOffer: false },
-            { name: "ساندوتش فول بالزيت الحار / الإسكندراني", price: 10, cost: 6, oldPrice: 12, stock: 100, initialStock: 100, category: "فول وطعمية - الأطباق والساندوتشات", image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500", outOfStock: false, isOffer: false },
-            { name: "طعمية مسخنة مقرمشة (قرص ساخن)", price: 3, cost: 1.5, oldPrice: 4, stock: 100, initialStock: 100, category: "فول وطعمية - الأطباق والساندوتشات", image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500", outOfStock: false, isOffer: false },
-            { name: "عجينة طعمية فريش (نصف كيلو)", price: 15, cost: 10, oldPrice: 18, stock: 100, initialStock: 100, category: "فول وطعمية - عجينة وقلي", image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500", outOfStock: false, isOffer: false },
-            { name: "كيلو سمك بلطي مشوي ريزو طازج", price: 110, cost: 85, oldPrice: 125, stock: 100, initialStock: 100, category: "سمكة مشوية - أسماك طازجة ومشويات", image: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=500", outOfStock: false, isOffer: true },
-            { name: "سمك بوري سنجاري طازج (كيلو)", price: 160, cost: 130, oldPrice: 180, stock: 100, initialStock: 100, category: "سمكة مشوية - سي فود وسنجاري", image: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=500", outOfStock: false, isOffer: false },
-            { name: "أرز صيادية بالبصل والبهارات (طبق)", price: 30, cost: 20, oldPrice: 35, stock: 100, initialStock: 100, category: "سمكة مشوية - أرز ووربات وشوربة", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500", outOfStock: false, isOffer: false }
-        ];
+        { id: "bak_1", name: "عيش بلدي طازج (ربطة 5 أرغفة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 7, price: 10, image: "", stock: 150, initialStock: 150, outOfStock: false },
+        { id: "bak_2", name: "فينو طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 10, price: 15, image: "", stock: 120, initialStock: 120, outOfStock: false },
+        { id: "bak_3", name: "كيزر طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 12, price: 18, image: "", stock: 120, initialStock: 120, outOfStock: false },
+        { id: "bak_4", name: "باتيه جبنة أو شوكولاتة (قطعة)", category: "مخبوزات جاهز Store", branch: "فرع السوق", costPrice: 8, price: 12, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "bak_5", name: "كرواسون سادة / شوكولاتة (قطعة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 12, price: 18, image: "", stock: 90, initialStock: 90, outOfStock: false },
+        { id: "bak_6", name: "قرص طرية سادة / عجوة (كيلو)", category: "مخبوزات جاهز Store", branch: "فرع السوق", costPrice: 45, price: 65, image: "", stock: 70, initialStock: 70, outOfStock: false },
+        { id: "bak_7", name: "بقسماط / منين بالعجوة (علبة)", category: "مخبوزات جاهز Store", branch: "فرع السوق", costPrice: 30, price: 45, image: "", stock: 70, initialStock: 70, outOfStock: false },
+        { id: "bak_8", name: "فطير مشلتت طازج (فطيرة)", category: "مخبوزات جاهز Store", branch: "فرع الكورنيش", costPrice: 38, price: 55, image: "", stock: 60, initialStock: 60, outOfStock: false },
+        { id: "bak_9", name: "دوناتس / كيك يومي طازج (قطعة)", category: "مخبوزات جاهز Store", branch: "فرع الكورنيش", costPrice: 9, price: 15, image: "", stock: 100, initialStock: 100, outOfStock: false },
 
-        let allSales = [];
-        let allCaptains = [
-            { name: "كابتن أحمد محمد", phone: "01012345678", vodafoneCash: "01012345678", instaPay: "ahmed@instapay" },
-            { name: "كابتن محمود إبراهيم", phone: "01098765432", vodafoneCash: "01098765432", instaPay: "mahmoud@instapay" },
-            { name: "كابتن مصطفى علي", phone: "01122334455", vodafoneCash: "01122334455", instaPay: "mostafa@instapay" }
-        ];
-        let allCashiers = [
-            { name: "محمد السيد (سوبر ماركت)", phone: "01011112222", section: "🛒 قسم السوبر ماركت", shift: "🌅 شفت صباحي", walletAccount: "01011112222" },
-            { name: "إسلام محمود (هابي ميلز)", phone: "01033334444", section: "🍗 قسم هابي ميلز", shift: "🌙 شفت مسائي", walletAccount: "01033334444" },
-            { name: "محمود حسن (فول وطعمية)", phone: "01055556666", section: "🍳 قسم فول وطعمية", shift: "🌅 شفت صباحي", walletAccount: "01055556666" },
-            { name: "سعيد علي (سمكة مشوية)", phone: "01077778888", section: "🐟 قسم سمكة مشوية", shift: "🌙 شفت مسائي", walletAccount: "01077778888" }
-        ];
-        let allCaptainRatings = [];
+        { id: "att_1", name: "خلطة بهارات وتوابل جاهز (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", costPrice: 28, price: 40, image: "", stock: 80, initialStock: 80, outOfStock: false },
+        { id: "att_2", name: "أعشاب طبيعية ومشروبات دافئة (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", costPrice: 22, price: 35, image: "", stock: 80, initialStock: 80, outOfStock: false },
+        { id: "att_3", name: "كمون / فلفل أسود / كزبرة مطحونة (250 جم)", category: "عطارة جاهز Store", branch: "فرع السوق", costPrice: 35, price: 50, image: "", stock: 80, initialStock: 80, outOfStock: false },
+        { id: "att_4", name: "بن عربي / محوج فاخر (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", costPrice: 65, price: 90, image: "", stock: 60, initialStock: 60, outOfStock: false },
 
-        let adminKpiStartDate = new Date().toISOString();
-        let activeAdminKpiPeriod = "daily";
-        let adminKpiOverrides = {
-            daily: { revenue: null, speed: null, customers: null, orders: null },
-            monthly: { revenue: null, speed: null, customers: null, orders: null },
-            yearly: { revenue: null, speed: null, customers: null, orders: null }
+        { id: "el_1", name: "راوتر WiFi 6 (فودافون / WE / اتصالات / اورنج)", category: "إلكترونيات جاهز Store", branch: "الفرع الرئيسي", costPrice: 950, price: 1250, image: "", stock: 25, initialStock: 25, outOfStock: false },
+        { id: "el_2", name: "شاشة 30 بوصة فرز زيرو وارد ألمانيا", category: "إلكترونيات جاهز Store", branch: "الفرع الرئيسي", costPrice: 4200, price: 4850, image: "", stock: 15, initialStock: 15, outOfStock: false }
+    ];
+
+    const DEFAULT_OFFERS = [
+        {
+            id: "off_1",
+            title: "عرض إفطار جاهز الكامل",
+            badge: "عرض اليوم",
+            category: "فول وطعمية • فرع بلطيم الرئيسي",
+            oldPrice: 55,
+            price: 40,
+            description: "2 ساندوتش فول + 2 طعمية + بطاطس + مخلل",
+            image: "",
+            active: true
+        },
+        {
+            id: "off_2",
+            title: "عرض صينية السمك المشوي",
+            badge: "وفر 25 ج.م",
+            category: "سمكة مشوية • فرع الكورنيش",
+            oldPrice: 160,
+            price: 135,
+            description: "كيلو بلطي مشوي + أرز صيادية + طحينة وسلطة",
+            image: "",
+            active: true
+        }
+    ];
+
+    const DEFAULT_ADS = [
+        {
+            id: "ad_1",
+            title: "توصيل سريع داخل بلطيم وضواحيها",
+            badge: "إعلان جاهز",
+            placement: "ticker",
+            targetCategory: "",
+            link: "",
+            message: "⚡ جاهز READY بلطيم — توصيل داخل بلطيم (20 ج.م) وخارج بلطيم + طلب خاص وكابتن جاهز + واتساب: 01042377974",
+            active: true
+        },
+        {
+            id: "ad_2",
+            title: "اطلب أي صنف مش موجود في القائمة",
+            badge: "خدمة مميزة",
+            placement: "banner",
+            targetCategory: "",
+            link: "https://wa.me/201042377974",
+            message: "اكتب أي صنف أو طلب خاص تحتاجه وسنوفره ونوصله لحد باب بيتك في بلطيم والمناطق المجاورة.",
+            active: true
+        }
+    ];
+
+    const adminChannel = typeof BroadcastChannel !== "undefined"
+        ? new BroadcastChannel(ADMIN_CHANNEL_NAME)
+        : null;
+
+    let products = [];
+    let offersList = [];
+    let adsList = [];
+    let ordersList = [];
+    let captainsList = [];
+    let cloudSnapshot = {};
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function normalizeEgyptWhatsapp(rawPhone) {
+        const digits = String(rawPhone || DEFAULT_WHATSAPP_NUMBER).replace(/[^\d]/g, "");
+        if (!digits) return `20${DEFAULT_WHATSAPP_NUMBER.slice(1)}`;
+        if (digits.startsWith("0") && digits.length === 11) {
+            return `2${digits}`;
+        }
+        return digits;
+    }
+
+    function applyLockState(isUnlocked) {
+        const overlay = document.getElementById("adminLockOverlay");
+        if (overlay) {
+            overlay.style.display = isUnlocked ? "none" : "flex";
+        }
+        if (!isUnlocked) {
+            const inp = document.getElementById("adminPasswordInput");
+            if (inp) {
+                inp.value = "";
+                setTimeout(() => inp.focus(), 50);
+            }
+        }
+    }
+
+    function verifyAdminAccess() {
+        const input = document.getElementById("adminPasswordInput");
+        const err = document.getElementById("adminLockError");
+        const entered = input ? input.value.trim() : "";
+
+        if (entered === ADMIN_PASSCODE) {
+            if (err) err.style.display = "none";
+            try { sessionStorage.setItem(ADMIN_AUTH_KEY, "1"); } catch (_) {}
+            applyLockState(true);
+            refreshAllAdminData(false);
+        } else {
+            if (err) err.style.display = "block";
+            if (input) {
+                input.focus();
+                input.select();
+            }
+        }
+    }
+
+    function lockAdminPanel() {
+        try {
+            sessionStorage.removeItem(ADMIN_AUTH_KEY);
+            localStorage.removeItem(ADMIN_AUTH_KEY);
+        } catch (_) {}
+        applyLockState(false);
+    }
+
+    function switchAdminTab(tabName) {
+        document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+        });
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+            panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+        });
+        if (tabName === "products") {
+            refreshCategoryAndBranchSuggestions();
+            populateProductFilters();
+        }
+    }
+
+    function readCachedSnapshot() {
+        try {
+            const raw = localStorage.getItem(ADMIN_CACHE_KEY);
+            if (!raw) return {};
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        } catch (_) {
+            return {};
+        }
+    }
+
+    function writeCachedSnapshot(data) {
+        try {
+            if (data && typeof data === "object" && !Array.isArray(data)) {
+                localStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify(data));
+            }
+        } catch (_) {}
+    }
+
+    async function fetchLatestCloudData() {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 4500) : null;
+        try {
+            const res = await fetch(`${ADMIN_API_URL}?_=${Date.now()}`, {
+                cache: "no-store",
+                headers: { "Cache-Control": "no-cache" },
+                signal: controller ? controller.signal : undefined
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
+    async function pushSnapshotToCloud(extraFields = {}) {
+        let base = { ...readCachedSnapshot(), ...cloudSnapshot };
+        try {
+            const latest = await fetchLatestCloudData();
+            base = { ...base, ...latest };
+        } catch (_) {}
+
+        const payload = {
+            ...base,
+            ...extraFields,
+            lastUpdatedAt: Date.now()
         };
 
-        const adminPeriodMeta = {
-            daily: { label: "يومي" },
-            monthly: { label: "شهري" },
-            yearly: { label: "سنوي" }
+        cloudSnapshot = payload;
+        writeCachedSnapshot(payload);
+
+        try {
+            if (adminChannel) {
+                adminChannel.postMessage({ type: "PRODUCTS_UPDATED", at: Date.now() });
+            }
+        } catch (_) {}
+
+        try {
+            const postRes = await fetch(ADMIN_API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            return postRes.ok;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function calcProfitMetrics(costVal, priceVal) {
+        const cost = Number(costVal);
+        const price = Number(priceVal);
+        const safeCost = Number.isFinite(cost) && cost >= 0 ? cost : 0;
+        const safePrice = Number.isFinite(price) && price >= 0 ? price : 0;
+        const profit = safePrice - safeCost;
+        const marginPct = safePrice > 0 ? ((profit / safePrice) * 100) : 0;
+        return {
+            cost: safeCost,
+            price: safePrice,
+            profit: Number(profit.toFixed(2)),
+            marginPct: Number(marginPct.toFixed(1))
         };
-
-        function fallbackSimpleHash(str) {
-            let h = 2166136261;
-            for (let i = 0; i < str.length; i++) {
-                h ^= str.charCodeAt(i);
-                h = Math.imul(h, 16777619);
-            }
-            return "fb_" + (h >>> 0).toString(16);
-        }
-
-        async function hashPasswordSha256(plainText) {
-            try {
-                if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
-                    const encoder = new TextEncoder();
-                    const data = encoder.encode(plainText);
-                    const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
-                    const hashArray = Array.from(new Uint8Array(hashBuffer));
-                    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-                }
-            } catch (_) {}
-            return fallbackSimpleHash(plainText);
-        }
-
-        function setAdminWorkspaceVisible(visible) {
-            const overlay = document.getElementById("authOverlay");
-            const header = document.getElementById("adminHeader");
-            const container = document.getElementById("adminMainContainer");
-
-            if (visible) {
-                if (overlay) overlay.style.display = "none";
-                if (header) {
-                    header.hidden = false;
-                    header.style.display = "flex";
-                }
-                if (container) {
-                    container.hidden = false;
-                    container.style.display = "block";
-                }
-            } else {
-                if (header) header.hidden = true;
-                if (container) container.hidden = true;
-                if (overlay) overlay.style.display = "flex";
-            }
-        }
-
-        async function checkAdminPassword() {
-            const inputEl = document.getElementById("adminPasswordInput");
-            if (!inputEl) return;
-
-            const input = inputEl.value;
-            if (!input) {
-                alert("⚠️ يرجى إدخال كلمة المرور أولاً.");
-                inputEl.focus();
-                return;
-            }
-
-            if (!activeAdminHash) {
-                activeAdminHash = await hashPasswordSha256(ADMIN_SECRET_PHRASE);
-            }
-
-            const hashedInput = await hashPasswordSha256(input);
-            if (hashedInput === activeAdminHash) {
-                isAdminAuthenticated = true;
-                try {
-                    sessionStorage.setItem(AUTH_SESSION_KEY, activeAdminHash);
-                } catch (_) {}
-
-                inputEl.value = "";
-                setAdminWorkspaceVisible(true);
-                allProducts.forEach(normalizeProductStock);
-                loadAdminKpiOverrides();
-                renderAllSections();
-                syncAllData(false);
-            } else {
-                alert("❌ كلمة المرور غير صحيحة!");
-                inputEl.select();
-            }
-        }
-
-        function logoutAdmin() {
-            isAdminAuthenticated = false;
-            try {
-                sessionStorage.removeItem(AUTH_SESSION_KEY);
-            } catch (_) {}
-            const inputEl = document.getElementById("adminPasswordInput");
-            if (inputEl) inputEl.value = "";
-            setAdminWorkspaceVisible(false);
-        }
-
-        window.checkAdminPassword = checkAdminPassword;
-        window.logoutAdmin = logoutAdmin;
-
-        function normalizeProductStock(p) {
-            const rawStock = Number(p.stock);
-            const stock = Number.isFinite(rawStock) ? Math.max(0, Math.floor(rawStock)) : (p.outOfStock ? 0 : 100);
-            const rawInitial = Number(p.initialStock);
-            const initialStock = Number.isFinite(rawInitial) && rawInitial > 0 ? Math.floor(rawInitial) : Math.max(stock, 100);
-            p.stock = stock;
-            p.initialStock = initialStock;
-            p.outOfStock = Boolean(p.outOfStock) || stock <= 0;
-            return p;
-        }
-
-        function deductStockForItems(items = []) {
-            if (!Array.isArray(items) || !items.length) return false;
-            let changed = false;
-            items.forEach(soldItem => {
-                const qty = Math.max(0, parseInt(soldItem.qty, 10) || 0);
-                if (qty <= 0) return;
-                const prod = allProducts.find(p => p && p.name === soldItem.name);
-                if (!prod) return;
-                normalizeProductStock(prod);
-                prod.stock = Math.max(0, prod.stock - qty);
-                prod.outOfStock = prod.stock <= 0;
-                changed = true;
-            });
-            return changed;
-        }
-
-        function formatStartFromTodayLabel(isoStr) {
-            const d = isoStr ? new Date(isoStr) : new Date();
-            const safeDate = isNaN(d.getTime()) ? new Date() : d;
-            const formatted = safeDate.toLocaleDateString('ar-EG', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-            });
-            return `بدء من اليوم: ${formatted}`;
-        }
-
-        function loadAdminKpiOverrides() {
-            try {
-                const raw = localStorage.getItem(ADMIN_KPI_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && typeof parsed === 'object') {
-                        if (parsed.startDate) adminKpiStartDate = parsed.startDate;
-                        ["daily", "monthly", "yearly"].forEach(p => {
-                            if (parsed[p] && typeof parsed[p] === 'object') {
-                                adminKpiOverrides[p] = {
-                                    revenue: parsed[p].revenue ?? null,
-                                    speed: parsed[p].speed ?? null,
-                                    customers: parsed[p].customers ?? null,
-                                    orders: parsed[p].orders ?? null
-                                };
-                            }
-                        });
-                    }
-                }
-            } catch (_) {}
-        }
-
-        function saveAdminKpiOverridesLocal() {
-            try {
-                localStorage.setItem(ADMIN_KPI_STORAGE_KEY, JSON.stringify({
-                    startDate: adminKpiStartDate,
-                    daily: adminKpiOverrides.daily,
-                    monthly: adminKpiOverrides.monthly,
-                    yearly: adminKpiOverrides.yearly
-                }));
-            } catch (_) {}
-        }
-
-        function filterSalesFromStartDate(period) {
-            if (!Array.isArray(allSales) || allSales.length === 0) return [];
-            const startBoundary = new Date(adminKpiStartDate);
-            const startDay = new Date(startBoundary.getFullYear(), startBoundary.getMonth(), startBoundary.getDate());
-            const now = new Date();
-
-            return allSales.filter(sale => {
-                if (!sale || !sale.timestamp) return false;
-                const d = new Date(sale.timestamp);
-                if (isNaN(d.getTime())) return false;
-                if (d < startDay) return false;
-
-                if (period === "daily") {
-                    return d.getFullYear() === now.getFullYear() &&
-                           d.getMonth() === now.getMonth() &&
-                           d.getDate() === now.getDate();
-                }
-                if (period === "monthly") {
-                    return d.getFullYear() === now.getFullYear() &&
-                           d.getMonth() === now.getMonth();
-                }
-                return d.getFullYear() === now.getFullYear();
-            });
-        }
-
-        function computeAutoAdminKpis(period) {
-            const scopedSales = filterSalesFromStartDate(period);
-            const ordersCount = scopedSales.length;
-            const revenueSum = scopedSales.reduce((sum, s) => sum + (parseFloat(s.total) || 0), 0);
-
-            const speeds = scopedSales
-                .map(s => parseFloat(s.deliveryMinutes || s.avgDeliveryTime || s.deliveryTime))
-                .filter(v => !isNaN(v) && v > 0);
-            const avgSpeed = speeds.length > 0
-                ? Math.round(speeds.reduce((a, b) => a + b, 0) / speeds.length)
-                : 25;
-
-            const uniqueCustomers = new Set(
-                scopedSales.map(s => (s.customerPhone || s.customerName || "").trim()).filter(Boolean)
-            ).size;
-
-            return {
-                revenue: revenueSum,
-                speed: avgSpeed,
-                customers: uniqueCustomers,
-                orders: ordersCount
-            };
-        }
-
-        function switchAdminKpiPeriod(period) {
-            if (!["daily", "monthly", "yearly"].includes(period)) return;
-            activeAdminKpiPeriod = period;
-            ["daily", "monthly", "yearly"].forEach(p => {
-                const btn = document.getElementById(`kpiBtn-${p}`);
-                if (btn) btn.classList.toggle("active", p === period);
-            });
-            updateStatsAndKpis();
-        }
-
-        function openAdminKpiEditModal() {
-            const sel = document.getElementById("adminKpiPeriodSelect");
-            if (sel) sel.value = activeAdminKpiPeriod;
-            populateAdminKpiForm();
-            document.getElementById("adminKpiEditModal").style.display = "flex";
-        }
-
-        function closeAdminKpiEditModal() {
-            document.getElementById("adminKpiEditModal").style.display = "none";
-        }
-
-        function populateAdminKpiForm() {
-            const period = document.getElementById("adminKpiPeriodSelect").value || activeAdminKpiPeriod;
-            const autoVals = computeAutoAdminKpis(period);
-            const ov = adminKpiOverrides[period] || {};
-
-            document.getElementById("adminKpiRevenueInput").value =
-                (ov.revenue !== null && ov.revenue !== undefined && ov.revenue !== "") ? ov.revenue : autoVals.revenue;
-            document.getElementById("adminKpiSpeedInput").value =
-                (ov.speed !== null && ov.speed !== undefined && ov.speed !== "") ? ov.speed : autoVals.speed;
-            document.getElementById("adminKpiCustomersInput").value =
-                (ov.customers !== null && ov.customers !== undefined && ov.customers !== "") ? ov.customers : autoVals.customers;
-            document.getElementById("adminKpiOrdersInput").value =
-                (ov.orders !== null && ov.orders !== undefined && ov.orders !== "") ? ov.orders : autoVals.orders;
-        }
-
-        async function saveAdminKpiOverrides() {
-            const period = document.getElementById("adminKpiPeriodSelect").value || activeAdminKpiPeriod;
-            const revRaw = document.getElementById("adminKpiRevenueInput").value.trim();
-            const spdRaw = document.getElementById("adminKpiSpeedInput").value.trim();
-            const custRaw = document.getElementById("adminKpiCustomersInput").value.trim();
-            const ordRaw = document.getElementById("adminKpiOrdersInput").value.trim();
-
-            adminKpiOverrides[period] = {
-                revenue: revRaw === "" ? null : parseFloat(revRaw),
-                speed: spdRaw === "" ? null : parseFloat(spdRaw),
-                customers: custRaw === "" ? null : parseInt(custRaw, 10),
-                orders: ordRaw === "" ? null : parseInt(ordRaw, 10)
-            };
-
-            saveAdminKpiOverridesLocal();
-            switchAdminKpiPeriod(period);
-            closeAdminKpiEditModal();
-            await pushCloudState();
-            alert('✅ تم حفظ تعديل المؤشرات بنجاح!');
-        }
-
-        async function resetAdminKpiPeriod() {
-            const period = document.getElementById("adminKpiPeriodSelect").value || activeAdminKpiPeriod;
-            adminKpiOverrides[period] = { revenue: null, speed: null, customers: null, orders: null };
-            saveAdminKpiOverridesLocal();
-            populateAdminKpiForm();
-            switchAdminKpiPeriod(period);
-            await pushCloudState();
-            alert('🔄 تمت استعادة الحساب التلقائي لهذه الفترة.');
-        }
-
-        function getCaptainStats(captainName) {
-            const cleanName = (captainName || "").trim();
-            const matchingOrders = allSales.filter(
-                s => s && s.status !== "ملغي ❌" && (s.assignedCaptain || "").trim() === cleanName
-            );
-            const ordersCount = matchingOrders.length;
-            const totalSales = matchingOrders.reduce((sum, s) => sum + (parseFloat(s.total) || 0), 0);
-            const deliveryEarnings = ordersCount * 10;
-            return { ordersCount, totalSales, deliveryEarnings };
-        }
-
-        function getCaptainRatingSummary(captainName) {
-            const cleanName = (captainName || "").trim();
-            const entries = (Array.isArray(allCaptainRatings) ? allCaptainRatings : [])
-                .filter(r => r && (r.captainName || "").trim() === cleanName && !isNaN(Number(r.rating)))
-                .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-
-            const totalRatings = entries.length;
-            const averageRating = totalRatings > 0
-                ? Number((entries.reduce((sum, r) => sum + Number(r.rating), 0) / totalRatings).toFixed(2))
-                : 0;
-
-            const tagCounts = {};
-            entries.forEach(item => {
-                const tags = Array.isArray(item.tags) ? item.tags : (item.tag ? [item.tag] : []);
-                tags.forEach(t => {
-                    if (t && String(t).trim()) {
-                        const key = String(t).trim();
-                        tagCounts[key] = (tagCounts[key] || 0) + 1;
-                    }
-                });
-            });
-
-            const topTags = Object.entries(tagCounts)
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 2)
-                .map(([tag, count]) => `${tag} (${count})`)
-                .join("، ") || "—";
-
-            const recentNotes = entries
-                .filter(item => item.comment && String(item.comment).trim() !== "")
-                .slice(0, 2)
-                .map(item => `#${item.orderId || "-"}: ${String(item.comment).trim()}`)
-                .join(" | ") || "لا توجد ملاحظات نصية";
-
-            return { totalRatings, averageRating, topTags, recentNotes, entries };
-        }
-
-        function getOrderCaptainRating(orderId, captainName) {
-            const cleanOrderId = String(orderId || "").trim();
-            if (!cleanOrderId || !Array.isArray(allCaptainRatings)) return null;
-            return allCaptainRatings.find(
-                r => r && String(r.orderId || "").trim() === cleanOrderId &&
-                     (!captainName || (r.captainName || "").trim() === String(captainName).trim())
-            ) || null;
-        }
-
-        function updateStatsAndKpis() {
-            const badge = document.getElementById("kpiStartFromBadge");
-            if (badge) badge.innerText = formatStartFromTodayLabel(adminKpiStartDate);
-
-            const validSales = allSales.filter(s => s && s.status !== "ملغي ❌");
-            const totalSalesAmount = validSales.reduce((sum, s) => sum + (parseFloat(s.total) || 0), 0);
-
-            const prodCostMap = {};
-            allProducts.forEach(p => {
-                if (p && p.name) {
-                    const price = parseFloat(p.price) || 0;
-                    const cost = (p.cost !== undefined && p.cost !== null && !isNaN(parseFloat(p.cost)))
-                        ? parseFloat(p.cost)
-                        : Math.round(price * 0.78);
-                    prodCostMap[p.name] = Math.max(0, price - cost);
-                }
-            });
-
-            let estimatedProfit = 0;
-            validSales.forEach(sale => {
-                if (Array.isArray(sale.items) && sale.items.length > 0) {
-                    sale.items.forEach(item => {
-                        const qty = Math.max(0, parseInt(item.qty, 10) || 0);
-                        const unitProfit = prodCostMap[item.name] !== undefined
-                            ? prodCostMap[item.name]
-                            : ((parseFloat(item.price) || 0) * 0.22);
-                        estimatedProfit += unitProfit * qty;
-                    });
-                } else {
-                    estimatedProfit += (parseFloat(sale.total) || 0) * 0.22;
-                }
-            });
-
-            const statSalesEl = document.getElementById("statTotalSales");
-            const statProfitEl = document.getElementById("statTotalProfit");
-            const statOrdersEl = document.getElementById("statOrdersCount");
-            if (statSalesEl) statSalesEl.innerText = `${totalSalesAmount.toLocaleString('ar-EG')} ج.م`;
-            if (statProfitEl) statProfitEl.innerText = `${Math.round(estimatedProfit).toLocaleString('ar-EG')} ج.م`;
-            if (statOrdersEl) statOrdersEl.innerText = String(allSales.length);
-
-            const autoKpi = computeAutoAdminKpis(activeAdminKpiPeriod);
-            const ov = adminKpiOverrides[activeAdminKpiPeriod] || {};
-
-            const finalRevenue = (ov.revenue !== null && ov.revenue !== undefined && !isNaN(ov.revenue)) ? ov.revenue : autoKpi.revenue;
-            const finalSpeed = (ov.speed !== null && ov.speed !== undefined && !isNaN(ov.speed)) ? ov.speed : autoKpi.speed;
-            const finalCustomers = (ov.customers !== null && ov.customers !== undefined && !isNaN(ov.customers)) ? ov.customers : autoKpi.customers;
-            const finalOrders = (ov.orders !== null && ov.orders !== undefined && !isNaN(ov.orders)) ? ov.orders : autoKpi.orders;
-
-            const periodLabel = adminPeriodMeta[activeAdminKpiPeriod]?.label || "يومي";
-            const subText = `${periodLabel} • بدء من اليوم`;
-
-            const revEl = document.getElementById("kpiTotalRevenue");
-            const spdEl = document.getElementById("kpiDeliverySpeed");
-            const custEl = document.getElementById("kpiTotalCustomers");
-            const ordEl = document.getElementById("kpiTotalOrders");
-
-            if (revEl) revEl.innerText = `${Number(finalRevenue || 0).toLocaleString('ar-EG')} ج.م`;
-            if (spdEl) spdEl.innerText = `${Number(finalSpeed || 25)} دقيقة`;
-            if (custEl) custEl.innerText = String(Number(finalCustomers || 0));
-            if (ordEl) ordEl.innerText = String(Number(finalOrders || 0));
-
-            ["kpiRevenueSub", "kpiSpeedSub", "kpiCustomersSub", "kpiOrdersSub"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.innerText = subText;
-            });
-        }
-
-        function getSectionSalesTotal(sectionLabel) {
-            const cleanSection = String(sectionLabel || "").replace(/^[^\s]+\s*/, "").trim();
-            return allSales
-                .filter(s => s && s.status !== "ملغي ❌")
-                .reduce((sum, sale) => {
-                    if (!Array.isArray(sale.items)) return sum;
-                    const matched = sale.items.reduce((itemSum, item) => {
-                        const prod = allProducts.find(p => p && p.name === item.name);
-                        const cat = String(item.category || prod?.category || "");
-                        if (cat.includes(sectionLabel) || (cleanSection && cat.includes(cleanSection))) {
-                            const lineTotal = parseFloat(item.price) * (parseInt(item.qty, 10) || 1);
-                            return itemSum + (isNaN(lineTotal) ? 0 : lineTotal);
-                        }
-                        return itemSum;
-                    }, 0);
-                    return sum + matched;
-                }, 0);
-        }
-
-        function addCashier() {
-            const name = document.getElementById('cashierName').value.trim();
-            const phone = document.getElementById('cashierPhone').value.trim();
-            const section = document.getElementById('cashierSection').value;
-            const shift = document.getElementById('cashierShift').value;
-            const walletAccount = document.getElementById('cashierWallet').value.trim();
-
-            if (!name) {
-                alert('⚠️ يرجى إدخال اسم الكاشير.');
-                return;
-            }
-
-            const existingIdx = allCashiers.findIndex(c => c.section === section && c.shift === shift);
-            const cashierObj = { name, phone, section, shift, walletAccount };
-
-            if (existingIdx >= 0) {
-                allCashiers[existingIdx] = cashierObj;
-            } else {
-                allCashiers.push(cashierObj);
-            }
-
-            document.getElementById('cashierName').value = '';
-            document.getElementById('cashierPhone').value = '';
-            document.getElementById('cashierWallet').value = '';
-
-            renderCashiersTable();
-            pushCloudState();
-        }
-
-        function deleteCashier(idx) {
-            if (!confirm('هل تريد حذف بيانات هذا الكاشير؟')) return;
-            allCashiers.splice(idx, 1);
-            renderCashiersTable();
-            pushCloudState();
-        }
-
-        function renderCashiersTable() {
-            const tbody = document.getElementById('cashiersTableBody');
-            if (!allCashiers.length) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">لا يوجد كاشير مسجلون حالياً.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = allCashiers.map((c, idx) => {
-                const isEvening = String(c.shift || "").includes("مسائي");
-                const shiftClass = isEvening ? "badge-shift-evening" : "badge-shift";
-                const sectionSales = getSectionSalesTotal(c.section);
-                return `
-                    <tr>
-                        <td><b>${c.name}</b></td>
-                        <td>${c.section || '-'}</td>
-                        <td><span class="${shiftClass}">${c.shift || '-'}</span></td>
-                        <td>${c.phone || '-'}</td>
-                        <td>${c.walletAccount || '-'}</td>
-                        <td><b>${sectionSales.toLocaleString('ar-EG')} ج.م</b></td>
-                        <td>
-                            <button type="button" class="btn-sm" style="background:#fee2e2; color:#dc2626;" onclick="deleteCashier(${idx})">حذف</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function calculateDrawerTotal() {
-            const cash = parseFloat(document.getElementById('drawerCash')?.value) || 0;
-            const wallets = parseFloat(document.getElementById('drawerWallets')?.value) || 0;
-            const startFloat = parseFloat(document.getElementById('drawerStartFloat')?.value) || 0;
-            const total = Math.max(0, (cash + wallets) - startFloat);
-            const outEl = document.getElementById('drawerFinalTotal');
-            if (outEl) outEl.innerText = total.toLocaleString('ar-EG');
-        }
-
-        function editCaptain(idx) {
-            const cap = allCaptains[idx];
-            if (!cap) return;
-            document.getElementById('editCaptainIndex').value = idx;
-            document.getElementById('captainNameInput').value = cap.name || '';
-            document.getElementById('captainPhoneInput').value = cap.phone || '';
-            document.getElementById('captainVodafoneInput').value = cap.vodafoneCash || '';
-            document.getElementById('captainInstaInput').value = cap.instaPay || '';
-        }
-
-        async function saveCaptainData() {
-            const idx = parseInt(document.getElementById('editCaptainIndex').value, 10);
-            const name = document.getElementById('captainNameInput').value.trim();
-            const phone = document.getElementById('captainPhoneInput').value.trim();
-            const vodafoneCash = document.getElementById('captainVodafoneInput').value.trim();
-            const instaPay = document.getElementById('captainInstaInput').value.trim();
-
-            if (!name) {
-                alert('⚠️ يرجى إدخال اسم الكابتن.');
-                return;
-            }
-
-            const capObj = { name, phone, vodafoneCash, instaPay };
-            if (idx >= 0 && allCaptains[idx]) {
-                allCaptains[idx] = capObj;
-            } else {
-                allCaptains.push(capObj);
-            }
-
-            document.getElementById('editCaptainIndex').value = "-1";
-            document.getElementById('captainNameInput').value = '';
-            document.getElementById('captainPhoneInput').value = '';
-            document.getElementById('captainVodafoneInput').value = '';
-            document.getElementById('captainInstaInput').value = '';
-
-            renderCaptainsTable();
-            populateCaptainRatingSelect();
-            renderCaptainRatingsBoard();
-            renderSalesTable();
-            await pushCloudState();
-        }
-
-        async function deleteCaptain(idx) {
-            if (!confirm('هل تريد حذف هذا الكابتن؟')) return;
-            allCaptains.splice(idx, 1);
-            renderCaptainsTable();
-            populateCaptainRatingSelect();
-            renderCaptainRatingsBoard();
-            renderSalesTable();
-            await pushCloudState();
-        }
-
-        function renderCaptainsTable() {
-            const tbody = document.getElementById('captainsTableBody');
-            if (!allCaptains.length) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">لا يوجد كباتن مسجلون حالياً.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = allCaptains.map((cap, idx) => {
-                const st = getCaptainStats(cap.name);
-                return `
-                    <tr>
-                        <td><b>${cap.name}</b></td>
-                        <td>${cap.phone || '-'}</td>
-                        <td>${cap.vodafoneCash || '-'} / ${cap.instaPay || '-'}</td>
-                        <td>${st.ordersCount}</td>
-                        <td>${st.totalSales.toLocaleString('ar-EG')} ج.م</td>
-                        <td><b style="color:var(--secondary);">${st.deliveryEarnings.toLocaleString('ar-EG')} ج.م</b></td>
-                        <td>
-                            <div class="action-group">
-                                <button type="button" class="btn-sm" style="background:#e0f2fe; color:#0369a1;" onclick="editCaptain(${idx})">تعديل</button>
-                                <button type="button" class="btn-sm" style="background:#fee2e2; color:#dc2626;" onclick="deleteCaptain(${idx})">حذف</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function populateCaptainRatingSelect(selectedName = "") {
-            const sel = document.getElementById("rateBoardCaptainSelect");
-            if (!sel) return;
-            const namesSet = new Set(allCaptains.map(c => c.name).filter(Boolean));
-            allCaptainRatings.forEach(r => {
-                if (r && r.captainName) namesSet.add(String(r.captainName).trim());
-            });
-            const options = Array.from(namesSet).map(name => `<option value="${name}">${name}</option>`);
-            sel.innerHTML = options.length
-                ? options.join("")
-                : `<option value="">لا يوجد كباتن</option>`;
-            if (selectedName && namesSet.has(selectedName)) {
-                sel.value = selectedName;
-            }
-        }
-
-        async function submitAdminCaptainRating() {
-            const captainName = (document.getElementById("rateBoardCaptainSelect")?.value || "").trim();
-            const orderId = (document.getElementById("rateBoardOrderId")?.value || "").trim();
-            const rating = parseInt(document.getElementById("rateBoardScore")?.value || "0", 10);
-            const tag = (document.getElementById("rateBoardTag")?.value || "").trim();
-            const comment = (document.getElementById("rateBoardComment")?.value || "").trim();
-
-            if (!captainName || !orderId || isNaN(rating) || rating < 1 || rating > 5) {
-                alert("⚠️ يرجى اختيار الكابتن وإدخال رقم الأوردر وتقييم صحيح من 1 إلى 5.");
-                return;
-            }
-
-            const alreadyExists = allCaptainRatings.some(
-                r => r && String(r.orderId || "").trim() === orderId && (r.captainName || "").trim() === captainName
-            );
-            if (alreadyExists) {
-                alert(`⚠️ تم تسجيل تقييم مسبق للأوردر #${orderId} للكابتن ${captainName}.`);
-                return;
-            }
-
-            const capObj = allCaptains.find(c => (c.name || "").trim() === captainName);
-            allCaptainRatings.push({
-                orderId,
-                captainName,
-                captainPhone: capObj?.phone || "",
-                rating,
-                tags: tag ? [tag] : [],
-                comment,
-                createdAt: new Date().toISOString()
-            });
-
-            document.getElementById("rateBoardOrderId").value = "";
-            document.getElementById("rateBoardComment").value = "";
-
-            renderCaptainRatingsBoard();
-            renderSalesTable();
-            await pushCloudState();
-            alert(`✅ تم تسجيل تقييم الأوردر #${orderId} للكابتن ${captainName} (${rating}/5).`);
-        }
-
-        function renderCaptainRatingsBoard() {
-            const tbody = document.getElementById("captainRatingsBoardBody");
-            if (!tbody) return;
-
-            const namesSet = new Set(allCaptains.map(c => (c.name || "").trim()).filter(Boolean));
-            allCaptainRatings.forEach(r => {
-                if (r && r.captainName) namesSet.add(String(r.captainName).trim());
-            });
-
-            if (!namesSet.size) {
-                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">لا توجد تقييمات كباتن مسجلة حالياً.</td></tr>`;
-                return;
-            }
-
-            const ranked = Array.from(namesSet)
-                .map(name => ({ name, summary: getCaptainRatingSummary(name) }))
-                .sort((a, b) => {
-                    if (b.summary.averageRating !== a.summary.averageRating) {
-                        return b.summary.averageRating - a.summary.averageRating;
-                    }
-                    return b.summary.totalRatings - a.summary.totalRatings;
-                });
-
-            tbody.innerHTML = ranked.map((item, idx) => {
-                const { totalRatings, averageRating, topTags, recentNotes } = item.summary;
-                const starsCount = Math.round(averageRating);
-                const starsVisual = "★".repeat(Math.min(5, Math.max(0, starsCount))) + "☆".repeat(Math.max(0, 5 - starsCount));
-                return `
-                    <tr>
-                        <td><b>#${idx + 1}</b></td>
-                        <td><b>${item.name}</b></td>
-                        <td>
-                            <span class="rating-stars-pill">
-                                <span>${starsVisual}</span>
-                                <span>${averageRating.toFixed(2)} / 5</span>
-                            </span>
-                        </td>
-                        <td><b>${totalRatings}</b></td>
-                        <td>${topTags}</td>
-                        <td><small style="color:var(--text-muted);">${recentNotes}</small></td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        function exportCaptainsReportToExcel() {
-            const rows = [["اسم الكابتن", "الهاتف", "فودافون كاش", "انستا باي", "عدد الأوردرات", "إجمالي المبيعات", "مستحقات التوصيل", "متوسط التقييم", "عدد التقييمات"]];
-            allCaptains.forEach(cap => {
-                const st = getCaptainStats(cap.name);
-                const rt = getCaptainRatingSummary(cap.name);
-                rows.push([
-                    cap.name || "",
-                    cap.phone || "",
-                    cap.vodafoneCash || "",
-                    cap.instaPay || "",
-                    st.ordersCount,
-                    st.totalSales,
-                    st.deliveryEarnings,
-                    rt.averageRating,
-                    rt.totalRatings
-                ]);
-            });
-            const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "captains_report_gahiz.csv";
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        function editProduct(idx) {
-            const p = allProducts[idx];
-            if (!p) return;
-            normalizeProductStock(p);
-            document.getElementById('editIndex').value = idx;
-            document.getElementById('prodName').value = p.name || '';
-            document.getElementById('prodPrice').value = p.price ?? '';
-            document.getElementById('prodCost').value = p.cost ?? '';
-            document.getElementById('prodOldPrice').value = p.oldPrice ?? '';
-            document.getElementById('prodStockQty').value = p.stock ?? 0;
-            document.getElementById('prodCategory').value = p.category || 'عام';
-            document.getElementById('prodImage').value = p.image || '';
-            document.getElementById('prodStock').value = p.outOfStock ? "true" : "false";
-            document.getElementById('prodIsOffer').value = p.isOffer ? "true" : "false";
-            document.getElementById('saveProdBtn').innerText = "💾 حفظ تعديل المنتج";
-            document.getElementById('cancelEditBtn').style.display = "inline-flex";
-        }
-
-        function resetProductForm() {
-            document.getElementById('editIndex').value = "-1";
-            document.getElementById('prodName').value = '';
-            document.getElementById('prodPrice').value = '';
-            document.getElementById('prodCost').value = '';
-            document.getElementById('prodOldPrice').value = '';
-            document.getElementById('prodStockQty').value = '100';
-            document.getElementById('prodImage').value = '';
-            document.getElementById('prodStock').value = "false";
-            document.getElementById('prodIsOffer').value = "false";
-            document.getElementById('saveProdBtn').innerText = "➕ إضافة منتج جديد";
-            document.getElementById('cancelEditBtn').style.display = "none";
-        }
-
-        async function saveProduct() {
-            const idx = parseInt(document.getElementById('editIndex').value, 10);
-            const name = document.getElementById('prodName').value.trim();
-            const price = parseFloat(document.getElementById('prodPrice').value);
-            const cost = parseFloat(document.getElementById('prodCost').value);
-            const oldPriceRaw = document.getElementById('prodOldPrice').value.trim();
-            const oldPrice = oldPriceRaw ? parseFloat(oldPriceRaw) : null;
-            const stockQtyRaw = parseInt(document.getElementById('prodStockQty').value, 10);
-            const stockQty = Number.isFinite(stockQtyRaw) ? Math.max(0, stockQtyRaw) : 0;
-            const category = document.getElementById('prodCategory').value;
-            const image = document.getElementById('prodImage').value.trim() || DEFAULT_PROD_IMAGE;
-            const manualOutOfStock = document.getElementById('prodStock').value === "true";
-            const outOfStock = manualOutOfStock || stockQty <= 0;
-            const isOffer = document.getElementById('prodIsOffer').value === "true";
-
-            if (!name || isNaN(price)) {
-                alert('⚠️ يرجى إدخال اسم المنتج وسعر البيع.');
-                return;
-            }
-
-            const existingProd = (idx >= 0 && allProducts[idx]) ? allProducts[idx] : null;
-            const initialStock = existingProd
-                ? Math.max(stockQty, Number(existingProd.initialStock) || stockQty)
-                : stockQty;
-
-            const prodObj = {
-                id: existingProd?.id || ("PRD-" + Date.now() + "-" + Math.floor(Math.random() * 1000)),
-                name,
-                price,
-                cost: isNaN(cost) ? Math.round(price * 0.78) : cost,
-                oldPrice,
-                stock: outOfStock && !manualOutOfStock ? 0 : stockQty,
-                initialStock,
-                category,
-                image,
-                outOfStock,
-                isOffer
-            };
-
-            if (existingProd) {
-                allProducts[idx] = prodObj;
-            } else {
-                allProducts.push(prodObj);
-            }
-
-            resetProductForm();
-            renderProductsTable();
-            await pushCloudState();
-        }
-
-        async function restockProduct(idx) {
-            const p = allProducts[idx];
-            if (!p) return;
-            normalizeProductStock(p);
-            const input = prompt(`أدخل الكمية الجديدة المتوفرة لـ "${p.name}" (المتبقي حالياً: ${p.stock} من أصل ${p.initialStock}):`, String(p.initialStock || 100));
-            if (input === null) return;
-            const newStock = parseInt(input, 10);
-            if (!Number.isFinite(newStock) || newStock < 0) {
-                alert('⚠️ يرجى إدخال رقم صحيح غير سالب.');
-                return;
-            }
-            p.stock = newStock;
-            p.initialStock = Math.max(newStock, Number(p.initialStock) || newStock);
-            p.outOfStock = newStock <= 0;
-            renderProductsTable();
-            await pushCloudState();
-        }
-
-        async function deleteProduct(idx) {
-            if (!confirm('هل تريد حذف هذا المنتج؟')) return;
-            allProducts.splice(idx, 1);
-            renderProductsTable();
-            await pushCloudState();
-        }
-
-        function getStockStatusBadge(p) {
-            normalizeProductStock(p);
-            const soldCount = Math.max(0, p.initialStock - p.stock);
-            if (p.stock <= 0 || p.outOfStock) {
-                return `<span class="stock-badge-out">نفد (0 / ${p.initialStock}) • مباع: ${soldCount}</span>`;
-            }
-            if (p.stock <= 15) {
-                return `<span class="stock-badge-low">متبقي: ${p.stock} / ${p.initialStock} • مباع: ${soldCount}</span>`;
-            }
-            return `<span class="stock-badge-ok">متبقي: ${p.stock} / ${p.initialStock} • مباع: ${soldCount}</span>`;
-        }
-
-        function renderProductsTable() {
-            const tbody = document.getElementById('productsTableBody');
-            if (!allProducts.length) {
-                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">لا توجد منتجات مسجلة.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = allProducts.map((p, idx) => {
-                normalizeProductStock(p);
-                const costVal = parseFloat(p.cost) || 0;
-                const margin = (parseFloat(p.price) || 0) - costVal;
-                const statusBadge = p.outOfStock
-                    ? `<span style="color:#dc2626; font-weight:700;">🔴 نفذت الكمية</span>`
-                    : `<span style="color:#059669; font-weight:700;">🟢 متوفر</span>`;
-                return `
-                    <tr>
-                        <td>${idx + 1}</td>
-                        <td><b>${p.name}</b> ${p.isOffer ? '🔥' : ''}</td>
-                        <td>${p.price} ج.م</td>
-                        <td>${margin.toFixed(1)} ج.م</td>
-                        <td>${getStockStatusBadge(p)}</td>
-                        <td>${p.category || '-'}</td>
-                        <td>${statusBadge}</td>
-                        <td>
-                            <div class="action-group">
-                                <button type="button" class="btn-sm" style="background:#dcfce7; color:#15803d;" onclick="restockProduct(${idx})">📦 كمية</button>
-                                <button type="button" class="btn-sm" style="background:#e0f2fe; color:#0369a1;" onclick="editProduct(${idx})">تعديل</button>
-                                <button type="button" class="btn-sm" style="background:#fee2e2; color:#dc2626;" onclick="deleteProduct(${idx})">حذف</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        async function updateOrderStatus(orderIdx, newStatus) {
-            const sale = allSales[orderIdx];
-            if (!sale) return;
-            sale.status = newStatus;
-            if (newStatus !== "ملغي ❌" && !sale.stockDeducted && Array.isArray(sale.items)) {
-                if (deductStockForItems(sale.items)) {
-                    sale.stockDeducted = true;
-                }
-            }
-            updateStatsAndKpis();
-            renderProductsTable();
-            renderSalesTable();
-            await pushCloudState();
-        }
-
-        async function assignOrderCaptain(orderIdx, capName) {
-            if (!allSales[orderIdx]) return;
-            allSales[orderIdx].assignedCaptain = capName;
-            renderCaptainsTable();
-            renderCaptainRatingsBoard();
-            renderSalesTable();
-            await pushCloudState();
-        }
-
-        function openEditOrderModal(orderIdx) {
-            const sale = allSales[orderIdx];
-            if (!sale) return;
-
-            document.getElementById('editOrderIndex').value = orderIdx;
-            document.getElementById('editOrderIdBadge').innerText = sale.orderId ? `#${sale.orderId}` : '';
-            document.getElementById('editOrderCustomerName').value = sale.customerName || '';
-            document.getElementById('editOrderCustomerPhone').value = sale.customerPhone || '';
-            document.getElementById('editOrderCustomerAddress').value = sale.customerAddress || '';
-            document.getElementById('editOrderTotal').value = sale.total ?? 0;
-            document.getElementById('editOrderPaymentMethod').value = sale.paymentMethod || '';
-            document.getElementById('editOrderStatus').value = sale.status || 'قيد الانتظار ⏳';
-
-            const capSelect = document.getElementById('editOrderCaptain');
-            const optionsHtml = [`<option value="">-- اختر كابتن --</option>`]
-                .concat(allCaptains.map(c => `<option value="${c.name}">${c.name}</option>`))
-                .join('');
-            capSelect.innerHTML = optionsHtml;
-            capSelect.value = sale.assignedCaptain || '';
-
-            document.getElementById('editOrderModal').style.display = 'flex';
-        }
-
-        function closeEditOrderModal() {
-            document.getElementById('editOrderModal').style.display = 'none';
-        }
-
-        async function saveOrderEdit() {
-            const idx = parseInt(document.getElementById('editOrderIndex').value, 10);
-            if (isNaN(idx) || !allSales[idx]) return;
-
-            const name = document.getElementById('editOrderCustomerName').value.trim();
-            const phone = document.getElementById('editOrderCustomerPhone').value.trim();
-            const address = document.getElementById('editOrderCustomerAddress').value.trim();
-            const total = parseFloat(document.getElementById('editOrderTotal').value) || 0;
-            const paymentMethod = document.getElementById('editOrderPaymentMethod').value.trim();
-            const status = document.getElementById('editOrderStatus').value;
-            const assignedCaptain = document.getElementById('editOrderCaptain').value;
-
-            const currentSale = allSales[idx];
-            if (status !== "ملغي ❌" && !currentSale.stockDeducted && Array.isArray(currentSale.items)) {
-                if (deductStockForItems(currentSale.items)) {
-                    currentSale.stockDeducted = true;
-                }
-            }
-
-            allSales[idx] = {
-                ...currentSale,
-                customerName: name,
-                customerPhone: phone,
-                customerAddress: address,
-                total,
-                paymentMethod,
-                status,
-                assignedCaptain
-            };
-
-            closeEditOrderModal();
-            renderAllSections();
-            await pushCloudState();
-            alert('✅ تم حفظ تعديل الطلب بنجاح!');
-        }
-
-        async function deleteOrder(orderIdx) {
-            const sale = allSales[orderIdx];
-            if (!sale) return;
-            const label = sale.orderId ? `الطلب #${sale.orderId}` : 'هذا الطلب';
-            if (!confirm(`هل أنت متأكد من حذف ${label}؟`)) return;
-
-            allSales.splice(orderIdx, 1);
-            renderAllSections();
-            await pushCloudState();
-        }
-
-        function notifyCustomerWhatsApp(orderIdx) {
-            const sale = allSales[orderIdx];
-            if (!sale) return;
-            const cleanPhone = (sale.customerPhone || '').replace(/\D/g, '');
-            const targetPhone = cleanPhone.startsWith('2') ? cleanPhone : (cleanPhone ? '2' + cleanPhone : '');
-            const text = `مرحباً ${sale.customerName || 'عميلنا العزيز'} 👋\nتحديث بخصوص طلبك رقم #${sale.orderId || ''} من منصة جاهز:\nالحالة الحالية: ${sale.status || 'قيد التجهيز'}\nالكابتن المسند: ${sale.assignedCaptain || 'جاري التعيين'}`;
-            const url = targetPhone
-                ? `https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`
-                : `https://wa.me/?text=${encodeURIComponent(text)}`;
-            window.open(url, '_blank');
-        }
-
-        function renderSalesTable() {
-            const tbody = document.getElementById('salesTableBody');
-            const filterVal = document.getElementById('salesFilterSelect')?.value || 'all';
-            const now = new Date();
-
-            const list = allSales.map((s, realIdx) => ({ s, realIdx })).filter(({ s }) => {
-                if (filterVal !== 'today') return true;
-                if (!s.timestamp) return false;
-                const d = new Date(s.timestamp);
-                return d.getFullYear() === now.getFullYear() &&
-                       d.getMonth() === now.getMonth() &&
-                       d.getDate() === now.getDate();
-            });
-
-            if (!list.length) {
-                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">لا توجد طلبات مسجلة حالياً.</td></tr>`;
-                return;
-            }
-
-            const captainOptions = [`<option value="">-- اختر كابتن --</option>`]
-                .concat(allCaptains.map(c => `<option value="${c.name}">${c.name}</option>`))
-                .join('');
-
-            tbody.innerHTML = list.map(({ s, realIdx }) => {
-                const dtStr = s.timestamp ? new Date(s.timestamp).toLocaleString('ar-EG') : '-';
-                const capSelectHtml = `
-                    <select onchange="assignOrderCaptain(${realIdx}, this.value)" class="filter-select">
-                        ${captainOptions.replace(`value="${s.assignedCaptain || ''}"`, `value="${s.assignedCaptain || ''}" selected`)}
-                    </select>
-                `;
-                const statuses = ["قيد الانتظار ⏳", "جاري التجهيز 👨🍳", "خرج للتوصيل 🛵", "تم التسليم ✅", "ملغي ❌"];
-                const statusSelectHtml = `
-                    <select onchange="updateOrderStatus(${realIdx}, this.value)" class="filter-select">
-                        ${statuses.map(st => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                    </select>
-                `;
-                const orderRating = getOrderCaptainRating(s.orderId, s.assignedCaptain);
-                const ratingBadgeHtml = orderRating
-                    ? `<span class="rating-stars-pill">⭐ ${orderRating.rating}/5</span>${orderRating.comment ? `<br><small style="color:var(--text-muted);">${orderRating.comment}</small>` : ""}`
-                    : `<span style="color:var(--text-muted); font-size:12px;">بانتظار التقييم</span>`;
-
-                return `
-                    <tr>
-                        <td><b>#${s.orderId || '-'}</b></td>
-                        <td>${dtStr}</td>
-                        <td><b>${s.customerName || '-'}</b></td>
-                        <td>${s.customerPhone || '-'}<br><small style="color:var(--text-muted);">${s.customerAddress || ''}</small></td>
-                        <td><b>${(parseFloat(s.total) || 0).toLocaleString('ar-EG')} ج.م</b><br><small style="color:var(--text-muted);">${s.paymentMethod || ''}</small></td>
-                        <td>${capSelectHtml}</td>
-                        <td>${ratingBadgeHtml}</td>
-                        <td>${statusSelectHtml}</td>
-                        <td>
-                            <div class="action-group">
-                                <button type="button" class="btn-sm" style="background:#25d366; color:#fff;" onclick="notifyCustomerWhatsApp(${realIdx})">واتساب 📱</button>
-                                <button type="button" class="btn-sm" style="background:#e0f2fe; color:#0369a1;" onclick="openEditOrderModal(${realIdx})">تعديل ✏️</button>
-                                <button type="button" class="btn-sm" style="background:#fee2e2; color:#dc2626;" onclick="deleteOrder(${realIdx})">حذف 🗑️</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function renderAllSections() {
-            updateStatsAndKpis();
-            renderCashiersTable();
-            renderCaptainsTable();
-            populateCaptainRatingSelect();
-            renderCaptainRatingsBoard();
-            renderProductsTable();
-            renderSalesTable();
-            calculateDrawerTotal();
-        }
-
-        async function syncAllData(showAlert = false) {
-            if (!isAdminAuthenticated) return;
-            try {
-                const res = await fetch(API_URL + "?t=" + new Date().getTime(), { cache: "no-store" });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data)) {
-                        allProducts = data;
-                    } else if (data && typeof data === 'object') {
-                        cloudSnapshot = data;
-                        if (Array.isArray(data.products) && data.products.length > 0) allProducts = data.products;
-                        if (Array.isArray(data.sales)) allSales = data.sales;
-                        if (Array.isArray(data.captains) && data.captains.length > 0) allCaptains = data.captains;
-                        if (Array.isArray(data.cashiers) && data.cashiers.length > 0) allCashiers = data.cashiers;
-                        if (Array.isArray(data.captainRatings)) {
-                            allCaptainRatings = data.captainRatings;
-                        } else if (Array.isArray(data.captain_ratings)) {
-                            allCaptainRatings = data.captain_ratings;
-                        }
-                        if (data.adminKpiConfig && typeof data.adminKpiConfig === 'object') {
-                            if (data.adminKpiConfig.startDate) adminKpiStartDate = data.adminKpiConfig.startDate;
-                            ["daily", "monthly", "yearly"].forEach(p => {
-                                if (data.adminKpiConfig[p]) {
-                                    adminKpiOverrides[p] = {
-                                        revenue: data.adminKpiConfig[p].revenue ?? null,
-                                        speed: data.adminKpiConfig[p].speed ?? null,
-                                        customers: data.adminKpiConfig[p].customers ?? null,
-                                        orders: data.adminKpiConfig[p].orders ?? null
-                                    };
-                                }
-                            });
-                            saveAdminKpiOverridesLocal();
-                        }
-                    }
-                    allProducts.forEach(normalizeProductStock);
-                    let anyStockDeducted = false;
-                    allSales.forEach(sale => {
-                        if (sale && !sale.stockDeducted && Array.isArray(sale.items)) {
-                            if (deductStockForItems(sale.items)) {
-                                sale.stockDeducted = true;
-                                anyStockDeducted = true;
-                            }
-                        }
-                    });
-                    if (anyStockDeducted) {
-                        await pushCloudState();
-                    }
-                    try {
-                        localStorage.setItem('gahiz_lightning_cache', JSON.stringify({
-                            ...(cloudSnapshot && typeof cloudSnapshot === 'object' ? cloudSnapshot : {}),
-                            products: allProducts,
-                            sales: allSales,
-                            captains: allCaptains,
-                            cashiers: allCashiers,
-                            captainRatings: allCaptainRatings,
-                            captain_ratings: allCaptainRatings,
-                            lastUpdatedAt: Date.now()
-                        }));
-                    } catch (_) {}
-                }
-            } catch (_) {
-                const cached = localStorage.getItem('gahiz_lightning_cache');
-                if (cached) {
-                    try {
-                        const c = JSON.parse(cached);
-                        if (c && typeof c === 'object') cloudSnapshot = c;
-                        if (Array.isArray(c.products) && c.products.length > 0) allProducts = c.products;
-                        if (Array.isArray(c.sales)) allSales = c.sales;
-                        if (Array.isArray(c.captains) && c.captains.length > 0) allCaptains = c.captains;
-                        if (Array.isArray(c.cashiers) && c.cashiers.length > 0) allCashiers = c.cashiers;
-                        if (Array.isArray(c.captainRatings)) allCaptainRatings = c.captainRatings;
-                        allProducts.forEach(normalizeProductStock);
-                    } catch (_) {}
-                }
-            }
-            renderAllSections();
-            if (showAlert) alert('✅ تمت مزامنة البيانات والمخزون بنجاح!');
-        }
-
-        async function pushCloudState() {
-            if (!isAdminAuthenticated) return;
-            allProducts.forEach(normalizeProductStock);
-
-            let latestBase = (cloudSnapshot && typeof cloudSnapshot === 'object' && !Array.isArray(cloudSnapshot))
-                ? { ...cloudSnapshot }
-                : {};
-
-            try {
-                const getRes = await fetch(`${API_URL}?_=${Date.now()}`, {
-                    cache: "no-store",
-                    headers: { "Cache-Control": "no-cache" }
-                });
-                if (getRes.ok) {
-                    const latestJson = await getRes.json();
-                    if (latestJson && typeof latestJson === 'object' && !Array.isArray(latestJson)) {
-                        latestBase = latestJson;
-                    }
-                }
-            } catch (_) {}
-
-            const payload = {
-                ...latestBase,
-                products: allProducts,
-                sales: allSales,
-                captains: allCaptains,
-                cashiers: allCashiers,
-                captainRatings: allCaptainRatings,
-                captain_ratings: allCaptainRatings,
-                adminKpiConfig: {
-                    startDate: adminKpiStartDate,
-                    daily: adminKpiOverrides.daily,
-                    monthly: adminKpiOverrides.monthly,
-                    yearly: adminKpiOverrides.yearly
-                },
-                lastUpdatedAt: Date.now()
-            };
-
-            cloudSnapshot = payload;
-
-            try {
-                localStorage.setItem('gahiz_lightning_cache', JSON.stringify(payload));
-            } catch (_) {}
-
-            try {
-                if (broadcastChannel) {
-                    broadcastChannel.postMessage({ type: "PRODUCTS_UPDATED", at: Date.now() });
-                }
-            } catch (_) {}
-
-            try {
-                await fetch(API_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                });
-            } catch (_) {}
-        }
-
-        function printSalesReport() {
-            window.print();
-        }
-
-        window.addEventListener("DOMContentLoaded", async () => {
-            activeAdminHash = await hashPasswordSha256(ADMIN_SECRET_PHRASE);
-            let savedHash = "";
-            try {
-                savedHash = sessionStorage.getItem(AUTH_SESSION_KEY) || "";
-            } catch (_) {}
-
-            if (savedHash && savedHash === activeAdminHash) {
-                isAdminAuthenticated = true;
-                setAdminWorkspaceVisible(true);
-                allProducts.forEach(normalizeProductStock);
-                loadAdminKpiOverrides();
-                renderAllSections();
-                syncAllData(false);
-            } else {
-                isAdminAuthenticated = false;
-                setAdminWorkspaceVisible(false);
+    }
+
+    function updateAdminKpis() {
+        const ordersEl = document.getElementById("kpiOrdersCount");
+        const salesEl = document.getElementById("kpiSalesTotal");
+        const profitEl = document.getElementById("kpiProfitTotal");
+        const prodsEl = document.getElementById("kpiProductsCount");
+        const offersEl = document.getElementById("kpiOffersCount");
+        const adsEl = document.getElementById("kpiAdsCount");
+        const capsEl = document.getElementById("kpiCaptainsCount");
+
+        const totalSales = ordersList.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+        const totalCatalogProfit = products.reduce((sum, p) => {
+            const m = calcProfitMetrics(p.costPrice ?? p.cost, p.price);
+            return sum + m.profit;
+        }, 0);
+        const activeOffersCount = offersList.filter(o => o.active !== false).length;
+        const activeAdsCount = adsList.filter(a => a.active !== false).length;
+
+        if (ordersEl) ordersEl.textContent = String(ordersList.length);
+        if (salesEl) salesEl.textContent = `${totalSales} ج.م`;
+        if (profitEl) profitEl.textContent = `${totalCatalogProfit.toFixed(2)} ج.م`;
+        if (prodsEl) prodsEl.textContent = String(products.length);
+        if (offersEl) offersEl.textContent = String(activeOffersCount);
+        if (adsEl) adsEl.textContent = String(activeAdsCount);
+        if (capsEl) capsEl.textContent = String(captainsList.length);
+    }
+
+    function mergeCatalogWithDefaults(currentProducts) {
+        const baseList = Array.isArray(currentProducts) ? [...currentProducts] : [];
+        const existingKeys = new Set(
+            baseList.map(p => `${String(p.category || "").trim()}::${String(p.branch || "").trim()}::${String(p.name || "").trim()}`)
+        );
+
+        DEFAULT_CATALOG_PRODUCTS.forEach(defProd => {
+            const key = `${defProd.category}::${defProd.branch}::${defProd.name}`;
+            if (!existingKeys.has(key)) {
+                baseList.push({ ...defProd });
+                existingKeys.add(key);
             }
         });
-    </script>
-</body>
-</html>
+
+        return baseList;
+    }
+
+    function mergeOffersWithDefaults(currentOffers) {
+        const base = Array.isArray(currentOffers) ? [...currentOffers] : [];
+        if (base.length === 0) return DEFAULT_OFFERS.map(o => ({ ...o }));
+        return base;
+    }
+
+    function mergeAdsWithDefaults(currentAds) {
+        const base = Array.isArray(currentAds) ? [...currentAds] : [];
+        if (base.length === 0) return DEFAULT_ADS.map(a => ({ ...a }));
+        return base;
+    }
+
+    async function restoreDefaultCatalogAndSync() {
+        products = mergeCatalogWithDefaults(products);
+        offersList = mergeOffersWithDefaults(offersList);
+        adsList = mergeAdsWithDefaults(adsList);
+
+        localStorage.setItem("storeProducts", JSON.stringify(products));
+        localStorage.setItem(OFFERS_STORAGE_KEY, JSON.stringify(offersList));
+        localStorage.setItem(ADS_STORAGE_KEY, JSON.stringify(adsList));
+
+        refreshCategoryAndBranchSuggestions();
+        populateProductFilters();
+        renderAdminProducts();
+        renderAdminOffers();
+        renderAdminAds();
+
+        const synced = await pushSnapshotToCloud({ products, offers: offersList, ads: adsList });
+        alert(synced
+            ? "✅ تم استعادة المنتجات والعروض والإعلانات ومزامنتها بنجاح."
+            : "⚠️ تم استعادة البيانات محلياً."
+        );
+    }
+
+    function refreshCategoryAndBranchSuggestions() {
+        const cats = Array.from(new Set([
+            ...products.map(p => String(p.category || "").trim()).filter(Boolean)
+        ]));
+        const branches = Array.from(new Set([
+            ...products.map(p => String(p.branch || p.subCategory || "").trim()).filter(Boolean)
+        ]));
+
+        const pCatSelect = document.getElementById("pCatSelect");
+        if (pCatSelect) {
+            const prev = pCatSelect.value;
+            pCatSelect.innerHTML = `<option value="">-- اختر قسماً موجوداً --</option>` +
+                cats.map(c => `<option value="${escapeHtml(c)}" ${c === prev ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+        }
+
+        const catDatalist = document.getElementById("existingCategoriesDatalist");
+        if (catDatalist) {
+            catDatalist.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join("");
+        }
+
+        const branchDatalist = document.getElementById("existingBranchesDatalist");
+        if (branchDatalist) {
+            branchDatalist.innerHTML = branches.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
+        }
+    }
+
+    function syncCustomCategoryFromSelect() {
+        const sel = document.getElementById("pCatSelect");
+        const custom = document.getElementById("pCatCustom");
+        if (sel && custom && sel.value) {
+            custom.value = "";
+        }
+    }
+
+    function populateProductFilters() {
+        const catFilterSel = document.getElementById("adminProductCatFilter");
+        const branchFilterSel = document.getElementById("adminProductBranchFilter");
+
+        if (catFilterSel) {
+            const prevCat = catFilterSel.value || "ALL";
+            const cats = Array.from(new Set(products.map(p => p.category || "عام")));
+            catFilterSel.innerHTML = `<option value="ALL">كل الأقسام (${products.length})</option>` +
+                cats.map(c => `<option value="${escapeHtml(c)}" ${c === prevCat ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+        }
+
+        if (branchFilterSel) {
+            const prevBranch = branchFilterSel.value || "ALL";
+            const branches = Array.from(new Set(products.map(p => p.branch || p.subCategory).filter(Boolean)));
+            branchFilterSel.innerHTML = `<option value="ALL">كل الفروع (${branches.length})</option>` +
+                branches.map(b => `<option value="${escapeHtml(b)}" ${b === prevBranch ? "selected" : ""}>${escapeHtml(b)}</option>`).join("");
+        }
+    }
+
+    function updateAddProfitPreview() {
+        const cost = document.getElementById("pCost")?.value;
+        const price = document.getElementById("pPrice")?.value;
+        const box = document.getElementById("addProfitPreview");
+        if (!box) return;
+        const m = calcProfitMetrics(cost, price);
+        box.innerHTML = `
+            <span>صافي الربح للوحدة: <strong style="color:${m.profit >= 0 ? "#34d399" : "#f87171"}">${m.profit} ج.م</strong></span>
+            <span>هامش الربح: <strong style="color:#fbbf24">${m.marginPct}%</strong></span>
+        `;
+    }
+
+    function updateEditProfitPreview() {
+        const cost = document.getElementById("editProdCost")?.value;
+        const price = document.getElementById("editProdPrice")?.value;
+        const box = document.getElementById("editProfitPreview");
+        if (!box) return;
+        const m = calcProfitMetrics(cost, price);
+        box.innerHTML = `
+            <span>صافي الربح: <strong style="color:${m.profit >= 0 ? "#34d399" : "#f87171"}">${m.profit} ج.م</strong></span>
+            <span>هامش الربح: <strong style="color:#fbbf24">${m.marginPct}%</strong></span>
+        `;
+    }
+
+    function renderAdminProducts() {
+        const tbody = document.getElementById("adminProductsList");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        const q = (document.getElementById("adminProductSearch")?.value || "").trim().toLowerCase();
+        const catFilter = document.getElementById("adminProductCatFilter")?.value || "ALL";
+        const branchFilter = document.getElementById("adminProductBranchFilter")?.value || "ALL";
+
+        const filteredRows = products
+            .map((p, idx) => ({ p, idx }))
+            .filter(({ p }) => {
+                const matchCat = catFilter === "ALL" || (p.category || "عام") === catFilter;
+                if (!matchCat) return false;
+                const pBranch = p.branch || p.subCategory || "";
+                const matchBranch = branchFilter === "ALL" || pBranch === branchFilter;
+                if (!matchBranch) return false;
+                if (!q) return true;
+                const hay = `${p.name || ""} ${p.category || ""} ${pBranch}`.toLowerCase();
+                return hay.includes(q);
+            });
+
+        if (filteredRows.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="color: #94a3b8;">لا توجد منتجات مطابقة حالياً.</td></tr>`;
+            updateAdminKpis();
+            return;
+        }
+
+        filteredRows.forEach(({ p, idx }) => {
+            const isOut = Boolean(p.outOfStock) || Number(p.stock) === 0;
+            const statusText = isOut ? "❌ غير متوفر" : "✅ متوفر";
+            const statusColor = isOut ? "#f87171" : "#34d399";
+            const branchName = p.branch || p.subCategory || "الفرع الرئيسي";
+            const m = calcProfitMetrics(p.costPrice ?? p.cost, p.price);
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><img src="${escapeHtml(p.image || '')}" width="36" height="36" style="object-fit:cover; border-radius:5px; margin:auto;" onerror="this.style.display='none'"></td>
+                    <td><b>${escapeHtml(p.name)}</b></td>
+                    <td>${escapeHtml(p.category || "عام")} <br><span style="font-size:11px; color:#94a3b8;">(${escapeHtml(branchName)})</span></td>
+                    <td>${m.cost} ج.م</td>
+                    <td>${m.price} ج.م</td>
+                    <td style="color:#fbbf24; font-weight:700;">${m.profit} ج.م <br><span style="font-size:11px;">(${m.marginPct}%)</span></td>
+                    <td style="color:${statusColor}; font-weight:800;">${statusText}</td>
+                    <td>
+                        <button type="button" class="btn-sm btn-amber" onclick="openEditProductModal(${idx})">تعديل / تسمية</button>
+                        <button type="button" class="btn-sm btn-blue" onclick="toggleProductAvailability(${idx})">
+                            ${isOut ? "متوفر" : "غير متوفر"}
+                        </button>
+                        <button type="button" class="btn-sm btn-red" onclick="deleteProd(${idx})">حذف</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        updateAdminKpis();
+    }
+
+    async function toggleProductAvailability(idx) {
+        if (!Array.isArray(products) || !products[idx]) return;
+        const current = products[idx];
+        const isCurrentlyOut = Boolean(current.outOfStock) || Number(current.stock) === 0;
+
+        if (isCurrentlyOut) {
+            current.outOfStock = false;
+            const currentStock = Number(current.stock);
+            current.stock = Number.isFinite(currentStock) && currentStock > 0 ? currentStock : 50;
+            if (!current.initialStock || Number(current.initialStock) <= 0) {
+                current.initialStock = current.stock;
+            }
+        } else {
+            current.outOfStock = true;
+            current.stock = 0;
+        }
+
+        current.updatedAt = new Date().toISOString();
+        localStorage.setItem("storeProducts", JSON.stringify(products));
+        renderAdminProducts();
+
+        const synced = await pushSnapshotToCloud({ products });
+        alert(
+            synced
+                ? `✅ تم تحديث حالة "${current.name}" إلى (${current.outOfStock ? "غير متوفر" : "متوفر"}) ومزامنتها.`
+                : "⚠️ تم التعديل محلياً، تعذر تأكيد الحفظ في السحابة."
+        );
+    }
+
+    async function addProduct() {
+        const name = (document.getElementById("pName")?.value || "").trim();
+        const customCat = (document.getElementById("pCatCustom")?.value || "").trim();
+        const selectedCat = (document.getElementById("pCatSelect")?.value || "").trim();
+        const cat = customCat || selectedCat || "عام";
+
+        const branch = (document.getElementById("pBranchCustom")?.value || "").trim() || "الفرع الرئيسي";
+        const price = parseFloat(document.getElementById("pPrice")?.value);
+        const costRaw = parseFloat(document.getElementById("pCost")?.value);
+        const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? costRaw : 0;
+        const stockRaw = parseInt(document.getElementById("pStock")?.value, 10);
+        const stock = Number.isFinite(stockRaw) && stockRaw >= 0 ? stockRaw : 100;
+        const image = (document.getElementById("pImg")?.value || "").trim();
+
+        if (!name || isNaN(price)) {
+            alert("أدخل اسم المنتج وسعر البيع على الأقل!");
+            return;
+        }
+
+        products.push({
+            id: "p_" + Date.now(),
+            name,
+            category: cat,
+            branch,
+            costPrice,
+            price,
+            image,
+            stock,
+            initialStock: stock > 0 ? stock : 100,
+            outOfStock: stock <= 0
+        });
+
+        document.getElementById("pName").value = "";
+        document.getElementById("pCatCustom").value = "";
+        document.getElementById("pBranchCustom").value = "";
+        document.getElementById("pCost").value = "";
+        document.getElementById("pPrice").value = "";
+        document.getElementById("pStock").value = "";
+        document.getElementById("pImg").value = "";
+        updateAddProfitPreview();
+
+        localStorage.setItem("storeProducts", JSON.stringify(products));
+        refreshCategoryAndBranchSuggestions();
+        populateProductFilters();
+        renderAdminProducts();
+
+        const synced = await pushSnapshotToCloud({ products });
+        alert(synced ? "✅ تم إضافة المنتج ومزامنته بنجاح للعملاء!" : "⚠️ تم الحفظ محلياً، تعذر تأكيد الرفع للسحابة.");
+    }
+
+    function openEditProductModal(idx) {
+        const prod = products[idx];
+        if (!prod) return;
+
+        refreshCategoryAndBranchSuggestions();
+        document.getElementById("editProdIndex").value = String(idx);
+        document.getElementById("editProdName").value = prod.name || "";
+        document.getElementById("editProdCat").value = prod.category || "عام";
+        document.getElementById("editProdBranch").value = prod.branch || prod.subCategory || "الفرع الرئيسي";
+        document.getElementById("editProdCost").value = prod.costPrice ?? prod.cost ?? 0;
+        document.getElementById("editProdPrice").value = prod.price ?? 0;
+        document.getElementById("editProdImg").value = prod.image || "";
+        const isOut = Boolean(prod.outOfStock) || Number(prod.stock) === 0;
+        document.getElementById("editProdAvailability").value = isOut ? "unavailable" : "available";
+
+        updateEditProfitPreview();
+        document.getElementById("editProductModal")?.classList.add("open");
+    }
+
+    function closeEditProductModal() {
+        document.getElementById("editProductModal")?.classList.remove("open");
+    }
+
+    async function saveEditedProduct() {
+        const idx = Number(document.getElementById("editProdIndex")?.value);
+        if (!Number.isInteger(idx) || !products[idx]) return;
+
+        const name = (document.getElementById("editProdName")?.value || "").trim();
+        const cat = (document.getElementById("editProdCat")?.value || "عام").trim() || "عام";
+        const branch = (document.getElementById("editProdBranch")?.value || "الفرع الرئيسي").trim() || "الفرع الرئيسي";
+        const price = parseFloat(document.getElementById("editProdPrice")?.value);
+        const costRaw = parseFloat(document.getElementById("editProdCost")?.value);
+        const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? costRaw : 0;
+        const image = (document.getElementById("editProdImg")?.value || "").trim();
+        const availVal = document.getElementById("editProdAvailability")?.value;
+
+        if (!name || isNaN(price)) {
+            alert("أدخل اسم المنتج وسعر البيع بشكل صحيح.");
+            return;
+        }
+
+        const isUnavailable = availVal === "unavailable";
+        products[idx] = {
+            ...products[idx],
+            name,
+            category: cat,
+            branch,
+            costPrice,
+            price,
+            image,
+            outOfStock: isUnavailable,
+            stock: isUnavailable ? 0 : (Number(products[idx].stock) > 0 ? Number(products[idx].stock) : 50),
+            updatedAt: new Date().toISOString()
+        };
+
+        closeEditProductModal();
+        localStorage.setItem("storeProducts", JSON.stringify(products));
+        refreshCategoryAndBranchSuggestions();
+        populateProductFilters();
+        renderAdminProducts();
+
+        const synced = await pushSnapshotToCloud({ products });
+        alert(synced ? "✅ تم حفظ تعديل المنتج ومزامنته." : "⚠️ تم حفظ التعديل محلياً.");
+    }
+
+    async function deleteProd(idx) {
+        if (!confirm("هل أنت متأكد من الحذف؟")) return;
+        products.splice(idx, 1);
+        localStorage.setItem("storeProducts", JSON.stringify(products));
+        refreshCategoryAndBranchSuggestions();
+        populateProductFilters();
+        renderAdminProducts();
+        await pushSnapshotToCloud({ products });
+    }
+
+    function loadOffersFromStorage() {
+        try {
+            const raw = localStorage.getItem(OFFERS_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    offersList = parsed;
+                    return;
+                }
+            }
+        } catch (_) {}
+
+        if (Array.isArray(cloudSnapshot.offers)) {
+            offersList = cloudSnapshot.offers;
+        } else {
+            offersList = DEFAULT_OFFERS.map(o => ({ ...o }));
+        }
+    }
+
+    async function saveOffersState(syncCloud = true) {
+        try {
+            localStorage.setItem(OFFERS_STORAGE_KEY, JSON.stringify(offersList));
+        } catch (_) {}
+        renderAdminOffers();
+        updateAdminKpis();
+        if (syncCloud) {
+            await pushSnapshotToCloud({ offers: offersList });
+        }
+    }
+
+    function resetOfferForm() {
+        document.getElementById("offerEditId").value = "";
+        document.getElementById("offerTitle").value = "";
+        document.getElementById("offerBadge").value = "";
+        document.getElementById("offerCategory").value = "";
+        document.getElementById("offerOldPrice").value = "";
+        document.getElementById("offerPrice").value = "";
+        document.getElementById("offerActive").value = "true";
+        document.getElementById("offerImg").value = "";
+        document.getElementById("offerDesc").value = "";
+    }
+
+    async function saveOfferItem() {
+        const editId = (document.getElementById("offerEditId")?.value || "").trim();
+        const title = (document.getElementById("offerTitle")?.value || "").trim();
+        const badge = (document.getElementById("offerBadge")?.value || "").trim() || "عرض خاص";
+        const category = (document.getElementById("offerCategory")?.value || "").trim() || "شاشة العروض";
+        const oldPriceRaw = parseFloat(document.getElementById("offerOldPrice")?.value);
+        const oldPrice = Number.isFinite(oldPriceRaw) && oldPriceRaw > 0 ? oldPriceRaw : null;
+        const price = parseFloat(document.getElementById("offerPrice")?.value);
+        const active = document.getElementById("offerActive")?.value !== "false";
+        const image = (document.getElementById("offerImg")?.value || "").trim();
+        const description = (document.getElementById("offerDesc")?.value || "").trim();
+
+        if (!title || isNaN(price)) {
+            alert("أدخل عنوان العرض وسعر العرض الحالي.");
+            return;
+        }
+
+        if (editId) {
+            const idx = offersList.findIndex(o => String(o.id) === editId);
+            if (idx !== -1) {
+                offersList[idx] = {
+                    ...offersList[idx],
+                    title,
+                    badge,
+                    category,
+                    oldPrice,
+                    price,
+                    active,
+                    image,
+                    description
+                };
+            }
+        } else {
+            offersList.unshift({
+                id: "off_" + Date.now(),
+                title,
+                badge,
+                category,
+                oldPrice,
+                price,
+                active,
+                image,
+                description
+            });
+        }
+
+        resetOfferForm();
+        await saveOffersState(true);
+        alert("✅ تم حفظ العرض ومزامنته مع شاشة العروض في المتجر.");
+    }
+
+    function editOfferItem(id) {
+        const item = offersList.find(o => String(o.id) === String(id));
+        if (!item) return;
+        document.getElementById("offerEditId").value = item.id;
+        document.getElementById("offerTitle").value = item.title || "";
+        document.getElementById("offerBadge").value = item.badge || "";
+        document.getElementById("offerCategory").value = item.category || "";
+        document.getElementById("offerOldPrice").value = item.oldPrice ?? "";
+        document.getElementById("offerPrice").value = item.price ?? 0;
+        document.getElementById("offerActive").value = item.active === false ? "false" : "true";
+        document.getElementById("offerImg").value = item.image || "";
+        document.getElementById("offerDesc").value = item.description || "";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function toggleOfferActive(id) {
+        const item = offersList.find(o => String(o.id) === String(id));
+        if (!item) return;
+        item.active = item.active === false ? true : false;
+        await saveOffersState(true);
+    }
+
+    async function deleteOfferItem(id) {
+        if (!confirm("هل تريد حذف هذا العرض؟")) return;
+        offersList = offersList.filter(o => String(o.id) !== String(id));
+        await saveOffersState(true);
+    }
+
+    function renderAdminOffers() {
+        const tbody = document.getElementById("adminOffersTableBody");
+        if (!tbody) return;
+
+        if (offersList.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="color:#94a3b8;">لا توجد عروض مسجلة حالياً.</td></tr>`;
+            updateAdminKpis();
+            return;
+        }
+
+        tbody.innerHTML = offersList.map(o => {
+            const isActive = o.active !== false;
+            return `
+                <tr>
+                    <td><b>${escapeHtml(o.title)}</b> <br><span style="font-size:11px; color:#fbbf24;">${escapeHtml(o.badge || "")}</span></td>
+                    <td>${escapeHtml(o.category || "شاشة العروض")}</td>
+                    <td>${o.oldPrice ? `${o.oldPrice} ج.م` : "-"}</td>
+                    <td style="color:#34d399; font-weight:800;">${o.price} ج.م</td>
+                    <td style="color:${isActive ? "#34d399" : "#f87171"}; font-weight:800;">${isActive ? "✅ نشط" : "⏸️ متوقف"}</td>
+                    <td>
+                        <button type="button" class="btn-sm btn-amber" onclick="editOfferItem('${escapeHtml(o.id)}')">تعديل</button>
+                        <button type="button" class="btn-sm btn-blue" onclick="toggleOfferActive('${escapeHtml(o.id)}')">${isActive ? "إيقاف" : "تفعيل"}</button>
+                        <button type="button" class="btn-sm btn-red" onclick="deleteOfferItem('${escapeHtml(o.id)}')">حذف</button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        updateAdminKpis();
+    }
+
+    function loadAdsFromStorage() {
+        try {
+            const raw = localStorage.getItem(ADS_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    adsList = parsed;
+                    return;
+                }
+            }
+        } catch (_) {}
+
+        if (Array.isArray(cloudSnapshot.ads)) {
+            adsList = cloudSnapshot.ads;
+        } else {
+            adsList = DEFAULT_ADS.map(a => ({ ...a }));
+        }
+    }
+
+    async function saveAdsState(syncCloud = true) {
+        try {
+            localStorage.setItem(ADS_STORAGE_KEY, JSON.stringify(adsList));
+        } catch (_) {}
+        renderAdminAds();
+        updateAdminKpis();
+        if (syncCloud) {
+            await pushSnapshotToCloud({ ads: adsList });
+        }
+    }
+
+    function resetAdForm() {
+        document.getElementById("adEditId").value = "";
+        document.getElementById("adTitle").value = "";
+        document.getElementById("adBadge").value = "";
+        document.getElementById("adPlacement").value = "banner";
+        document.getElementById("adTargetCategory").value = "";
+        document.getElementById("adLink").value = "";
+        document.getElementById("adActive").value = "true";
+        document.getElementById("adMessage").value = "";
+    }
+
+    async function saveAdItem() {
+        const editId = (document.getElementById("adEditId")?.value || "").trim();
+        const title = (document.getElementById("adTitle")?.value || "").trim();
+        const badge = (document.getElementById("adBadge")?.value || "").trim() || "إعلان";
+        const placement = document.getElementById("adPlacement")?.value || "banner";
+        const targetCategory = (document.getElementById("adTargetCategory")?.value || "").trim();
+        const link = (document.getElementById("adLink")?.value || "").trim();
+        const active = document.getElementById("adActive")?.value !== "false";
+        const message = (document.getElementById("adMessage")?.value || "").trim();
+
+        if (!title || !message) {
+            alert("أدخل عنوان الإعلان ونص الإعلان.");
+            return;
+        }
+
+        if (editId) {
+            const idx = adsList.findIndex(a => String(a.id) === editId);
+            if (idx !== -1) {
+                adsList[idx] = {
+                    ...adsList[idx],
+                    title,
+                    badge,
+                    placement,
+                    targetCategory,
+                    link,
+                    active,
+                    message
+                };
+            }
+        } else {
+            adsList.unshift({
+                id: "ad_" + Date.now(),
+                title,
+                badge,
+                placement,
+                targetCategory,
+                link,
+                active,
+                message
+            });
+        }
+
+        resetAdForm();
+        await saveAdsState(true);
+        alert("✅ تم حفظ الإعلان ومزامنته مع صفحة المتجر.");
+    }
+
+    function editAdItem(id) {
+        const item = adsList.find(a => String(a.id) === String(id));
+        if (!item) return;
+        document.getElementById("adEditId").value = item.id;
+        document.getElementById("adTitle").value = item.title || "";
+        document.getElementById("adBadge").value = item.badge || "";
+        document.getElementById("adPlacement").value = item.placement || "banner";
+        document.getElementById("adTargetCategory").value = item.targetCategory || "";
+        document.getElementById("adLink").value = item.link || "";
+        document.getElementById("adActive").value = item.active === false ? "false" : "true";
+        document.getElementById("adMessage").value = item.message || "";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function toggleAdActive(id) {
+        const item = adsList.find(a => String(a.id) === String(id));
+        if (!item) return;
+        item.active = item.active === false ? true : false;
+        await saveAdsState(true);
+    }
+
+    async function deleteAdItem(id) {
+        if (!confirm("هل تريد حذف هذا الإعلان؟")) return;
+        adsList = adsList.filter(a => String(a.id) !== String(id));
+        await saveAdsState(true);
+    }
+
+    function renderAdminAds() {
+        const tbody = document.getElementById("adminAdsTableBody");
+        if (!tbody) return;
+
+        if (adsList.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="color:#94a3b8;">لا توجد إعلانات مسجلة حالياً.</td></tr>`;
+            updateAdminKpis();
+            return;
+        }
+
+        tbody.innerHTML = adsList.map(a => {
+            const isActive = a.active !== false;
+            const placeLabel = a.placement === "ticker" ? "شريط علوي" : "بانر بالمتجر";
+            return `
+                <tr>
+                    <td><b>${escapeHtml(a.title)}</b> <br><span style="font-size:11px; color:#38bdf8;">${escapeHtml(a.badge || "")}</span></td>
+                    <td>${placeLabel}</td>
+                    <td style="text-align:right; max-width:320px;">${escapeHtml(a.message)}</td>
+                    <td style="color:${isActive ? "#34d399" : "#f87171"}; font-weight:800;">${isActive ? "✅ نشط" : "⏸️ متوقف"}</td>
+                    <td>
+                        <button type="button" class="btn-sm btn-amber" onclick="editAdItem('${escapeHtml(a.id)}')">تعديل</button>
+                        <button type="button" class="btn-sm btn-blue" onclick="toggleAdActive('${escapeHtml(a.id)}')">${isActive ? "إيقاف" : "تفعيل"}</button>
+                        <button type="button" class="btn-sm btn-red" onclick="deleteAdItem('${escapeHtml(a.id)}')">حذف</button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        updateAdminKpis();
+    }
+
+    function loadCaptainsFromStorage() {
+        try {
+            const raw = localStorage.getItem(CAPTAINS_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : null;
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                captainsList = parsed;
+                return;
+            }
+        } catch (_) {}
+
+        if (Array.isArray(cloudSnapshot.captains) && cloudSnapshot.captains.length > 0) {
+            captainsList = cloudSnapshot.captains;
+        } else {
+            captainsList = [
+                { id: "cap_1", name: "كابتن جاهز", phone: DEFAULT_WHATSAPP_NUMBER, zone: "بلطيم", status: "متاح", rating: 5.0, locationNote: "بلطيم — جاهز للانطلاق" }
+            ];
+        }
+    }
+
+    async function saveCaptainsState(syncCloud = true) {
+        try {
+            localStorage.setItem(CAPTAINS_STORAGE_KEY, JSON.stringify(captainsList));
+        } catch (_) {}
+        renderCaptainsGrid();
+        renderAdminOrders();
+        updateAdminKpis();
+        if (syncCloud) {
+            await pushSnapshotToCloud({ captains: captainsList });
+        }
+    }
+
+    async function addCaptain() {
+        const name = (document.getElementById("capName")?.value || "").trim();
+        const phone = (document.getElementById("capPhone")?.value || "").trim();
+        const zone = (document.getElementById("capZone")?.value || "").trim();
+        const status = document.getElementById("capStatus")?.value || "متاح";
+
+        if (!name) {
+            alert("أدخل اسم الكابتن أولاً.");
+            return;
+        }
+
+        captainsList.push({
+            id: "cap_" + Date.now(),
+            name,
+            phone: phone || DEFAULT_WHATSAPP_NUMBER,
+            zone: zone || "بلطيم",
+            status,
+            rating: 5.0,
+            locationNote: zone || "محدّث الآن",
+            updatedAt: new Date().toLocaleTimeString("ar-EG")
+        });
+
+        document.getElementById("capName").value = "";
+        document.getElementById("capPhone").value = "";
+        document.getElementById("capZone").value = "";
+
+        await saveCaptainsState(true);
+        alert("✅ تم إضافة الكابتن وتفعيل تتبعه.");
+    }
+
+    async function cycleCaptainStatus(idx) {
+        const cap = captainsList[idx];
+        if (!cap) return;
+        const order = ["متاح", "في مهمة توصيل", "غير متصل"];
+        const nextIdx = (order.indexOf(cap.status) + 1) % order.length;
+        cap.status = order[nextIdx];
+        cap.updatedAt = new Date().toLocaleTimeString("ar-EG");
+        await saveCaptainsState(true);
+    }
+
+    async function updateCaptainLocation(idx) {
+        const cap = captainsList[idx];
+        if (!cap) return;
+        const nextLoc = prompt("أدخل تحديث الموقع أو حالة التتبع للكابتن:", cap.locationNote || cap.zone || "");
+        if (nextLoc === null) return;
+        cap.locationNote = nextLoc.trim() || cap.zone;
+        cap.updatedAt = new Date().toLocaleTimeString("ar-EG");
+        await saveCaptainsState(true);
+    }
+
+    async function rateCaptain(idx, score) {
+        const cap = captainsList[idx];
+        if (!cap) return;
+        cap.rating = Number(score) || 5;
+        cap.updatedAt = new Date().toLocaleTimeString("ar-EG");
+        await saveCaptainsState(true);
+    }
+
+    async function removeCaptain(idx) {
+        if (!confirm("هل تريد حذف هذا الكابتن؟")) return;
+        captainsList.splice(idx, 1);
+        await saveCaptainsState(true);
+    }
+
+    function renderCaptainsGrid() {
+        const grid = document.getElementById("captainsGridContainer");
+        if (!grid) return;
+
+        if (!Array.isArray(captainsList) || captainsList.length === 0) {
+            grid.innerHTML = `<p style="color:#94a3b8;">لا يوجد كباتن مسجلون حالياً.</p>`;
+            return;
+        }
+
+        grid.innerHTML = captainsList.map((cap, idx) => {
+            const badgeClass = cap.status === "متاح" ? "online" : (cap.status === "في مهمة توصيل" ? "busy" : "offline");
+            return `
+                <div class="captain-card">
+                    <div class="captain-head">
+                        <strong style="color:#38bdf8; font-size:15px;">🛵 ${escapeHtml(cap.name)}</strong>
+                        <span class="captain-status-badge ${badgeClass}">${escapeHtml(cap.status)}</span>
+                    </div>
+                    <p style="font-size:12px; color:#cbd5e1; margin-bottom:4px;">📞 الهاتف: ${escapeHtml(cap.phone || DEFAULT_WHATSAPP_NUMBER)}</p>
+                    <p style="font-size:12px; color:#cbd5e1; margin-bottom:4px;">📍 التتبع: ${escapeHtml(cap.locationNote || cap.zone || "غير محدد")}</p>
+                    <p style="font-size:12px; color:#fbbf24; margin-bottom:10px;">⭐ التقييم: ${cap.rating || 5.0} / 5</p>
+
+                    <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+                        <span style="font-size:12px; color:#94a3b8;">تقييم:</span>
+                        <select style="width:auto; margin-bottom:0; padding:4px 8px;" onchange="rateCaptain(${idx}, this.value)">
+                            <option value="5" ${Number(cap.rating) === 5 ? "selected" : ""}>5 ★</option>
+                            <option value="4.5" ${Number(cap.rating) === 4.5 ? "selected" : ""}>4.5 ★</option>
+                            <option value="4" ${Number(cap.rating) === 4 ? "selected" : ""}>4 ★</option>
+                            <option value="3" ${Number(cap.rating) === 3 ? "selected" : ""}>3 ★</option>
+                        </select>
+                    </div>
+
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn-sm btn-green" onclick="cycleCaptainStatus(${idx})">تغيير الحالة</button>
+                        <button type="button" class="btn-sm btn-blue" onclick="updateCaptainLocation(${idx})">تحديث التتبع</button>
+                        <button type="button" class="btn-sm btn-red" onclick="removeCaptain(${idx})">حذف</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function extractOrdersList(data) {
+        if (data && typeof data === "object") {
+            if (Array.isArray(data.sales) && data.sales.length > 0) return data.sales;
+            if (Array.isArray(data.orders) && data.orders.length > 0) return data.orders;
+        }
+        try {
+            const localOrders = JSON.parse(localStorage.getItem("ready_orders") || "[]");
+            if (Array.isArray(localOrders)) return localOrders;
+        } catch (_) {}
+        return [];
+    }
+
+    function formatStageElapsed(order) {
+        const startTs = order.stageStartedAt ? new Date(order.stageStartedAt).getTime() : (order.createdAt ? new Date(order.createdAt).getTime() : Date.now());
+        const diffSec = Math.max(0, Math.floor((Date.now() - startTs) / 1000));
+        const mins = Math.floor(diffSec / 60);
+        const secs = diffSec % 60;
+        return `${mins}د ${secs}ث`;
+    }
+
+    async function saveOrdersState(syncCloud = true) {
+        try {
+            localStorage.setItem("ready_orders", JSON.stringify(ordersList));
+        } catch (_) {}
+        renderAdminOrders();
+        updateAdminKpis();
+        if (syncCloud) {
+            await pushSnapshotToCloud({ sales: ordersList, orders: ordersList });
+        }
+    }
+
+    async function updateOrderStage(orderIndex, nextStatus) {
+        const order = ordersList[orderIndex];
+        if (!order) return;
+        order.status = nextStatus;
+        order.stageStartedAt = new Date().toISOString();
+        await saveOrdersState(true);
+    }
+
+    async function assignOrderCaptain(orderIndex, captainId) {
+        const order = ordersList[orderIndex];
+        if (!order) return;
+        const cap = captainsList.find(c => c.id === captainId);
+        order.captainId = captainId || "";
+        order.captainName = cap ? cap.name : "";
+        order.captainPhone = cap ? cap.phone : "";
+        await saveOrdersState(true);
+    }
+
+    function sendOrderOnWhatsApp(orderIndex)
