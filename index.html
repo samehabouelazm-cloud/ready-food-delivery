@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="theme-color" content="#f97316">
-    <meta name="description" content="جاهز READY - متجر متكامل في بلطيم للأقسام والمنتجات والطلب الخاص وكابتن جاهز">
+    <meta name="description" content="جاهز READY - متجر متكامل في بلطيم للأقسام والفروع والمنتجات والطلب الخاص وكابتن جاهز">
     <title>جاهز READY | المتجر الرسمي في بلطيم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,7 +72,6 @@
             display: block;
         }
 
-        /* ==================== الشريط العلوي والهيدر ==================== */
         .site-header {
             position: sticky;
             top: 0;
@@ -264,14 +263,12 @@
             font-weight: 800;
         }
 
-        /* ==================== الحاوية الرئيسية ==================== */
         .page-container {
             max-width: 1280px;
             margin: 0 auto;
             padding: 20px 18px 80px;
         }
 
-        /* ==================== بانر الترحيب السريع ==================== */
         .hero-banner {
             background: linear-gradient(125deg, #0f172a 0%, #1e293b 60%, #9a3412 100%);
             color: #ffffff;
@@ -340,7 +337,6 @@
             font-weight: 600;
         }
 
-        /* ==================== بطاقة كابتن جاهز والطلب الخاص والتوصيل ==================== */
         .services-highlight-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
@@ -499,7 +495,6 @@
             filter: brightness(1.05);
         }
 
-        /* ==================== شريط البحث وفلترة الأقسام ==================== */
         .search-filter-panel {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
@@ -515,11 +510,23 @@
             align-items: center;
             gap: 10px;
             margin-bottom: 14px;
+            flex-wrap: wrap;
         }
 
         .search-input-wrap {
             position: relative;
-            flex: 1;
+            flex: 1 1 260px;
+        }
+
+        .branch-filter-select {
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-color);
+            background: var(--bg-page);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 700;
+            min-width: 195px;
         }
 
         .search-input {
@@ -608,7 +615,6 @@
             box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
         }
 
-        /* ==================== قسم العروض اليومية ==================== */
         .section-block {
             margin-bottom: 28px;
         }
@@ -643,7 +649,6 @@
             gap: 14px;
         }
 
-        /* ==================== أكورديون الأقسام والمنتجات ==================== */
         .accordion-list {
             display: flex;
             flex-direction: column;
@@ -751,7 +756,6 @@
             gap: 16px;
         }
 
-        /* ==================== بطاقة المنتج ==================== */
         .product-card {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
@@ -890,7 +894,6 @@
             cursor: not-allowed;
         }
 
-        /* ==================== حالة التحميل والفراغ ==================== */
         .status-banner-box {
             background: var(--bg-surface);
             border: 1px dashed #cbd5e1;
@@ -901,7 +904,6 @@
             font-weight: 700;
         }
 
-        /* ==================== نافذة السلة وإتمام الطلب ==================== */
         .drawer-backdrop {
             position: fixed;
             inset: 0;
@@ -1106,7 +1108,6 @@
             cursor: pointer;
         }
 
-        /* ==================== إشعار منبثق سريع ==================== */
         .toast-banner {
             position: fixed;
             bottom: 22px;
@@ -1132,7 +1133,6 @@
             opacity: 1;
         }
 
-        /* ==================== الفوتر ==================== */
         .site-footer {
             background: var(--brand-secondary);
             color: #cbd5e1;
@@ -1207,7 +1207,7 @@
             <span class="hero-tag">جاهز READY • بلطيم</span>
             <h2 class="hero-title">أهلاً بك في متجر جاهز READY</h2>
             <p class="hero-subtitle">
-                اطلب منتجاتك من الأقسام المختلفة أو أرسل «طلب خاص» لأي صنف تحتاجه، مع متابعة كابتن جاهز وتوصيل سريع داخل بلطيم وخارج بلطيم.
+                فول وطعمية، سمكة مشوية، مخبوزات جاهز Store، عطارة جاهز Store، إلكترونيات جاهز Store، و«اطلب اللي تحتاجه» مع متابعة كابتن جاهز وتوصيل داخل بلطيم وخارج بلطيم.
             </p>
         </div>
         <div class="hero-stats">
@@ -1226,9 +1226,7 @@
         </div>
     </section>
 
-    <!-- كابتن جاهز + التوصيل داخل وخارج بلطيم + اطلب اللي تحتاجه -->
     <section class="services-highlight-grid">
-        <!-- كابتن جاهز -->
         <div class="service-feature-card">
             <div>
                 <div class="service-card-title">
@@ -1257,7 +1255,6 @@
             </div>
         </div>
 
-        <!-- التوصيل داخل بلطيم وخارج بلطيم -->
         <div class="service-feature-card">
             <div>
                 <div class="service-card-title">
@@ -1286,22 +1283,7 @@
                     </button>
                 </div>
 
-                <select id="outsideAreaWidgetSelect" class="outside-area-select" onchange="selectOutsideArea(this.value)">
-                    <option value="الكوم الأحمر">الكوم الأحمر — 30 جنيه</option>
-                    <option value="أبو شعلان">أبو شعلان — 60 جنيه</option>
-                    <option value="عزبة ضيف الله">عزبة ضيف الله — 70 جنيه</option>
-                    <option value="سوق التلات">سوق التلات — 70 جنيه</option>
-                    <option value="الشيخ مبارك لحد ملف المصيف">الشيخ مبارك لحد ملف المصيف — 70 جنيه</option>
-                    <option value='المصيف " النرجس والزهراء "'>المصيف " النرجس والزهراء " — 90 جنيه</option>
-                    <option value="الأمل">الأمل — 100 جنيه</option>
-                    <option value="الفيروز">الفيروز — 100 جنيه</option>
-                    <option value="البرج بره جوه">البرج بره جوه — 120 جنيه</option>
-                    <option value="البرج عند النفق">البرج عند النفق — 100 جنيه</option>
-                    <option value="كفر جلو بره">كفر جلو بره — 80 جنيه</option>
-                    <option value="كفر جلو جوه">كفر جلو جوه — 100 جنيه</option>
-                    <option value="الشرفا بره">الشرفا بره — 80 جنيه</option>
-                    <option value="الشرفا جوه">الشرفا جوه — 100 جنيه</option>
-                </select>
+                <select id="outsideAreaWidgetSelect" class="outside-area-select" onchange="selectOutsideArea(this.value)"></select>
             </div>
 
             <div id="selectedZoneSummary" style="font-size:0.82rem; font-weight:700; color:#ea580c; background:#fff7ed; padding:8px 10px; border-radius:8px; border:1px solid #fed7aa;">
@@ -1309,7 +1291,6 @@
             </div>
         </div>
 
-        <!-- اطلب اللي تحتاجه (طلب خاص) -->
         <div class="service-feature-card">
             <div>
                 <div class="service-card-title">
@@ -1341,7 +1322,7 @@
                     type="text"
                     id="storeSearchInput"
                     class="search-input"
-                    placeholder="ابحث في كافة أرجاء المتجر بالاسم أو القسم..."
+                    placeholder="ابحث في كافة أرجاء المتجر بالاسم أو القسم أو الفرع..."
                     oninput="handleSearchOrFilterChange()"
                 >
                 <button
@@ -1352,6 +1333,10 @@
                     onclick="clearSearchInput()"
                 >✕</button>
             </div>
+
+            <select id="branchFilterSelect" class="branch-filter-select" onchange="handleSearchOrFilterChange()">
+                <option value="ALL">كل الفروع</option>
+            </select>
         </div>
 
         <div id="categoryTabsBar" class="category-tabs-bar" aria-label="تصفية حسب القسم">
@@ -1371,7 +1356,7 @@
 
     <section id="storeCatalogSection" class="section-block">
         <div class="section-header">
-            <h2 class="section-title">🗂️ أقسام المتجر والمنتجات</h2>
+            <h2 class="section-title">🗂️ أقسام المتجر وفروعه ومنتجاته</h2>
             <span id="catalogSummaryMeta" class="section-meta">جاري تحميل تنظيم الأقسام والمنتجات... ⚡</span>
         </div>
 
@@ -1383,7 +1368,6 @@
     </section>
 </main>
 
-<!-- درج السلة وإتمام الطلب -->
 <div id="cartDrawerBackdrop" class="drawer-backdrop" onclick="handleBackdropClick(event)">
     <aside class="cart-drawer" onclick="event.stopPropagation()">
         <div class="drawer-header">
@@ -1484,6 +1468,46 @@
     const CHANNEL_NAME = "gahiz_store_live_sync";
     const WHATSAPP_TARGET_PHONE = "201042377974";
 
+    const DEFAULT_INITIAL_PRODUCTS = [
+        // قسم فول وطعمية
+        { id: "ft_1", name: "ساندوتش فول سادة / زيت حار", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 10, image: "", stock: 100, outOfStock: false },
+        { id: "ft_2", name: "ساندوتش طعمية مقرمشة", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 8, image: "", stock: 100, outOfStock: false },
+        { id: "ft_3", name: "ساندوتش فول بالخلطة / إسكندراني", category: "فول وطعمية", branch: "فرع السوق", price: 13, image: "", stock: 100, outOfStock: false },
+        { id: "ft_4", name: "ساندوتش طعمية محشية بالجبنة / الهريسة", category: "فول وطعمية", branch: "فرع السوق", price: 12, image: "", stock: 100, outOfStock: false },
+        { id: "ft_5", name: "علبة فول بالزيت الحار أو السمن", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 20, image: "", stock: 100, outOfStock: false },
+        { id: "ft_6", name: "علبة طعمية محشية (6 قطع)", category: "فول وطعمية", branch: "فرع السوق", price: 22, image: "", stock: 100, outOfStock: false },
+        { id: "ft_7", name: "ساندوتش بطاطس محمرة / باذنجان مخلل", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 10, image: "", stock: 100, outOfStock: false },
+        { id: "ft_8", name: "وجبة فول وطعمية وبطاطس ومخلل", category: "فول وطعمية", branch: "فرع السوق", price: 35, image: "", stock: 80, outOfStock: false },
+
+        // قسم سمكة مشوية
+        { id: "fish_1", name: "سمك بلطي مشوي ردة (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 110, image: "", stock: 60, outOfStock: false },
+        { id: "fish_2", name: "سمك بلطي سنجاري / زيت وليمون (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 125, image: "", stock: 50, outOfStock: false },
+        { id: "fish_3", name: "سمك بوري مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 165, image: "", stock: 50, outOfStock: false },
+        { id: "fish_4", name: "سمك ماكريل سنجاري / مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع البرج", price: 145, image: "", stock: 50, outOfStock: false },
+        { id: "fish_5", name: "جمبري مشوي / مقلي (ربع كيلو)", category: "سمكة مشوية", branch: "فرع البرج", price: 130, image: "", stock: 40, outOfStock: false },
+        { id: "fish_6", name: "أرز صيادية بالبصل (طبق)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 25, image: "", stock: 80, outOfStock: false },
+        { id: "fish_7", name: "سلطة طحينة وسلطة خضراء بلدي", category: "سمكة مشوية", branch: "فرع البرج", price: 15, image: "", stock: 80, outOfStock: false },
+
+        // قسم مخبوزات جاهز Store
+        { id: "bak_1", name: "عيش بلدي طازج (ربطة 5 أرغفة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", price: 10, image: "", stock: 150, outOfStock: false },
+        { id: "bak_2", name: "فينو طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", price: 15, image: "", stock: 120, outOfStock: false },
+        { id: "bak_3", name: "كيزر طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", price: 18, image: "", stock: 120, outOfStock: false },
+        { id: "bak_4", name: "باتيه جبنة أو شوكولاتة (قطعة)", category: "مخبوزات جاهز Store", branch: "فرع السوق", price: 12, image: "", stock: 100, outOfStock: false },
+        { id: "bak_5", name: "كرواسون سادة / شوكولاتة (قطعة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", price: 18, image: "", stock: 90, outOfStock: false },
+        { id: "bak_6", name: "قرص طرية سادة / عجوة (كيلو)", category: "مخبوزات جاهز Store", branch: "فرع السوق", price: 65, image: "", stock: 70, outOfStock: false },
+        { id: "bak_7", name: "بقسماط / منين بالعجوة (علبة)", category: "مخبوزات جاهز Store", branch: "فرع السوق", price: 45, image: "", stock: 70, outOfStock: false },
+
+        // قسم عطارة جاهز Store
+        { id: "att_1", name: "خلطة بهارات وتوابل جاهز (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", price: 40, image: "", stock: 80, outOfStock: false },
+        { id: "att_2", name: "أعشاب طبيعية ومشروبات دافئة (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", price: 35, image: "", stock: 80, outOfStock: false },
+        { id: "att_3", name: "كمون / فلفل أسود / كزبرة مطحونة (250 جم)", category: "عطارة جاهز Store", branch: "فرع السوق", price: 50, image: "", stock: 80, outOfStock: false },
+        { id: "att_4", name: "بن عربي / محوج فاخر (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", price: 90, image: "", stock: 60, outOfStock: false },
+
+        // قسم إلكترونيات جاهز Store
+        { id: "el_1", name: "راوتر WiFi 6 (فودافون / WE / اتصالات / اورنج)", category: "إلكترونيات جاهز Store", branch: "الفرع الرئيسي", price: 1250, image: "", stock: 25, outOfStock: false },
+        { id: "el_2", name: "شاشة 30 بوصة فرز زيرو وارد ألمانيا", category: "إلكترونيات جاهز Store", branch: "الفرع الرئيسي", price: 4850, image: "", stock: 15, outOfStock: false }
+    ];
+
     const INSIDE_BALTIM_FEE = 20;
     const OUTSIDE_BALTIM_FEES = {
         "الكوم الأحمر": 30,
@@ -1512,11 +1536,12 @@
     window.allProducts = Array.isArray(window.allProducts) ? window.allProducts : [];
 
     let selectedCategory = "ALL";
+    let selectedBranch = "ALL";
     let searchQuery = "";
     let expandedCategories = new Set();
     let hasInitializedExpansion = false;
     let cartItems = [];
-    let deliveryMode = "INSIDE"; // "INSIDE" | "OUTSIDE"
+    let deliveryMode = "INSIDE";
     let selectedOutsideArea = "الكوم الأحمر";
     let captainRating = 5;
     let isSyncing = false;
@@ -1579,6 +1604,7 @@
         const item = raw && typeof raw === "object" ? raw : {};
         const name = String(item.name || item.title || `منتج #${index + 1}`).trim();
         const category = String(item.category || item.cat || "عام").trim() || "عام";
+        const branch = String(item.branch || item.subCategory || "").trim();
         const numericPrice = Number(item.price);
         const price = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
         const image = typeof item.image === "string" ? item.image.trim() : (typeof item.img === "string" ? item.img.trim() : "");
@@ -1589,6 +1615,7 @@
             id: item.id || `prod_${index}_${name}`,
             name,
             category,
+            branch,
             price,
             image,
             outOfStock: !available,
@@ -1617,24 +1644,38 @@
         } catch (_) {}
     }
 
+    function mergeWithDefaultProducts(list) {
+        const base = Array.isArray(list) ? [...list] : [];
+        const existingKeys = new Set(
+            base.map(p => `${String(p.category || "").trim()}::${String(p.branch || "").trim()}::${String(p.name || "").trim()}`)
+        );
+        DEFAULT_INITIAL_PRODUCTS.forEach(def => {
+            const k = `${def.category}::${def.branch}::${def.name}`;
+            if (!existingKeys.has(k)) {
+                base.push({ ...def });
+                existingKeys.add(k);
+            }
+        });
+        return base;
+    }
+
     function readProductsFromLocalStorage() {
         const snap = readSnapshotFromCache();
         if (Array.isArray(snap.products) && snap.products.length > 0) {
-            return snap.products;
+            return mergeWithDefaultProducts(snap.products);
         }
         try {
             const direct = localStorage.getItem(STORE_PRODUCTS_KEY);
             if (direct) {
                 const parsed = JSON.parse(direct);
                 if (Array.isArray(parsed) && parsed.length > 0) {
-                    return parsed;
+                    return mergeWithDefaultProducts(parsed);
                 }
             }
         } catch (_) {}
-        return [];
+        return mergeWithDefaultProducts([]);
     }
 
-    /* ==================== كابتن جاهز والتقييم ==================== */
     function renderCaptainWidget() {
         const snap = { ...readSnapshotFromCache(), ...window.rawCloudSnapshot };
         const cloudCaptains = Array.isArray(snap.captains) ? snap.captains : [];
@@ -1672,7 +1713,6 @@
         showToast(`شكراً لتقييمك كابتن جاهز (${captainRating} نجوم) ⭐`);
     };
 
-    /* ==================== التوصيل داخل وخارج بلطيم ==================== */
     function populateOutsideAreaDropdowns() {
         const areaNames = Object.keys(OUTSIDE_BALTIM_FEES);
         const optionsHtml = areaNames
@@ -1754,7 +1794,6 @@
         showToast(`تم اختيار ${selectedOutsideArea} — رسوم التوصيل ${getDeliveryFee()} جنيه`);
     };
 
-    /* ==================== اطلب اللي تحتاجه (طلب خاص) ==================== */
     window.addSpecialRequestToCart = function addSpecialRequestToCart() {
         const textarea = document.getElementById("specialRequestText");
         const notesInput = document.getElementById("orderNotesInput");
@@ -1785,7 +1824,6 @@
         window.openCartDrawer();
     };
 
-    /* ==================== الإحصائيات وعرض المتجر ==================== */
     function updateStatsCounters(products) {
         const categoriesSet = new Set(products.map(p => p.category));
         const availableCount = products.filter(p => p._isAvailable).length;
@@ -1797,6 +1835,19 @@
         if (catEl) catEl.textContent = String(categoriesSet.size);
         if (prodEl) prodEl.textContent = String(products.length);
         if (availEl) availEl.textContent = String(availableCount);
+    }
+
+    function renderBranchDropdown(products) {
+        const sel = document.getElementById("branchFilterSelect");
+        if (!sel) return;
+
+        const branches = Array.from(new Set(products.map(p => p.branch).filter(Boolean)));
+        if (selectedBranch !== "ALL" && !branches.includes(selectedBranch)) {
+            selectedBranch = "ALL";
+        }
+
+        sel.innerHTML = `<option value="ALL">كل الفروع (${branches.length})</option>` +
+            branches.map(b => `<option value="${escapeHtml(b)}" ${selectedBranch === b ? "selected" : ""}>${escapeHtml(b)}</option>`).join("");
     }
 
     function renderCategoryTabs(products) {
@@ -1864,7 +1915,8 @@
     function buildProductCardHtml(product) {
         const isAvail = Boolean(product._isAvailable);
         const safeName = escapeHtml(product.name);
-        const safeCat = escapeHtml(product.category);
+        const branchText = product.branch ? ` • ${product.branch}` : "";
+        const safeCat = escapeHtml(`${product.category}${branchText}`);
         const safeImg = escapeHtml(product.image);
         const jsName = escapeJsSingleQuote(product.name);
         const jsCat = escapeJsSingleQuote(product.category);
@@ -1878,9 +1930,7 @@
             : `<span class="product-img-placeholder">🛍️</span>`;
 
         const stockNoteText = isAvail
-            ? (product.stock !== undefined && product.stock !== null && product.stock !== "" && Number(product.stock) > 0
-                ? `المتاح: ${Number(product.stock)}`
-                : "جاهز للطلب")
+            ? (product.branch ? product.branch : "جاهز للطلب")
             : "غير متاح حالياً";
 
         return `
@@ -1916,10 +1966,11 @@
         return window.allProducts.filter(p => {
             const matchesCategory = selectedCategory === "ALL" || p.category === selectedCategory;
             if (!matchesCategory) return false;
+            const matchesBranch = selectedBranch === "ALL" || (p.branch || "") === selectedBranch;
+            if (!matchesBranch) return false;
             if (!q) return true;
-            const hayName = String(p.name || "").toLowerCase();
-            const hayCat = String(p.category || "").toLowerCase();
-            return hayName.includes(q) || hayCat.includes(q);
+            const hay = `${p.name || ""} ${p.category || ""} ${p.branch || ""}`.toLowerCase();
+            return hay.includes(q);
         });
     }
 
@@ -1952,6 +2003,7 @@
         const summaryMeta = document.getElementById("catalogSummaryMeta");
 
         updateStatsCounters(window.allProducts);
+        renderBranchDropdown(window.allProducts);
         renderCategoryTabs(window.allProducts);
         window.renderDailyOffers();
         renderCaptainWidget();
@@ -1980,7 +2032,7 @@
         if (filtered.length === 0) {
             accordionContainer.innerHTML = `
                 <div class="status-banner-box">
-                    لا توجد منتجات مطابقة لبحثك أو القسم المحدد حالياً.
+                    لا توجد منتجات مطابقة لبحثك أو القسم أو الفرع المحدد حالياً.
                 </div>
             `;
             return;
@@ -2000,10 +2052,12 @@
             hasInitializedExpansion = true;
         }
 
-        const forceExpandAll = searchQuery.trim().length > 0 || selectedCategory !== "ALL";
+        const forceExpandAll = searchQuery.trim().length > 0 || selectedCategory !== "ALL" || selectedBranch !== "ALL";
 
         accordionContainer.innerHTML = categoryNames.map((catName, index) => {
             const catProducts = grouped.get(catName) || [];
+            const branchesInCat = Array.from(new Set(catProducts.map(p => p.branch).filter(Boolean)));
+            const branchesSubText = branchesInCat.length > 0 ? ` (${branchesInCat.join(" • ")})` : "";
             const isOpen = forceExpandAll || expandedCategories.has(catName);
             const safeCat = escapeHtml(catName);
             const encodedCat = encodeURIComponent(catName);
@@ -2017,7 +2071,7 @@
                     >
                         <div class="accordion-title-group">
                             <span class="accordion-cat-badge">${index + 1}</span>
-                            <span class="accordion-cat-name">${safeCat}</span>
+                            <span class="accordion-cat-name">${safeCat}<span style="font-size:0.8rem; color:#64748b; font-weight:700;">${escapeHtml(branchesSubText)}</span></span>
                         </div>
                         <div class="accordion-right-meta">
                             <span class="accordion-count-chip">${catProducts.length} صنف</span>
@@ -2068,8 +2122,10 @@
 
     window.handleSearchOrFilterChange = function handleSearchOrFilterChange() {
         const input = document.getElementById("storeSearchInput");
+        const branchSel = document.getElementById("branchFilterSelect");
         const clearBtn = document.getElementById("clearSearchBtn");
         searchQuery = input ? input.value : "";
+        selectedBranch = branchSel ? branchSel.value : "ALL";
         if (clearBtn) {
             clearBtn.classList.toggle("visible", searchQuery.trim().length > 0);
         }
@@ -2096,13 +2152,14 @@
 
         writeSnapshotToCache(window.rawCloudSnapshot);
 
-        if (Array.isArray(cloudData.products)) {
+        if (Array.isArray(cloudData.products) && cloudData.products.length > 0) {
+            const merged = mergeWithDefaultProducts(cloudData.products);
             try {
-                localStorage.setItem(STORE_PRODUCTS_KEY, JSON.stringify(cloudData.products));
+                localStorage.setItem(STORE_PRODUCTS_KEY, JSON.stringify(merged));
             } catch (_) {}
-            window.renderAccordionStore(cloudData.products);
+            window.renderAccordionStore(merged);
         } else {
-            renderCaptainWidget();
+            window.renderAccordionStore(mergeWithDefaultProducts(window.allProducts));
         }
     };
 
@@ -2147,7 +2204,6 @@
         }
     };
 
-    /* ==================== إدارة السلة والطلبات وواتساب ==================== */
     function loadCartFromStorage() {
         try {
             const raw = localStorage.getItem(CART_STORAGE_KEY);
@@ -2428,7 +2484,7 @@
             const updatedPayload = {
                 ...latestCloud,
                 products: Array.isArray(latestCloud.products) && latestCloud.products.length > 0
-                    ? latestCloud.products
+                    ? mergeWithDefaultProducts(latestCloud.products)
                     : window.allProducts,
                 sales: [newOrder, ...existingSales],
                 orders: [newOrder, ...existingOrders],
@@ -2480,7 +2536,6 @@
         }
     };
 
-    /* ==================== مستمعات التحديث الفوري ==================== */
     if (syncChannel) {
         syncChannel.addEventListener("message", (event) => {
             const msg = event && event.data;
