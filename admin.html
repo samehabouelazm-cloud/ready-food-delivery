@@ -2853,6 +2853,33 @@
         }
     }, 25000);
 })();
+window.addEventListener("DOMContentLoaded", () => {
+    const overlay = document.getElementById("adminLockOverlay");
+    const passInput = document.getElementById("adminPasswordInput");
+    const isUnlocked = sessionStorage.getItem("gahiz_admin_unlocked_v1") === "1";
+
+    if (overlay) {
+        overlay.style.display = isUnlocked ? "none" : "flex";
+    }
+    if (passInput) {
+        passInput.value = "";
+    }
+});
+
+function lockAdminPanel() {
+    try {
+        sessionStorage.removeItem("gahiz_admin_unlocked_v1");
+        localStorage.removeItem("gahiz_admin_unlocked_v1");
+    } catch (_) {}
+
+    const overlay = document.getElementById("adminLockOverlay");
+    const passInput = document.getElementById("adminPasswordInput");
+    if (overlay) overlay.style.display = "flex";
+    if (passInput) {
+        passInput.value = "";
+        passInput.focus();
+    }
+}
 </script>
 </body>
 </html>
