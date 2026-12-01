@@ -36,7 +36,7 @@
         }
 
         .container {
-            max-width: 1220px;
+            max-width: 1260px;
             margin: 0 auto;
             background: var(--bg-card);
             border: 2px dashed #6366f1;
@@ -238,6 +238,21 @@
         .btn-green { background: #10b981; }
         .btn-slate { background: #475569; }
         .btn-whatsapp { background: #16a34a; }
+
+        .filter-toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .filter-toolbar input,
+        .filter-toolbar select {
+            width: auto;
+            min-width: 190px;
+            margin-bottom: 0;
+        }
 
         .table-wrap {
             overflow-x: auto;
@@ -500,6 +515,7 @@
         <h1>⚙️ لوحة التحكم والإدارة المتكاملة — جاهز READY</h1>
         <div class="top-actions">
             <span id="adminSyncBadge" class="sync-pill">● مزامنة نشطة</span>
+            <button type="button" class="btn-sm btn-amber" onclick="restoreDefaultCatalogAndSync()">📥 استعادة الأقسام والمنتجات</button>
             <button type="button" class="btn-sm btn-blue" onclick="refreshAllAdminData(true)">🔄 مزامنة شاملة</button>
             <button type="button" class="btn-sm btn-slate" onclick="lockAdminPanel()">🔒 قفل اللوحة</button>
         </div>
@@ -561,7 +577,7 @@
             <div class="form-grid-3">
                 <div>
                     <label class="field-label" for="pName">اسم المنتج *</label>
-                    <input type="text" id="pName" placeholder="مثال: سمن بلدي 1 كجم">
+                    <input type="text" id="pName" placeholder="مثال: ساندوتش فول / بلطي مشوي">
                 </div>
 
                 <div>
@@ -581,7 +597,7 @@
 
             <div class="form-grid-3">
                 <div>
-                    <label class="field-label" for="pCatCustom">أو اكتب قسماً / فرعاً جديداً مباشرة</label>
+                    <label class="field-label" for="pCatCustom">أو اكتب قسماً جديداً مباشرة</label>
                     <input type="text" id="pCatCustom" placeholder="اسم قسم جديد (اختياري)" oninput="handleCustomCategoryInput()">
                 </div>
 
@@ -616,6 +632,16 @@
         </div>
 
         <h3 class="section-title">📋 المنتجات الحالية (تعديل، إعادة تسمية، هامش الربح، حالة التوفر)</h3>
+        <div class="filter-toolbar">
+            <input type="text" id="adminProductSearch" placeholder="ابحث باسم المنتج أو الفرع..." oninput="renderAdminProducts()">
+            <select id="adminProductCatFilter" onchange="renderAdminProducts()">
+                <option value="ALL">كل الأقسام</option>
+            </select>
+            <select id="adminProductBranchFilter" onchange="renderAdminProducts()">
+                <option value="ALL">كل الفروع</option>
+            </select>
+        </div>
+
         <div class="table-wrap">
             <table>
                 <thead>
@@ -641,11 +667,11 @@
             <div class="form-grid-3">
                 <div>
                     <label class="field-label" for="newCatName">اسم القسم *</label>
-                    <input type="text" id="newCatName" placeholder="مثال: ألبان وسمن، إلكترونيات، عطارة...">
+                    <input type="text" id="newCatName" placeholder="مثال: فول وطعمية، سمكة مشوية، مخبوزات جاهز Store، عطارة جاهز Store">
                 </div>
                 <div>
                     <label class="field-label" for="newCatBranches">الفروع التابعة للقسم (افصل بفاصلة)</label>
-                    <input type="text" id="newCatBranches" placeholder="مثال: الفرع الرئيسي، فرع السوق، فرع الكورنيش">
+                    <input type="text" id="newCatBranches" placeholder="مثال: فرع بلطيم الرئيسي، فرع السوق، فرع الكورنيش">
                 </div>
                 <div>
                     <label class="field-label" for="existingCatForBranch">أو أضف فرعاً لقسم موجود</label>
@@ -777,6 +803,56 @@
     const ADMIN_CHANNEL_NAME = "gahiz_store_live_sync";
     const DEFAULT_WHATSAPP_NUMBER = "01042377974";
 
+    const DEFAULT_CATEGORY_BRANCHES = {
+        "فول وطعمية": ["فرع بلطيم الرئيسي", "فرع السوق"],
+        "سمكة مشوية": ["فرع الكورنيش", "فرع البرج"],
+        "مخبوزات جاهز Store": ["مخبز جاهز الرئيسي", "فرع السوق"],
+        "عطارة جاهز Store": ["فرع بلطيم الرئيسي", "فرع السوق"],
+        "صيدلية جاهز Store": ["الفرع الرئيسي"],
+        "إلكترونيات جاهز Store": ["الفرع الرئيسي"],
+        "سوبر ماركت": ["الفرع الرئيسي", "فرع السوق"]
+    };
+
+    const DEFAULT_CATALOG_PRODUCTS = [
+        // قسم فول وطعمية - فرع بلطيم الرئيسي وفرع السوق
+        { id: "ft_1", name: "ساندوتش فول سادة / زيت حار", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 6, price: 10, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_2", name: "ساندوتش طعمية مقرمشة", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 5, price: 8, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_3", name: "ساندوتش فول بالخلطة / إسكندراني", category: "فول وطعمية", branch: "فرع السوق", costPrice: 8, price: 13, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_4", name: "ساندوتش طعمية محشية بالجبنة / الهريسة", category: "فول وطعمية", branch: "فرع السوق", costPrice: 7, price: 12, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_5", name: "علبة فول بالزيت الحار أو السمن", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 12, price: 20, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_6", name: "علبة طعمية محشية (6 قطع)", category: "فول وطعمية", branch: "فرع السوق", costPrice: 14, price: 22, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_7", name: "ساندوتش بطاطس محمرة / باذنجان مخلل", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 6, price: 10, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "ft_8", name: "وجبة فول وطعمية وبطاطس ومخلل", category: "فول وطعمية", branch: "فرع السوق", costPrice: 22, price: 35, image: "", stock: 80, initialStock: 80, outOfStock: false },
+
+        // قسم سمكة مشوية - فرع الكورنيش وفرع البرج
+        { id: "fish_1", name: "سمك بلطي مشوي ردة (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 85, price: 110, image: "", stock: 60, initialStock: 60, outOfStock: false },
+        { id: "fish_2", name: "سمك بلطي سنجاري / زيت وليمون (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 95, price: 125, image: "", stock: 50, initialStock: 50, outOfStock: false },
+        { id: "fish_3", name: "سمك بوري مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 130, price: 165, image: "", stock: 50, initialStock: 50, outOfStock: false },
+        { id: "fish_4", name: "سمك ماكريل سنجاري / مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع البرج", costPrice: 115, price: 145, image: "", stock: 50, initialStock: 50, outOfStock: false },
+        { id: "fish_5", name: "جمبري مشوي / مقلي (ربع كيلو)", category: "سمكة مشوية", branch: "فرع البرج", costPrice: 95, price: 130, image: "", stock: 40, initialStock: 40, outOfStock: false },
+        { id: "fish_6", name: "أرز صيادية بالبصل (طبق)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 16, price: 25, image: "", stock: 80, initialStock: 80, outOfStock: false },
+        { id: "fish_7", name: "سلطة طحينة وسلطة خضراء بلدي", category: "سمكة مشوية", branch: "فرع البرج", costPrice: 10, price: 15, image: "", stock: 80, initialStock: 80, outOfStock: false },
+
+        // قسم مخبوزات جاهز Store - مخبز جاهز الرئيسي وفرع السوق
+        { id: "bak_1", name: "عيش بلدي طازج (ربطة 5 أرغفة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 7, price: 10, image: "", stock: 150, initialStock: 150, outOfStock: false },
+        { id: "bak_2", name: "فينو طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 10, price: 15, image: "", stock: 120, initialStock: 120, outOfStock: false },
+        { id: "bak_3", name: "كيزر طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 12, price: 18, image: "", stock: 120, initialStock: 120, outOfStock: false },
+        { id: "bak_4", name: "باتيه جبنة أو شوكولاتة (قطعة)", category: "مخبوزات جاهز Store", branch: "فرع السوق", costPrice: 8, price: 12, image: "", stock: 100, initialStock: 100, outOfStock: false },
+        { id: "bak_5", name: "كرواسون سادة / شوكولاتة (قطعة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 12, price: 18, image: "", stock: 90, initialStock: 90, outOfStock: false },
+        { id: "bak_6", name: "قرص طرية سادة / عجوة (كيلو)", category: "مخبوزات جاهز Store", branch: "فرع السوق", costPrice: 45, price: 65, image: "", stock: 70, initialStock: 70, outOfStock: false },
+        { id: "bak_7", name: "بقسماط / منين بالعجوة (علبة)", category: "مخبوزات جاهز Store", branch: "فرع السوق", costPrice: 30, price: 45, image: "", stock: 70, initialStock: 70, outOfStock: false },
+
+        // قسم عطارة جاهز Store - فرع بلطيم الرئيسي وفرع السوق
+        { id: "att_1", name: "خلطة بهارات وتوابل جاهز (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", costPrice: 28, price: 40, image: "", stock: 80, initialStock: 80, outOfStock: false },
+        { id: "att_2", name: "أعشاب طبيعية ومشروبات دافئة (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", costPrice: 22, price: 35, image: "", stock: 80, initialStock: 80, outOfStock: false },
+        { id: "att_3", name: "كمون / فلفل أسود / كزبرة مطحونة (250 جم)", category: "عطارة جاهز Store", branch: "فرع السوق", costPrice: 35, price: 50, image: "", stock: 80, initialStock: 80, outOfStock: false },
+        { id: "att_4", name: "بن عربي / محوج فاخر (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", costPrice: 65, price: 90, image: "", stock: 60, initialStock: 60, outOfStock: false },
+
+        // قسم إلكترونيات جاهز Store
+        { id: "el_1", name: "راوتر WiFi 6 (فودافون / WE / اتصالات / اورنج)", category: "إلكترونيات جاهز Store", branch: "الفرع الرئيسي", costPrice: 950, price: 1250, image: "", stock: 25, initialStock: 25, outOfStock: false },
+        { id: "el_2", name: "شاشة 30 بوصة فرز زيرو وارد ألمانيا", category: "إلكترونيات جاهز Store", branch: "الفرع الرئيسي", costPrice: 4200, price: 4850, image: "", stock: 15, initialStock: 15, outOfStock: false }
+    ];
+
     const adminChannel = typeof BroadcastChannel !== "undefined"
         ? new BroadcastChannel(ADMIN_CHANNEL_NAME)
         : null;
@@ -843,6 +919,7 @@
         });
         if (tabName === "products" || tabName === "categories") {
             refreshCategoryAndBranchControls();
+            populateProductFilters();
         }
     }
 
@@ -951,14 +1028,49 @@
         if (capsEl) capsEl.textContent = String(captainsList.length);
     }
 
-    function loadCategoriesAndBranches() {
-        const defaultMap = {
-            "سوبر ماركت": ["الفرع الرئيسي", "فرع السوق"],
-            "خضروات وفاكهة": ["الفرع الرئيسي", "فرع الكورنيش"],
-            "ألبان وسمن": ["الفرع الرئيسي"],
-            "إلكترونيات": ["الفرع الرئيسي"]
-        };
+    function mergeCatalogWithDefaults(currentProducts) {
+        const baseList = Array.isArray(currentProducts) ? [...currentProducts] : [];
+        const existingKeys = new Set(
+            baseList.map(p => `${String(p.category || "").trim()}::${String(p.branch || "").trim()}::${String(p.name || "").trim()}`)
+        );
 
+        DEFAULT_CATALOG_PRODUCTS.forEach(defProd => {
+            const key = `${defProd.category}::${defProd.branch}::${defProd.name}`;
+            if (!existingKeys.has(key)) {
+                baseList.push({ ...defProd });
+                existingKeys.add(key);
+            }
+        });
+
+        return baseList;
+    }
+
+    async function restoreDefaultCatalogAndSync() {
+        categoryMap = {
+            ...DEFAULT_CATEGORY_BRANCHES,
+            ...categoryMap
+        };
+        Object.keys(DEFAULT_CATEGORY_BRANCHES).forEach(cat => {
+            const existing = Array.isArray(categoryMap[cat]) ? categoryMap[cat] : [];
+            categoryMap[cat] = Array.from(new Set([...DEFAULT_CATEGORY_BRANCHES[cat], ...existing]));
+        });
+
+        products = mergeCatalogWithDefaults(products);
+        localStorage.setItem("storeProducts", JSON.stringify(products));
+        try { localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categoryMap)); } catch (_) {}
+
+        refreshCategoryAndBranchControls();
+        populateProductFilters();
+        renderAdminProducts();
+
+        const synced = await pushSnapshotToCloud({ products, categoriesMap: categoryMap });
+        alert(synced
+            ? "✅ تم استعادة الأقسام والفروع والمنتجات ومزامنتها بنجاح."
+            : "⚠️ تم استعادة الأقسام والمنتجات محلياً."
+        );
+    }
+
+    function loadCategoriesAndBranches() {
         let loaded = {};
         try {
             const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
@@ -974,7 +1086,12 @@
             loaded = cloudSnapshot.categoriesMap;
         }
 
-        categoryMap = Object.keys(loaded).length > 0 ? { ...loaded } : { ...defaultMap };
+        categoryMap = { ...DEFAULT_CATEGORY_BRANCHES };
+        Object.keys(loaded).forEach(cat => {
+            const branches = Array.isArray(loaded[cat]) ? loaded[cat] : ["الفرع الرئيسي"];
+            const baseBranches = Array.isArray(categoryMap[cat]) ? categoryMap[cat] : [];
+            categoryMap[cat] = Array.from(new Set([...baseBranches, ...branches]));
+        });
 
         products.forEach(p => {
             const cat = String(p.category || "").trim();
@@ -994,6 +1111,7 @@
             localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categoryMap));
         } catch (_) {}
         refreshCategoryAndBranchControls();
+        populateProductFilters();
         renderCategoriesBranchesTable();
         if (syncCloud) {
             await pushSnapshotToCloud({ categoriesMap: categoryMap });
@@ -1013,6 +1131,36 @@
         branchSelect.innerHTML = branches
             .map(b => `<option value="${escapeHtml(b)}" ${b === preferredBranch ? "selected" : ""}>${escapeHtml(b)}</option>`)
             .join("");
+    }
+
+    function populateProductFilters() {
+        const catFilterSel = document.getElementById("adminProductCatFilter");
+        const branchFilterSel = document.getElementById("adminProductBranchFilter");
+
+        if (catFilterSel) {
+            const prevCat = catFilterSel.value || "ALL";
+            const cats = Array.from(new Set([
+                ...Object.keys(categoryMap),
+                ...products.map(p => p.category || "عام")
+            ]));
+
+            catFilterSel.innerHTML = `<option value="ALL">كل الأقسام (${products.length})</option>` +
+                cats.map(c => `<option value="${escapeHtml(c)}" ${c === prevCat ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+        }
+
+        if (branchFilterSel) {
+            const prevBranch = branchFilterSel.value || "ALL";
+            const allBranches = new Set(["الفرع الرئيسي"]);
+            Object.values(categoryMap).forEach(arr => {
+                if (Array.isArray(arr)) arr.forEach(b => allBranches.add(b));
+            });
+            products.forEach(p => {
+                if (p.branch) allBranches.add(p.branch);
+            });
+
+            branchFilterSel.innerHTML = `<option value="ALL">كل الفروع</option>` +
+                Array.from(allBranches).map(b => `<option value="${escapeHtml(b)}" ${b === prevBranch ? "selected" : ""}>${escapeHtml(b)}</option>`).join("");
+        }
     }
 
     function refreshCategoryAndBranchControls(selectedCatOverride = "", selectedBranchOverride = "") {
@@ -1172,14 +1320,31 @@
         if (!tbody) return;
         tbody.innerHTML = "";
 
-        if (!Array.isArray(products) || products.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="color: #94a3b8;">لا توجد منتجات حالياً.</td></tr>`;
+        const q = (document.getElementById("adminProductSearch")?.value || "").trim().toLowerCase();
+        const catFilter = document.getElementById("adminProductCatFilter")?.value || "ALL";
+        const branchFilter = document.getElementById("adminProductBranchFilter")?.value || "ALL";
+
+        const filteredRows = products
+            .map((p, idx) => ({ p, idx }))
+            .filter(({ p }) => {
+                const matchCat = catFilter === "ALL" || (p.category || "عام") === catFilter;
+                if (!matchCat) return false;
+                const pBranch = p.branch || p.subCategory || "الفرع الرئيسي";
+                const matchBranch = branchFilter === "ALL" || pBranch === branchFilter;
+                if (!matchBranch) return false;
+                if (!q) return true;
+                const hay = `${p.name || ""} ${p.category || ""} ${pBranch}`.toLowerCase();
+                return hay.includes(q);
+            });
+
+        if (filteredRows.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="color: #94a3b8;">لا توجد منتجات مطابقة حالياً.</td></tr>`;
             updateAdminKpis();
             renderCategoriesBranchesTable();
             return;
         }
 
-        products.forEach((p, idx) => {
+        filteredRows.forEach(({ p, idx }) => {
             const isOut = Boolean(p.outOfStock) || Number(p.stock) === 0;
             const statusText = isOut ? "❌ غير متوفر" : "✅ متوفر";
             const statusColor = isOut ? "#f87171" : "#34d399";
@@ -1290,6 +1455,7 @@
 
         localStorage.setItem("storeProducts", JSON.stringify(products));
         refreshCategoryAndBranchControls(cat, branch);
+        populateProductFilters();
         renderAdminProducts();
 
         const synced = await pushSnapshotToCloud({ products, categoriesMap: categoryMap });
@@ -1377,6 +1543,7 @@
 
         closeEditProductModal();
         localStorage.setItem("storeProducts", JSON.stringify(products));
+        populateProductFilters();
         renderAdminProducts();
 
         const synced = await pushSnapshotToCloud({ products, categoriesMap: categoryMap });
@@ -1387,6 +1554,7 @@
         if (!confirm("هل أنت متأكد من الحذف؟")) return;
         products.splice(idx, 1);
         localStorage.setItem("storeProducts", JSON.stringify(products));
+        populateProductFilters();
         renderAdminProducts();
         await pushSnapshotToCloud({ products });
     }
@@ -1734,11 +1902,12 @@
             cloudSnapshot = { ...cloudSnapshot, ...latest };
             writeCachedSnapshot(cloudSnapshot);
 
-            if (Array.isArray(latest.products)) {
-                products = latest.products;
+            if (Array.isArray(latest.products) && latest.products.length > 0) {
+                products = mergeCatalogWithDefaults(latest.products);
                 localStorage.setItem("storeProducts", JSON.stringify(products));
                 loadCategoriesAndBranches();
                 refreshCategoryAndBranchControls();
+                populateProductFilters();
                 renderAdminProducts();
             }
 
@@ -1761,6 +1930,7 @@
     async function refreshAllAdminData(showNotice = false) {
         loadCategoriesAndBranches();
         refreshCategoryAndBranchControls();
+        populateProductFilters();
         await loadAdminOrders(showNotice);
         renderCaptainsGrid();
         updateAdminKpis();
@@ -1778,6 +1948,7 @@
         if (ev.key === "ready_orders" || ev.key === ADMIN_CACHE_KEY || ev.key === CAPTAINS_STORAGE_KEY || ev.key === CATEGORIES_STORAGE_KEY) {
             loadCategoriesAndBranches();
             refreshCategoryAndBranchControls();
+            populateProductFilters();
             loadAdminOrders(false);
             loadCaptainsFromStorage();
             renderCaptainsGrid();
@@ -1796,18 +1967,23 @@
 
         const cached = readCachedSnapshot();
         cloudSnapshot = cached;
+        let initialProds = [];
         if (Array.isArray(cached.products) && cached.products.length > 0) {
-            products = cached.products;
+            initialProds = cached.products;
         } else {
             try {
-                products = JSON.parse(localStorage.getItem("storeProducts") || "[]");
+                initialProds = JSON.parse(localStorage.getItem("storeProducts") || "[]");
             } catch (_) {
-                products = [];
+                initialProds = [];
             }
         }
 
+        products = mergeCatalogWithDefaults(initialProds);
+        localStorage.setItem("storeProducts", JSON.stringify(products));
+
         loadCategoriesAndBranches();
         refreshCategoryAndBranchControls();
+        populateProductFilters();
         loadCaptainsFromStorage();
         renderAdminProducts();
         renderCaptainsGrid();
