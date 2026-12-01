@@ -805,8 +805,8 @@
 
     const DEFAULT_CATEGORY_BRANCHES = {
         "فول وطعمية": ["فرع بلطيم الرئيسي", "فرع السوق"],
-        "سمكة مشوية": ["فرع الكورنيش", "فرع البرج"],
-        "مخبوزات جاهز Store": ["مخبز جاهز الرئيسي", "فرع السوق"],
+        "سمكة مشوية": ["فرع الكورنيش", "فرع البرج", "فرع السوق"],
+        "مخبوزات جاهز Store": ["مخبز جاهز الرئيسي", "فرع السوق", "فرع الكورنيش"],
         "عطارة جاهز Store": ["فرع بلطيم الرئيسي", "فرع السوق"],
         "صيدلية جاهز Store": ["الفرع الرئيسي"],
         "إلكترونيات جاهز Store": ["الفرع الرئيسي"],
@@ -824,7 +824,7 @@
         { id: "ft_7", name: "ساندوتش بطاطس محمرة / باذنجان مخلل", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 6, price: 10, image: "", stock: 100, initialStock: 100, outOfStock: false },
         { id: "ft_8", name: "وجبة فول وطعمية وبطاطس ومخلل", category: "فول وطعمية", branch: "فرع السوق", costPrice: 22, price: 35, image: "", stock: 80, initialStock: 80, outOfStock: false },
 
-        // قسم سمكة مشوية - فرع الكورنيش وفرع البرج
+        // قسم سمكة مشوية - فرع الكورنيش وفرع البرج وفرع السوق
         { id: "fish_1", name: "سمك بلطي مشوي ردة (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 85, price: 110, image: "", stock: 60, initialStock: 60, outOfStock: false },
         { id: "fish_2", name: "سمك بلطي سنجاري / زيت وليمون (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 95, price: 125, image: "", stock: 50, initialStock: 50, outOfStock: false },
         { id: "fish_3", name: "سمك بوري مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 130, price: 165, image: "", stock: 50, initialStock: 50, outOfStock: false },
@@ -832,8 +832,10 @@
         { id: "fish_5", name: "جمبري مشوي / مقلي (ربع كيلو)", category: "سمكة مشوية", branch: "فرع البرج", costPrice: 95, price: 130, image: "", stock: 40, initialStock: 40, outOfStock: false },
         { id: "fish_6", name: "أرز صيادية بالبصل (طبق)", category: "سمكة مشوية", branch: "فرع الكورنيش", costPrice: 16, price: 25, image: "", stock: 80, initialStock: 80, outOfStock: false },
         { id: "fish_7", name: "سلطة طحينة وسلطة خضراء بلدي", category: "سمكة مشوية", branch: "فرع البرج", costPrice: 10, price: 15, image: "", stock: 80, initialStock: 80, outOfStock: false },
+        { id: "fish_8", name: "طاجن سي فود / جمبري مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع السوق", costPrice: 185, price: 240, image: "", stock: 45, initialStock: 45, outOfStock: false },
+        { id: "fish_9", name: "شوربة سي فود بحرية (طبق)", category: "سمكة مشوية", branch: "فرع السوق", costPrice: 30, price: 45, image: "", stock: 70, initialStock: 70, outOfStock: false },
 
-        // قسم مخبوزات جاهز Store - مخبز جاهز الرئيسي وفرع السوق
+        // قسم مخبوزات جاهز Store - مخبز جاهز الرئيسي وفرع السوق وفرع الكورنيش
         { id: "bak_1", name: "عيش بلدي طازج (ربطة 5 أرغفة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 7, price: 10, image: "", stock: 150, initialStock: 150, outOfStock: false },
         { id: "bak_2", name: "فينو طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 10, price: 15, image: "", stock: 120, initialStock: 120, outOfStock: false },
         { id: "bak_3", name: "كيزر طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 12, price: 18, image: "", stock: 120, initialStock: 120, outOfStock: false },
@@ -841,6 +843,8 @@
         { id: "bak_5", name: "كرواسون سادة / شوكولاتة (قطعة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", costPrice: 12, price: 18, image: "", stock: 90, initialStock: 90, outOfStock: false },
         { id: "bak_6", name: "قرص طرية سادة / عجوة (كيلو)", category: "مخبوزات جاهز Store", branch: "فرع السوق", costPrice: 45, price: 65, image: "", stock: 70, initialStock: 70, outOfStock: false },
         { id: "bak_7", name: "بقسماط / منين بالعجوة (علبة)", category: "مخبوزات جاهز Store", branch: "فرع السوق", costPrice: 30, price: 45, image: "", stock: 70, initialStock: 70, outOfStock: false },
+        { id: "bak_8", name: "فطير مشلتت طازج (فطيرة)", category: "مخبوزات جاهز Store", branch: "فرع الكورنيش", costPrice: 38, price: 55, image: "", stock: 60, initialStock: 60, outOfStock: false },
+        { id: "bak_9", name: "دوناتس / كيك يومي طازج (قطعة)", category: "مخبوزات جاهز Store", branch: "فرع الكورنيش", costPrice: 9, price: 15, image: "", stock: 100, initialStock: 100, outOfStock: false },
 
         // قسم عطارة جاهز Store - فرع بلطيم الرئيسي وفرع السوق
         { id: "att_1", name: "خلطة بهارات وتوابل جاهز (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", costPrice: 28, price: 40, image: "", stock: 80, initialStock: 80, outOfStock: false },
