@@ -2018,4 +2018,287 @@
         await saveOrdersState(true);
     }
 
-    function sendOrderOnWhatsApp(orderIndex)
+    function sendOrderOnWhatsApp(orderIndex) {
+        const order = ordersList[orderIndex];
+        if (!order) return;
+
+        let settings = {};
+        try {
+            settings = JSON.parse(localStorage.getItem(ADMIN_SETTINGS_KEY) || "{}");
+        } catch (_) {}
+
+        const configuredRaw = settings.whatsappNumber || DEFAULT_WHATSAPP_NUMBER;
+        const targetPhone = normalizeEgyptWhatsapp(configuredRaw);
+
+        const itemsText = Array.isArray(order.items)
+            ? order.items.map(i => `• ${i.name} (×${i.qty || 1}) - ${(i.price || 0) * (i.qty || 1)} ج.م`).join("\n")
+            : "";
+
+        const message = [
+            `📦 *طلب رقم #${order.orderId || order.id || (orderIndex + 1)}*`,
+            `الحالة: ${order.status || "جديد"}`,
+            `العميل: ${order.customerName || order.name || ""}`,
+            `الهاتف: ${order.customerPhone || order.phone || ""}`,
+            order.deliveryZone ? `نطاق التوصيل: ${order.deliveryZone} (${order.deliveryFee ?? 0} ج.م)` : "",
+            order.customerAddress ? `العنوان: ${order.customerAddress}` : "",
+            order.notes ? `ملاحظات / طلب خاص: ${order.notes}` : "",
+            order.captainName ? `الكابتن: ${order.captainName}` : "",
+            itemsText ? `\n*الأصناف:*\n${itemsText}` : "",
+            `\n*الإجمالي:* ${order.total || 0} جنيه`
+        ].filter(Boolean).join("\n");
+
+        const encoded = encodeURIComponent(message);
+        window.open(`https://wa.me/${targetPhone}?text=${encoded}`, "_blank", "noopener,noreferrer");
+    }
+
+    function renderAdminOrders(incomingOrders) {
+        if (Array.isArray(incomingOrders)) {
+            ordersList = incomingOrders;
+        }
+        const container = document.getElementById("orders-container");
+        if (!container) return;
+
+        const filterStatus = document.getElementById("orderStatusFilter")?.value || "ALL";
+        const visibleOrders = ordersList
+            .map((order, originalIndex) => ({ order, originalIndex }))
+            .filter(({ order }) => filterStatus === "ALL" || (order.status || "جديد") === filterStatus);
+
+        if (visibleOrders.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#94a3b8; padding: 20px;">لا توجد طلبات مطابقة حالياً</p>';
+            updateAdminKpis();
+            return;
+        }
+
+        const captainOptionsHtml = `<option value="">-- اختر كابتن التوصيل --</option>` +
+            captainsList.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${escapeHtml(c.status)})</option>`).join("");
+
+        container.innerHTML = visibleOrders.map(({ order, originalIndex }) => {
+            const orderId = order.orderId || order.id || (originalIndex + 1);
+            const customerName = order.customerName || order.name || "غير متوفر";
+            const phone = order.customerPhone || order.phone || "غير متوفر";
+            const address = order.customerAddress || order.address || "";
+            const deliveryZone = order.deliveryZone || "";
+            const payMethod = order.paymentMethod || "";
+            const status = order.status || "جديد";
+            const total = order.total ?? 0;
+            const elapsed = formatStageElapsed(order);
+
+            const itemsHtml = Array.isArray(order.items) && order.items.length > 0
+                ? `<div style="margin-top:8px; font-size:13px; color:#cbd5e1;">${order.items.map(i => `• ${escapeHtml(i.name)} (×${i.qty || 1}) - ${(i.price || 0) * (i.qty || 1)} ج.م`).join("<br>")}</div>`
+                : "";
+
+            return `
+                <div class="order-card">
+                    <div class="order-top-row">
+                        <h4 style="color:#38bdf8; margin:0;">📦 طلب رقم #${escapeHtml(orderId)}</h4>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <span class="stage-timer-pill">⏱️ زمن المرحلة: ${elapsed}</span>
+                            <span style="font-size:12px; background:#1e293b; padding:4px 10px; border-radius:999px; color:#34d399; font-weight:700;">${escapeHtml(status)}</span>
+                        </div>
+                    </div>
+                    <p style="margin:4px 0;"><strong>👤 العميل:</strong> ${escapeHtml(customerName)}</p>
+                    <p style="margin:4px 0;"><strong>📞 الهاتف:</strong> ${escapeHtml(phone)}</p>
+                    ${deliveryZone ? `<p style="margin:4px 0; color:#fb923c;"><strong>🚚 نطاق التوصيل:</strong> ${escapeHtml(deliveryZone)} (${order.deliveryFee ?? 0} ج.م)</p>` : ""}
+                    ${address ? `<p style="margin:4px 0;"><strong>📍 العنوان:</strong> ${escapeHtml(address)}</p>` : ""}
+                    ${order.notes ? `<p style="margin:4px 0; color:#93c5fd;"><strong>✍️ ملاحظات / طلب خاص:</strong> ${escapeHtml(order.notes)}</p>` : ""}
+                    ${payMethod ? `<p style="margin:4px 0;"><strong>💳 الدفع:</strong> ${escapeHtml(payMethod)}</p>` : ""}
+                    ${order.captainName ? `<p style="margin:4px 0; color:#fbbf24;"><strong>🛵 الكابتن المعين:</strong> ${escapeHtml(order.captainName)}</p>` : ""}
+                    <p style="margin:4px 0;"><strong>💰 الإجمالي:</strong> ${total} جنيه</p>
+                    ${itemsHtml}
+
+                    <div class="order-controls-bar">
+                        <select onchange="updateOrderStage(${originalIndex}, this.value)">
+                            <option value="جديد" ${status === "جديد" ? "selected" : ""}>جديد</option>
+                            <option value="جاري التجهيز" ${status === "جاري التجهيز" ? "selected" : ""}>جاري التجهيز</option>
+                            <option value="خرج للتوصيل" ${status === "خرج للتوصيل" ? "selected" : ""}>خرج للتوصيل</option>
+                            <option value="تم التسليم" ${status === "تم التسليم" ? "selected" : ""}>تم التسليم</option>
+                        </select>
+
+                        <select onchange="assignOrderCaptain(${originalIndex}, this.value)">
+                            ${captainOptionsHtml}
+                        </select>
+
+                        <button type="button" class="btn-sm btn-whatsapp" onclick="sendOrderOnWhatsApp(${originalIndex})">
+                            💬 إرسال واتساب
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        const cards = container.querySelectorAll(".order-card");
+        visibleOrders.forEach(({ order }, idx) => {
+            const selects = cards[idx]?.querySelectorAll("select");
+            if (selects && selects[1] && order.captainId) {
+                selects[1].value = order.captainId;
+            }
+        });
+
+        updateAdminKpis();
+    }
+
+    function loadAdminSettings() {
+        const inp = document.getElementById("dispatchWhatsappNumber");
+        try {
+            const raw = localStorage.getItem(ADMIN_SETTINGS_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (inp) {
+                    inp.value = parsed.whatsappNumber || DEFAULT_WHATSAPP_NUMBER;
+                }
+                return;
+            }
+        } catch (_) {}
+        if (inp) {
+            inp.value = DEFAULT_WHATSAPP_NUMBER;
+        }
+    }
+
+    function saveAdminSettings() {
+        const inp = document.getElementById("dispatchWhatsappNumber");
+        const whatsappNumber = (inp?.value || DEFAULT_WHATSAPP_NUMBER).trim() || DEFAULT_WHATSAPP_NUMBER;
+        if (inp) inp.value = whatsappNumber;
+        try {
+            localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify({ whatsappNumber }));
+        } catch (_) {}
+        alert(`✅ تم حفظ رقم الواتساب (${whatsappNumber}) بنجاح.`);
+    }
+
+    async function loadAdminOrders(showNotice = false) {
+        const cached = readCachedSnapshot();
+        const cachedOrders = extractOrdersList(cached);
+        if (cachedOrders.length > 0) {
+            renderAdminOrders(cachedOrders);
+        }
+
+        try {
+            const latest = await fetchLatestCloudData();
+            cloudSnapshot = { ...cloudSnapshot, ...latest };
+            writeCachedSnapshot(cloudSnapshot);
+
+            if (Array.isArray(latest.products) && latest.products.length > 0) {
+                products = mergeCatalogWithDefaults(latest.products);
+                localStorage.setItem("storeProducts", JSON.stringify(products));
+                refreshCategoryAndBranchSuggestions();
+                populateProductFilters();
+                renderAdminProducts();
+            }
+
+            if (Array.isArray(latest.offers)) {
+                offersList = mergeOffersWithDefaults(latest.offers);
+                localStorage.setItem(OFFERS_STORAGE_KEY, JSON.stringify(offersList));
+                renderAdminOffers();
+            }
+
+            if (Array.isArray(latest.ads)) {
+                adsList = mergeAdsWithDefaults(latest.ads);
+                localStorage.setItem(ADS_STORAGE_KEY, JSON.stringify(adsList));
+                renderAdminAds();
+            }
+
+            if (Array.isArray(latest.captains) && latest.captains.length > 0) {
+                captainsList = latest.captains;
+                localStorage.setItem(CAPTAINS_STORAGE_KEY, JSON.stringify(captainsList));
+                renderCaptainsGrid();
+            }
+
+            renderAdminOrders(extractOrdersList(latest));
+            if (showNotice) alert("✅ تم تحديث البيانات من السحابة بنجاح.");
+        } catch (_) {
+            if (cachedOrders.length === 0) {
+                renderAdminOrders(extractOrdersList(null));
+            }
+            if (showNotice) alert("⚠️ تعذر الاتصال بالسحابة حالياً، تم عرض البيانات المحفوظة محلياً.");
+        }
+    }
+
+    async function refreshAllAdminData(showNotice = false) {
+        refreshCategoryAndBranchSuggestions();
+        populateProductFilters();
+        renderAdminOffers();
+        renderAdminAds();
+        await loadAdminOrders(showNotice);
+        renderCaptainsGrid();
+        updateAdminKpis();
+    }
+
+    if (adminChannel) {
+        adminChannel.addEventListener("message", (ev) => {
+            if (ev && ev.data && ev.data.type === "ORDERS_UPDATED") {
+                loadAdminOrders(false);
+            }
+        });
+    }
+
+    window.addEventListener("storage", (ev) => {
+        if (ev.key === "ready_orders" || ev.key === ADMIN_CACHE_KEY || ev.key === CAPTAINS_STORAGE_KEY || ev.key === OFFERS_STORAGE_KEY || ev.key === ADS_STORAGE_KEY) {
+            refreshCategoryAndBranchSuggestions();
+            populateProductFilters();
+            loadOffersFromStorage();
+            loadAdsFromStorage();
+            renderAdminOffers();
+            renderAdminAds();
+            loadAdminOrders(false);
+            loadCaptainsFromStorage();
+            renderCaptainsGrid();
+        }
+    });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+        let unlocked = false;
+        try {
+            unlocked = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+        } catch (_) {
+            unlocked = false;
+        }
+        applyLockState(unlocked);
+        loadAdminSettings();
+
+        const cached = readCachedSnapshot();
+        cloudSnapshot = cached;
+        let initialProds = [];
+        if (Array.isArray(cached.products) && cached.products.length > 0) {
+            initialProds = cached.products;
+        } else {
+            try {
+                initialProds = JSON.parse(localStorage.getItem("storeProducts") || "[]");
+            } catch (_) {
+                initialProds = [];
+            }
+        }
+
+        products = mergeCatalogWithDefaults(initialProds);
+        localStorage.setItem("storeProducts", JSON.stringify(products));
+
+        loadOffersFromStorage();
+        offersList = mergeOffersWithDefaults(offersList);
+        loadAdsFromStorage();
+        adsList = mergeAdsWithDefaults(adsList);
+
+        refreshCategoryAndBranchSuggestions();
+        populateProductFilters();
+        loadCaptainsFromStorage();
+        renderAdminProducts();
+        renderAdminOffers();
+        renderAdminAds();
+        renderCaptainsGrid();
+        updateAddProfitPreview();
+        await loadAdminOrders(false);
+    });
+
+    window.addEventListener("focus", () => {
+        loadAdminOrders(false);
+    });
+
+    setInterval(() => {
+        if (document.getElementById("tab-orders")?.classList.contains("active")) {
+            renderAdminOrders();
+        }
+    }, 1000);
+
+    setInterval(() => {
+        loadAdminOrders(false);
+    }, 20000);
+</script>
+</body>
+</html>
