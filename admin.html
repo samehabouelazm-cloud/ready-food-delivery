@@ -1120,40 +1120,97 @@
         }
     }
 
-    async function pushSnapshotToCloud(extraFields = {}) {
-        let base = { ...readCachedSnapshot(), ...cloudSnapshot };
-        try {
-            const latest = await fetchLatestCloudData();
-            base = { ...base, ...latest };
-        } catch (_) {}
+async function pushSnapshotToCloud(extraFields = {}) {
+    const base = { ...readCachedSnapshot(), ...cloudSnapshot };
+    const payload = {
+        ...base,
+        ...extraFields,
+        lastUpdatedAt: Date.now()
+    };
 
-        const payload = {
-            ...base,
-            ...extraFields,
-            lastUpdatedAt: Date.now()
-        };
+    cloudSnapshot = payload;
+    writeCachedSnapshot(payload);
 
-        cloudSnapshot = payload;
-        writeCachedSnapshot(payload);
-
-        try {
-            if (adminChannel) {
-                adminChannel.postMessage({ type: "PRODUCTS_UPDATED", at: Date.now() });
-            }
-        } catch (_) {}
-
-        try {
-            const postRes = await fetch(ADMIN_API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-            return postRes.ok;
-        } catch (_) {
-            return false;
+    try {
+        if (adminChannel) {
+            adminChannel.postMessage({ type: "PRODUCTS_UPDATED", at: Date.now() });
         }
+    } catch (_) {}
+
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+
+    try {
+        const postRes = await fetch(ADMIN_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: controller ? controller.signal : undefined
+        });
+        return postRes.ok;
+    } catch (_) {
+        return false;
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
+function addProduct() {
+    const name = (document.getElementById("pName")?.value || "").trim();
+    const customCat = (document.getElementById("pCatCustom")?.value || "").trim();
+    const selectedCat = (document.getElementById("pCatSelect")?.value || "").trim();
+    const cat = customCat || selectedCat || "عام";
+
+    const branch = (document.getElementById("pBranchCustom")?.value || "").trim() || "الفرع الرئيسي";
+    const price = parseFloat(document.getElementById("pPrice")?.value);
+    const costRaw = parseFloat(document.getElementById("pCost")?.value);
+    const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? costRaw : 0;
+    const stockRaw = parseInt(document.getElementById("pStock")?.value, 10);
+    const stock = Number.isFinite(stockRaw) && stockRaw >= 0 ? stockRaw : 100;
+    const image = (document.getElementById("pImg")?.value || "").trim();
+
+    if (!name || isNaN(price)) {
+        alert("أدخل اسم المنتج وسعر البيع على الأقل!");
+        return;
     }
 
+    products.push({
+        id: "p_" + Date.now(),
+        name,
+        category: cat,
+        branch,
+        costPrice,
+        price,
+        image,
+        stock,
+        initialStock: stock > 0 ? stock : 100,
+        outOfStock: stock <= 0
+    });
+
+    document.getElementById("pName").value = "";
+    document.getElementById("pCatCustom").value = "";
+    document.getElementById("pBranchCustom").value = "";
+    document.getElementById("pCost").value = "";
+    document.getElementById("pPrice").value = "";
+    document.getElementById("pStock").value = "";
+    document.getElementById("pImg").value = "";
+    updateAddProfitPreview();
+
+    try {
+        localStorage.setItem("storeProducts", JSON.stringify(products));
+    } catch (_) {}
+
+    refreshCategoryAndBranchSuggestions();
+    populateProductFilters();
+    renderAdminProducts();
+
+    pushSnapshotToCloud({ products }).then((synced) => {
+        const badge = document.getElementById("adminSyncBadge");
+        if (badge) {
+            badge.textContent = synced ? "● تمت المزامنة" : "● محفوظ محلياً";
+        }
+    });
+}
     function calcProfitMetrics(costVal, priceVal) {
         const cost = Number(costVal);
         const price = Number(priceVal);
