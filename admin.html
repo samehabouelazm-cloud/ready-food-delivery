@@ -2356,6 +2356,23 @@ function addProduct() {
     setInterval(() => {
         loadAdminOrders(false);
     }, 20000);
+
+function isAdminUnlockedNow() {
+    const overlay = document.getElementById("adminLockOverlay");
+    return !overlay || overlay.style.display === "none";
+}
+
+setInterval(() => {
+    if (!isAdminUnlockedNow()) return;
+    if (document.getElementById("tab-orders")?.classList.contains("active")) {
+        renderAdminOrders();
+    }
+}, 5000);
+
+setInterval(() => {
+    if (!isAdminUnlockedNow()) return;
+    loadAdminOrders(false);
+}, 45000);
 </script>
 </body>
 </html>
