@@ -2597,6 +2597,35 @@
         }
     }, 25000);
 })();
+const customerSyncChannel = typeof BroadcastChannel !== "undefined"
+    ? new BroadcastChannel("gahiz_store_live_sync")
+    : null;
+
+function applyCustomerLiveCatalogRefresh() {
+    try {
+        const latestProds = JSON.parse(localStorage.getItem("storeProducts") || "null");
+        if (Array.isArray(latestProds) && typeof products !== "undefined") {
+            products = latestProds;
+        }
+    } catch (_) {}
+    if (typeof renderCategories === "function") renderCategories();
+    if (typeof renderBranches === "function") renderBranches();
+    if (typeof renderProducts === "function") renderProducts();
+}
+if (customerSyncChannel) {
+    customerSyncChannel.addEventListener("message", (ev) => {
+        if (!ev || !ev.data) return;
+        const t = ev.data.type;
+        if (["PRODUCTS_UPDATED", "CATEGORIES_UPDATED", "BRANCHES_UPDATED", "CATEGORY_RENAMED", "BRANCH_RENAMED", "CATALOG_META_UPDATED"].includes(t)) {
+            applyCustomerLiveCatalogRefresh();
+        }
+    });
+}
+window.addEventListener("storage", (ev) => {
+    if (["storeProducts", "gahiz_categories_v1", "gahiz_branches_v1", "gahiz_meta_sync_pulse", "gahiz_lightning_cache"].includes(ev.key)) {
+        applyCustomerLiveCatalogRefresh();
+    }
+});
 </script>
 </body>
 </html>
