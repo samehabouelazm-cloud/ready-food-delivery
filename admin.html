@@ -581,36 +581,47 @@
     </div>
 
     <div id="tab-products" class="tab-panel">
-        <div class="section-box">
-            <h3 class="section-title">📦 إضافة منتج أو تنظيم قسم وفرع بمرونة كاملة</h3>
-            <div class="form-grid-3">
-                <div>
-                    <label class="field-label" for="pName">اسم المنتج *</label>
-                    <input type="text" id="pName" placeholder="مثال: ساندوتش فول / بلطي مشوي">
-                </div>
-
-                <div>
-                    <label class="field-label" for="pCatSelect">القسم *</label>
-                    <select id="pCatSelect" onchange="syncCustomCategoryFromSelect()">
-                        <option value="">-- اختر قسماً موجوداً --</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="field-label" for="pCatCustom">أو اكتب قسماً جديداً مباشرة</label>
-                    <input type="text" id="pCatCustom" placeholder="اسم قسم جديد (اختياري)">
-                </div>
+<div class="section-box" id="categoriesBranchesManagerBox">
+    <h3 class="section-title">🗂️ إدارة الأقسام والفروع (إضافة وتعديل فوري متزامن)</h3>
+    <div class="form-grid-2">
+        <div>
+            <label class="field-label" for="newCategoryInput">إضافة قسم جديد</label>
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="newCategoryInput" placeholder="مثال: مشويات / صيدلية / حلويات" style="margin-bottom:0;">
+                <button type="button" class="btn" onclick="addNewCategory()">إضافة</button>
             </div>
+        </div>
 
-            <div class="form-grid-3">
-                <div>
-                    <label class="field-label" for="pBranchCustom">الفرع التابع للمنتج</label>
-                    <input type="text" id="pBranchCustom" list="existingBranchesDatalist" placeholder="مثال: فرع بلطيم الرئيسي / فرع السوق">
-                    <datalist id="existingBranchesDatalist"></datalist>
-                </div>
+        <div>
+            <label class="field-label" for="newBranchInput">إضافة فرع جديد</label>
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="newBranchInput" placeholder="مثال: فرع المصيف / فرع الكوم الأحمر" style="margin-bottom:0;">
+                <button type="button" class="btn" onclick="addNewBranch()">إضافة</button>
+            </div>
+        </div>
+    </div>
 
-                <div>
-                    <label class="field-label" for="pCost">سعر التكلفة / الشراء (ج.م)</label>
+    <div class="form-grid-2" style="margin-top:14px;">
+        <div>
+            <label class="field-label" for="renameCategorySelect">تعديل اسم قسم قائم</label>
+            <select id="renameCategorySelect" onchange="syncCategoryRenameInput()"></select>
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="renameCategoryInput" placeholder="الاسم الجديد للقسم" style="margin-bottom:0;">
+                <button type="button" class="btn-sm btn-amber" style="padding:10px 14px;" onclick="renameCategoryEverywhere()">حفظ الاسم</button>
+            </div>
+        </div>
+
+        <div>
+            <label class="field-label" for="renameBranchSelect">تعديل اسم فرع قائم</label>
+            <select id="renameBranchSelect" onchange="syncBranchRenameInput()"></select>
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="renameBranchInput" placeholder="الاسم الجديد للفرع" style="margin-bottom:0;">
+                <button type="button" class="btn-sm btn-amber" style="padding:10px 14px;" onclick="renameBranchEverywhere()">حفظ الاسم</button>
+            </div>
+        </div>
+    </div>
+</div>
+        <label class="field-label" for="pCost">سعر التكلفة / الشراء (ج.م)</label>
                     <input type="number" id="pCost" step="0.01" min="0" placeholder="0" oninput="updateAddProfitPreview()">
                 </div>
 
