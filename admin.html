@@ -211,6 +211,7 @@
             font-weight: 700;
             cursor: pointer;
             font-size: 13px;
+            white-space: nowrap;
         }
 
         .btn:hover {
@@ -230,6 +231,7 @@
             font-weight: 700;
             cursor: pointer;
             margin: 2px;
+            white-space: nowrap;
         }
 
         .btn-blue { background: #0284c7; }
@@ -581,48 +583,77 @@
     </div>
 
     <div id="tab-products" class="tab-panel">
-<div class="section-box" id="categoriesBranchesManagerBox">
-    <h3 class="section-title">🗂️ إدارة الأقسام والفروع (إضافة وتعديل فوري متزامن)</h3>
-    <div class="form-grid-2">
-        <div>
-            <label class="field-label" for="newCategoryInput">إضافة قسم جديد</label>
-            <div style="display:flex; gap:8px;">
-                <input type="text" id="newCategoryInput" placeholder="مثال: مشويات / صيدلية / حلويات" style="margin-bottom:0;">
-                <button type="button" class="btn" onclick="addNewCategory()">إضافة</button>
+        <div class="section-box" id="categoriesBranchesManagerBox">
+            <h3 class="section-title">🗂️ إدارة الأقسام والفروع (إضافة وتعديل فوري متزامن مع المتجر)</h3>
+            <div class="form-grid-2">
+                <div>
+                    <label class="field-label" for="newCategoryInput">إضافة قسم جديد</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="newCategoryInput" placeholder="مثال: مشويات / صيدلية / حلويات" style="margin-bottom:0;">
+                        <button type="button" class="btn" onclick="addNewCategory()">إضافة</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="field-label" for="newBranchInput">إضافة فرع جديد</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="newBranchInput" placeholder="مثال: فرع المصيف / فرع الكوم الأحمر" style="margin-bottom:0;">
+                        <button type="button" class="btn" onclick="addNewBranch()">إضافة</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-grid-2" style="margin-top:14px;">
+                <div>
+                    <label class="field-label" for="renameCategorySelect">تعديل اسم قسم قائم</label>
+                    <select id="renameCategorySelect" onchange="syncCategoryRenameInput()"></select>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="renameCategoryInput" placeholder="الاسم الجديد للقسم" style="margin-bottom:0;">
+                        <button type="button" class="btn-sm btn-amber" style="padding:10px 14px;" onclick="renameCategoryEverywhere()">حفظ الاسم</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="field-label" for="renameBranchSelect">تعديل اسم فرع قائم</label>
+                    <select id="renameBranchSelect" onchange="syncBranchRenameInput()"></select>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="renameBranchInput" placeholder="الاسم الجديد للفرع" style="margin-bottom:0;">
+                        <button type="button" class="btn-sm btn-amber" style="padding:10px 14px;" onclick="renameBranchEverywhere()">حفظ الاسم</button>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div>
-            <label class="field-label" for="newBranchInput">إضافة فرع جديد</label>
-            <div style="display:flex; gap:8px;">
-                <input type="text" id="newBranchInput" placeholder="مثال: فرع المصيف / فرع الكوم الأحمر" style="margin-bottom:0;">
-                <button type="button" class="btn" onclick="addNewBranch()">إضافة</button>
-            </div>
-        </div>
-    </div>
+        <div class="section-box">
+            <h3 class="section-title">📦 إضافة منتج أو تنظيم قسم وفرع بمرونة كاملة</h3>
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="pName">اسم المنتج *</label>
+                    <input type="text" id="pName" placeholder="مثال: ساندوتش فول / بلطي مشوي">
+                </div>
 
-    <div class="form-grid-2" style="margin-top:14px;">
-        <div>
-            <label class="field-label" for="renameCategorySelect">تعديل اسم قسم قائم</label>
-            <select id="renameCategorySelect" onchange="syncCategoryRenameInput()"></select>
-            <div style="display:flex; gap:8px;">
-                <input type="text" id="renameCategoryInput" placeholder="الاسم الجديد للقسم" style="margin-bottom:0;">
-                <button type="button" class="btn-sm btn-amber" style="padding:10px 14px;" onclick="renameCategoryEverywhere()">حفظ الاسم</button>
-            </div>
-        </div>
+                <div>
+                    <label class="field-label" for="pCatSelect">القسم *</label>
+                    <select id="pCatSelect" onchange="syncCustomCategoryFromSelect()">
+                        <option value="">-- اختر قسماً موجوداً --</option>
+                    </select>
+                </div>
 
-        <div>
-            <label class="field-label" for="renameBranchSelect">تعديل اسم فرع قائم</label>
-            <select id="renameBranchSelect" onchange="syncBranchRenameInput()"></select>
-            <div style="display:flex; gap:8px;">
-                <input type="text" id="renameBranchInput" placeholder="الاسم الجديد للفرع" style="margin-bottom:0;">
-                <button type="button" class="btn-sm btn-amber" style="padding:10px 14px;" onclick="renameBranchEverywhere()">حفظ الاسم</button>
+                <div>
+                    <label class="field-label" for="pCatCustom">أو اكتب قسماً جديداً مباشرة</label>
+                    <input type="text" id="pCatCustom" placeholder="اسم قسم جديد (اختياري)">
+                </div>
             </div>
-        </div>
-    </div>
-</div>
-</div>
-        <label class="field-label" for="pCost">سعر التكلفة / الشراء (ج.م)</label>
+
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="pBranchCustom">الفرع التابع للمنتج</label>
+                    <input type="text" id="pBranchCustom" list="existingBranchesDatalist" placeholder="مثال: فرع بلطيم الرئيسي / فرع السوق">
+                    <datalist id="existingBranchesDatalist"></datalist>
+                </div>
+
+                <div>
+                    <label class="field-label" for="pCost">سعر التكلفة / الشراء (ج.م)</label>
                     <input type="number" id="pCost" step="0.01" min="0" placeholder="0" oninput="updateAddProfitPreview()">
                 </div>
 
@@ -913,174 +944,21 @@
         </div>
     </div>
 </div>
+
 <script>
-    const ADMIN_PASSCODE = "Ss@12345678901234567890";
+    const ADMIN_PASSCODE = "Ss@1234567890";
     const ADMIN_AUTH_KEY = "gahiz_admin_unlocked_v1";
     const ADMIN_API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
     const ADMIN_CACHE_KEY = "gahiz_lightning_cache";
     const CAPTAINS_STORAGE_KEY = "gahiz_captains_v1";
     const OFFERS_STORAGE_KEY = "gahiz_offers_v1";
     const ADS_STORAGE_KEY = "gahiz_ads_v1";
+    const CATEGORIES_STORAGE_KEY = "gahiz_categories_v1";
+    const BRANCHES_STORAGE_KEY = "gahiz_branches_v1";
     const ADMIN_SETTINGS_KEY = "gahiz_admin_settings_v1";
     const ADMIN_CHANNEL_NAME = "gahiz_store_live_sync";
     const DEFAULT_WHATSAPP_NUMBER = "01042377974";
-const CATEGORIES_STORAGE_KEY = "gahiz_categories_v1";
-const BRANCHES_STORAGE_KEY = "gahiz_branches_v1";
 
-let categoriesList = [];
-let branchesList = [];
-
-function getAllCategories() {
-    let saved = [];
-    try {
-        saved = JSON.parse(localStorage.getItem(CATEGORIES_STORAGE_KEY) || "[]");
-    } catch (_) {}
-    const fromProducts = products.map(p => String(p.category || "").trim()).filter(Boolean);
-    const cloudCats = Array.isArray(cloudSnapshot.categories) ? cloudSnapshot.categories : [];
-    return Array.from(new Set([...(Array.isArray(saved) ? saved : []), ...cloudCats, ...fromProducts]));
-}
-
-function getAllBranches() {
-    let saved = [];
-    try {
-        saved = JSON.parse(localStorage.getItem(BRANCHES_STORAGE_KEY) || "[]");
-    } catch (_) {}
-    const fromProducts = products.map(p => String(p.branch || p.subCategory || "").trim()).filter(Boolean);
-    const cloudBranches = Array.isArray(cloudSnapshot.branches) ? cloudSnapshot.branches : [];
-    return Array.from(new Set([...(Array.isArray(saved) ? saved : []), ...cloudBranches, ...fromProducts]));
-}
-
-function syncCategoryRenameInput() {
-    const sel = document.getElementById("renameCategorySelect");
-    const inp = document.getElementById("renameCategoryInput");
-    if (sel && inp) inp.value = sel.value || "";
-}
-
-function syncBranchRenameInput() {
-    const sel = document.getElementById("renameBranchSelect");
-    const inp = document.getElementById("renameBranchInput");
-    if (sel && inp) inp.value = sel.value || "";
-}
-
-function refreshCategoryAndBranchUI() {
-    categoriesList = getAllCategories();
-    branchesList = getAllBranches();
-
-    try {
-        localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categoriesList));
-        localStorage.setItem(BRANCHES_STORAGE_KEY, JSON.stringify(branchesList));
-    } catch (_) {}
-
-    const renameCatSel = document.getElementById("renameCategorySelect");
-    if (renameCatSel) {
-        const prev = renameCatSel.value;
-        renameCatSel.innerHTML = `<option value="">-- اختر قسماً لتعديله --</option>` +
-            categoriesList.map(c => `<option value="${escapeHtml(c)}" ${c === prev ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
-        syncCategoryRenameInput();
-    }
-
-    const renameBranchSel = document.getElementById("renameBranchSelect");
-    if (renameBranchSel) {
-        const prev = renameBranchSel.value;
-        renameBranchSel.innerHTML = `<option value="">-- اختر فرعاً لتعديله --</option>` +
-            branchesList.map(b => `<option value="${escapeHtml(b)}" ${b === prev ? "selected" : ""}>${escapeHtml(b)}</option>`).join("");
-        syncBranchRenameInput();
-    }
-
-    refreshCategoryAndBranchSuggestions();
-    populateProductFilters();
-}
-
-function broadcastCatalogMetaUpdate(actionType = "CATALOG_META_UPDATED") {
-    const stamp = Date.now();
-    try {
-        localStorage.setItem("gahiz_meta_sync_pulse", String(stamp));
-    } catch (_) {}
-
-    try {
-        if (adminChannel) {
-            adminChannel.postMessage({ type: actionType, categories: categoriesList, branches: branchesList, at: stamp });
-        }
-    } catch (_) {}
-
-    pushSnapshotToCloud({
-        products,
-        categories: categoriesList,
-        branches: branchesList,
-        metaUpdatedAt: stamp
-    });
-}
-
-function addNewCategory() {
-    const inp = document.getElementById("newCategoryInput");
-    const name = (inp?.value || "").trim();
-    if (!name) return alert("اكتب اسم القسم الجديد أولاً.");
-
-    if (!categoriesList.includes(name)) {
-        categoriesList.push(name);
-    }
-    if (inp) inp.value = "";
-
-    refreshCategoryAndBranchUI();
-    broadcastCatalogMetaUpdate("CATEGORIES_UPDATED");
-}
-
-function addNewBranch() {
-    const inp = document.getElementById("newBranchInput");
-    const name = (inp?.value || "").trim();
-    if (!name) return alert("اكتب اسم الفرع الجديد أولاً.");
-
-    if (!branchesList.includes(name)) {
-        branchesList.push(name);
-    }
-    if (inp) inp.value = "";
-
-    refreshCategoryAndBranchUI();
-    broadcastCatalogMetaUpdate("BRANCHES_UPDATED");
-}
-
-function renameCategoryEverywhere() {
-    const sel = document.getElementById("renameCategorySelect");
-    const inp = document.getElementById("renameCategoryInput");
-    const oldName = (sel?.value || "").trim();
-    const newName = (inp?.value || "").trim();
-
-    if (!oldName || !newName) return alert("اختر القسم القديم واكتب الاسم الجديد.");
-    if (oldName === newName) return;
-
-    products = products.map(p => (String(p.category || "").trim() === oldName ? { ...p, category: newName } : p));
-    categoriesList = categoriesList.map(c => (c === oldName ? newName : c));
-
-    try { localStorage.setItem("storeProducts", JSON.stringify(products)); } catch (_) {}
-    refreshCategoryAndBranchUI();
-    renderAdminProducts();
-    if (sel) sel.value = newName;
-    syncCategoryRenameInput();
-    broadcastCatalogMetaUpdate("CATEGORY_RENAMED");
-}
-
-function renameBranchEverywhere() {
-    const sel = document.getElementById("renameBranchSelect");
-    const inp = document.getElementById("renameBranchInput");
-    const oldName = (sel?.value || "").trim();
-    const newName = (inp?.value || "").trim();
-
-    if (!oldName || !newName) return alert("اختر الفرع القديم واكتب الاسم الجديد.");
-    if (oldName === newName) return;
-
-    products = products.map(p => {
-        const curBranch = String(p.branch || p.subCategory || "").trim();
-        return curBranch === oldName ? { ...p, branch: newName, subCategory: newName } : p;
-    });
-    branchesList = branchesList.map(b => (b === oldName ? newName : b));
-
-    try { localStorage.setItem("storeProducts", JSON.stringify(products)); } catch (_) {}
-    refreshCategoryAndBranchUI();
-    renderAdminProducts();
-    if (sel) sel.value = newName;
-    syncBranchRenameInput();
-    broadcastCatalogMetaUpdate("BRANCH_RENAMED");
-}
     const DEFAULT_CATALOG_PRODUCTS = [
         { id: "ft_1", name: "ساندوتش فول سادة / زيت حار", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 6, price: 10, image: "", stock: 100, initialStock: 100, outOfStock: false },
         { id: "ft_2", name: "ساندوتش طعمية مقرمشة", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 5, price: 8, image: "", stock: 100, initialStock: 100, outOfStock: false },
@@ -1173,6 +1051,8 @@ function renameBranchEverywhere() {
         : null;
 
     let products = [];
+    let categoriesList = [];
+    let branchesList = [];
     let offersList = [];
     let adsList = [];
     let ordersList = [];
@@ -1238,6 +1118,11 @@ function renameBranchEverywhere() {
         applyLockState(false);
     }
 
+    function isAdminUnlockedNow() {
+        const overlay = document.getElementById("adminLockOverlay");
+        return !overlay || overlay.style.display === "none";
+    }
+
     function switchAdminTab(tabName) {
         document.querySelectorAll(".nav-tab-btn").forEach(btn => {
             btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
@@ -1246,10 +1131,10 @@ function renameBranchEverywhere() {
             panel.classList.toggle("active", panel.id === `tab-${tabName}`);
         });
         if (tabName === "products") {
-            refreshCategoryAndBranchSuggestions();
-            populateProductFilters();
+            refreshCategoryAndBranchUI();
         }
     }
+
     function readCachedSnapshot() {
         try {
             const raw = localStorage.getItem(ADMIN_CACHE_KEY);
@@ -1286,97 +1171,41 @@ function renameBranchEverywhere() {
         }
     }
 
-async function pushSnapshotToCloud(extraFields = {}) {
-    const base = { ...readCachedSnapshot(), ...cloudSnapshot };
-    const payload = {
-        ...base,
-        ...extraFields,
-        lastUpdatedAt: Date.now()
-    };
+    async function pushSnapshotToCloud(extraFields = {}) {
+        const base = { ...readCachedSnapshot(), ...cloudSnapshot };
+        const payload = {
+            ...base,
+            ...extraFields,
+            lastUpdatedAt: Date.now()
+        };
 
-    cloudSnapshot = payload;
-    writeCachedSnapshot(payload);
+        cloudSnapshot = payload;
+        writeCachedSnapshot(payload);
 
-    try {
-        if (adminChannel) {
-            adminChannel.postMessage({ type: "PRODUCTS_UPDATED", at: Date.now() });
+        try {
+            if (adminChannel) {
+                adminChannel.postMessage({ type: "PRODUCTS_UPDATED", at: Date.now() });
+            }
+        } catch (_) {}
+
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+
+        try {
+            const postRes = await fetch(ADMIN_API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+                signal: controller ? controller.signal : undefined
+            });
+            return postRes.ok;
+        } catch (_) {
+            return false;
+        } finally {
+            if (timer) clearTimeout(timer);
         }
-    } catch (_) {}
-
-    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
-
-    try {
-        const postRes = await fetch(ADMIN_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-            signal: controller ? controller.signal : undefined
-        });
-        return postRes.ok;
-    } catch (_) {
-        return false;
-    } finally {
-        if (timer) clearTimeout(timer);
-    }
-}
-
-function addProduct() {
-    const name = (document.getElementById("pName")?.value || "").trim();
-    const customCat = (document.getElementById("pCatCustom")?.value || "").trim();
-    const selectedCat = (document.getElementById("pCatSelect")?.value || "").trim();
-    const cat = customCat || selectedCat || "عام";
-
-    const branch = (document.getElementById("pBranchCustom")?.value || "").trim() || "الفرع الرئيسي";
-    const price = parseFloat(document.getElementById("pPrice")?.value);
-    const costRaw = parseFloat(document.getElementById("pCost")?.value);
-    const costPrice = Number.isFinite(costRaw) && costRaw >= 0 ? costRaw : 0;
-    const stockRaw = parseInt(document.getElementById("pStock")?.value, 10);
-    const stock = Number.isFinite(stockRaw) && stockRaw >= 0 ? stockRaw : 100;
-    const image = (document.getElementById("pImg")?.value || "").trim();
-
-    if (!name || isNaN(price)) {
-        alert("أدخل اسم المنتج وسعر البيع على الأقل!");
-        return;
     }
 
-    products.push({
-        id: "p_" + Date.now(),
-        name,
-        category: cat,
-        branch,
-        costPrice,
-        price,
-        image,
-        stock,
-        initialStock: stock > 0 ? stock : 100,
-        outOfStock: stock <= 0
-    });
-
-    document.getElementById("pName").value = "";
-    document.getElementById("pCatCustom").value = "";
-    document.getElementById("pBranchCustom").value = "";
-    document.getElementById("pCost").value = "";
-    document.getElementById("pPrice").value = "";
-    document.getElementById("pStock").value = "";
-    document.getElementById("pImg").value = "";
-    updateAddProfitPreview();
-
-    try {
-        localStorage.setItem("storeProducts", JSON.stringify(products));
-    } catch (_) {}
-
-    refreshCategoryAndBranchSuggestions();
-    populateProductFilters();
-    renderAdminProducts();
-
-    pushSnapshotToCloud({ products }).then((synced) => {
-        const badge = document.getElementById("adminSyncBadge");
-        if (badge) {
-            badge.textContent = synced ? "● تمت المزامنة" : "● محفوظ محلياً";
-        }
-    });
-}
     function calcProfitMetrics(costVal, priceVal) {
         const cost = Number(costVal);
         const price = Number(priceVal);
@@ -1418,6 +1247,204 @@ function addProduct() {
         if (capsEl) capsEl.textContent = String(captainsList.length);
     }
 
+    function getAllCategories() {
+        let saved = [];
+        try {
+            saved = JSON.parse(localStorage.getItem(CATEGORIES_STORAGE_KEY) || "[]");
+        } catch (_) {}
+        const fromProducts = products.map(p => String(p.category || "").trim()).filter(Boolean);
+        const cloudCats = Array.isArray(cloudSnapshot.categories) ? cloudSnapshot.categories : [];
+        return Array.from(new Set([...(Array.isArray(saved) ? saved : []), ...cloudCats, ...fromProducts]));
+    }
+
+    function getAllBranches() {
+        let saved = [];
+        try {
+            saved = JSON.parse(localStorage.getItem(BRANCHES_STORAGE_KEY) || "[]");
+        } catch (_) {}
+        const fromProducts = products.map(p => String(p.branch || p.subCategory || "").trim()).filter(Boolean);
+        const cloudBranches = Array.isArray(cloudSnapshot.branches) ? cloudSnapshot.branches : [];
+        return Array.from(new Set([...(Array.isArray(saved) ? saved : []), ...cloudBranches, ...fromProducts]));
+    }
+
+    function syncCategoryRenameInput() {
+        const sel = document.getElementById("renameCategorySelect");
+        const inp = document.getElementById("renameCategoryInput");
+        if (sel && inp) inp.value = sel.value || "";
+    }
+
+    function syncBranchRenameInput() {
+        const sel = document.getElementById("renameBranchSelect");
+        const inp = document.getElementById("renameBranchInput");
+        if (sel && inp) inp.value = sel.value || "";
+    }
+
+    function ensureCategoryBranchSelectsPopulated() {
+        categoriesList = getAllCategories();
+        branchesList = getAllBranches();
+
+        const renameCatSel = document.getElementById("renameCategorySelect");
+        const renameCatInp = document.getElementById("renameCategoryInput");
+        if (renameCatSel) {
+            const currentVal = renameCatSel.value;
+            renameCatSel.innerHTML =
+                `<option value="">-- اختر قسماً (${categoriesList.length}) --</option>` +
+                categoriesList.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+            if (currentVal && categoriesList.includes(currentVal)) {
+                renameCatSel.value = currentVal;
+            } else if (categoriesList.length > 0 && !renameCatSel.value) {
+                renameCatSel.selectedIndex = 1;
+            }
+            if (renameCatInp) {
+                renameCatInp.value = renameCatSel.value || "";
+            }
+        }
+
+        const renameBranchSel = document.getElementById("renameBranchSelect");
+        const renameBranchInp = document.getElementById("renameBranchInput");
+        if (renameBranchSel) {
+            const currentBranch = renameBranchSel.value;
+            renameBranchSel.innerHTML =
+                `<option value="">-- اختر فرعاً (${branchesList.length}) --</option>` +
+                branchesList.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+            if (currentBranch && branchesList.includes(currentBranch)) {
+                renameBranchSel.value = currentBranch;
+            } else if (branchesList.length > 0 && !renameBranchSel.value) {
+                renameBranchSel.selectedIndex = 1;
+            }
+            if (renameBranchInp) {
+                renameBranchInp.value = renameBranchSel.value || "";
+            }
+        }
+    }
+
+    function refreshCategoryAndBranchUI() {
+        ensureCategoryBranchSelectsPopulated();
+        try {
+            localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categoriesList));
+            localStorage.setItem(BRANCHES_STORAGE_KEY, JSON.stringify(branchesList));
+        } catch (_) {}
+        refreshCategoryAndBranchSuggestions();
+        populateProductFilters();
+    }
+
+    function broadcastCatalogMetaUpdate(actionType = "CATALOG_META_UPDATED") {
+        const stamp = Date.now();
+        try {
+            localStorage.setItem("gahiz_meta_sync_pulse", String(stamp));
+        } catch (_) {}
+
+        try {
+            if (adminChannel) {
+                adminChannel.postMessage({ type: actionType, categories: categoriesList, branches: branchesList, at: stamp });
+            }
+        } catch (_) {}
+
+        pushSnapshotToCloud({
+            products,
+            categories: categoriesList,
+            branches: branchesList,
+            metaUpdatedAt: stamp
+        });
+    }
+
+    function addNewCategory() {
+        const inp = document.getElementById("newCategoryInput");
+        const name = (inp?.value || "").trim();
+        if (!name) return alert("اكتب اسم القسم الجديد أولاً.");
+
+        if (!categoriesList.includes(name)) {
+            categoriesList.push(name);
+        }
+        if (inp) inp.value = "";
+
+        refreshCategoryAndBranchUI();
+        broadcastCatalogMetaUpdate("CATEGORIES_UPDATED");
+    }
+
+    function addNewBranch() {
+        const inp = document.getElementById("newBranchInput");
+        const name = (inp?.value || "").trim();
+        if (!name) return alert("اكتب اسم الفرع الجديد أولاً.");
+
+        if (!branchesList.includes(name)) {
+            branchesList.push(name);
+        }
+        if (inp) inp.value = "";
+
+        refreshCategoryAndBranchUI();
+        broadcastCatalogMetaUpdate("BRANCHES_UPDATED");
+    }
+
+    function renameCategoryEverywhere() {
+        const sel = document.getElementById("renameCategorySelect");
+        const inp = document.getElementById("renameCategoryInput");
+        const oldName = String(sel?.value || "").trim();
+        const newName = String(inp?.value || "").trim();
+
+        if (!oldName) {
+            alert("اختر القسم المراد تعديله من القائمة المنسدلة أولاً.");
+            return;
+        }
+        if (!newName) {
+            alert("اكتب الاسم الجديد للقسم.");
+            return;
+        }
+        if (oldName === newName) return;
+
+        products = products.map(p =>
+            String(p.category || "").trim() === oldName ? { ...p, category: newName } : p
+        );
+        categoriesList = Array.from(new Set(categoriesList.map(c => (c === oldName ? newName : c))));
+
+        try {
+            localStorage.setItem("storeProducts", JSON.stringify(products));
+            localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categoriesList));
+        } catch (_) {}
+
+        refreshCategoryAndBranchUI();
+        if (sel) sel.value = newName;
+        if (inp) inp.value = newName;
+        renderAdminProducts();
+        broadcastCatalogMetaUpdate("CATEGORY_RENAMED");
+        alert(`✅ تم تعديل القسم "${oldName}" إلى "${newName}".`);
+    }
+
+    function renameBranchEverywhere() {
+        const sel = document.getElementById("renameBranchSelect");
+        const inp = document.getElementById("renameBranchInput");
+        const oldName = String(sel?.value || "").trim();
+        const newName = String(inp?.value || "").trim();
+
+        if (!oldName) {
+            alert("اختر الفرع المراد تعديله من القائمة المنسدلة أولاً.");
+            return;
+        }
+        if (!newName) {
+            alert("اكتب الاسم الجديد للفرع.");
+            return;
+        }
+        if (oldName === newName) return;
+
+        products = products.map(p => {
+            const curBranch = String(p.branch || p.subCategory || "").trim();
+            return curBranch === oldName ? { ...p, branch: newName, subCategory: newName } : p;
+        });
+        branchesList = Array.from(new Set(branchesList.map(b => (b === oldName ? newName : b))));
+
+        try {
+            localStorage.setItem("storeProducts", JSON.stringify(products));
+            localStorage.setItem(BRANCHES_STORAGE_KEY, JSON.stringify(branchesList));
+        } catch (_) {}
+
+        refreshCategoryAndBranchUI();
+        if (sel) sel.value = newName;
+        if (inp) inp.value = newName;
+        renderAdminProducts();
+        broadcastCatalogMetaUpdate("BRANCH_RENAMED");
+        alert(`✅ تم تعديل الفرع "${oldName}" إلى "${newName}".`);
+    }
+
     function mergeCatalogWithDefaults(currentProducts) {
         const baseList = Array.isArray(currentProducts) ? [...currentProducts] : [];
         const existingKeys = new Set(
@@ -1456,13 +1483,18 @@ function addProduct() {
         localStorage.setItem(OFFERS_STORAGE_KEY, JSON.stringify(offersList));
         localStorage.setItem(ADS_STORAGE_KEY, JSON.stringify(adsList));
 
-        refreshCategoryAndBranchSuggestions();
-        populateProductFilters();
+        refreshCategoryAndBranchUI();
         renderAdminProducts();
         renderAdminOffers();
         renderAdminAds();
 
-        const synced = await pushSnapshotToCloud({ products, offers: offersList, ads: adsList });
+        const synced = await pushSnapshotToCloud({
+            products,
+            categories: categoriesList,
+            branches: branchesList,
+            offers: offersList,
+            ads: adsList
+        });
         alert(synced
             ? "✅ تم استعادة المنتجات والعروض والإعلانات ومزامنتها بنجاح."
             : "⚠️ تم استعادة البيانات محلياً."
@@ -1471,9 +1503,11 @@ function addProduct() {
 
     function refreshCategoryAndBranchSuggestions() {
         const cats = Array.from(new Set([
+            ...categoriesList,
             ...products.map(p => String(p.category || "").trim()).filter(Boolean)
         ]));
         const branches = Array.from(new Set([
+            ...branchesList,
             ...products.map(p => String(p.branch || p.subCategory || "").trim()).filter(Boolean)
         ]));
 
@@ -1509,14 +1543,20 @@ function addProduct() {
 
         if (catFilterSel) {
             const prevCat = catFilterSel.value || "ALL";
-            const cats = Array.from(new Set(products.map(p => p.category || "عام")));
+            const cats = Array.from(new Set([
+                ...categoriesList,
+                ...products.map(p => p.category || "عام")
+            ]));
             catFilterSel.innerHTML = `<option value="ALL">كل الأقسام (${products.length})</option>` +
                 cats.map(c => `<option value="${escapeHtml(c)}" ${c === prevCat ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
         }
 
         if (branchFilterSel) {
             const prevBranch = branchFilterSel.value || "ALL";
-            const branches = Array.from(new Set(products.map(p => p.branch || p.subCategory).filter(Boolean)));
+            const branches = Array.from(new Set([
+                ...branchesList,
+                ...products.map(p => p.branch || p.subCategory).filter(Boolean)
+            ]));
             branchFilterSel.innerHTML = `<option value="ALL">كل الفروع (${branches.length})</option>` +
                 branches.map(b => `<option value="${escapeHtml(b)}" ${b === prevBranch ? "selected" : ""}>${escapeHtml(b)}</option>`).join("");
         }
@@ -1583,7 +1623,7 @@ function addProduct() {
 
             tbody.innerHTML += `
                 <tr>
-                    <td><img src="${escapeHtml(p.image || '')}" width="36" height="36" style="object-fit:cover; border-radius:5px; margin:auto;" onerror="this.style.display='none'"></td>
+                    <td><img src="${escapeHtml(p.image || '')}" width="36" height="36" loading="lazy" decoding="async" style="object-fit:cover; border-radius:5px; margin:auto;" onerror="this.style.display='none'"></td>
                     <td><b>${escapeHtml(p.name)}</b></td>
                     <td>${escapeHtml(p.category || "عام")} <br><span style="font-size:11px; color:#94a3b8;">(${escapeHtml(branchName)})</span></td>
                     <td>${m.cost} ج.م</td>
@@ -1633,7 +1673,7 @@ function addProduct() {
         );
     }
 
-    async function addProduct() {
+    function addProduct() {
         const name = (document.getElementById("pName")?.value || "").trim();
         const customCat = (document.getElementById("pCatCustom")?.value || "").trim();
         const selectedCat = (document.getElementById("pCatSelect")?.value || "").trim();
@@ -1665,6 +1705,9 @@ function addProduct() {
             outOfStock: stock <= 0
         });
 
+        if (!categoriesList.includes(cat)) categoriesList.push(cat);
+        if (!branchesList.includes(branch)) branchesList.push(branch);
+
         document.getElementById("pName").value = "";
         document.getElementById("pCatCustom").value = "";
         document.getElementById("pBranchCustom").value = "";
@@ -1674,20 +1717,30 @@ function addProduct() {
         document.getElementById("pImg").value = "";
         updateAddProfitPreview();
 
-        localStorage.setItem("storeProducts", JSON.stringify(products));
-        refreshCategoryAndBranchSuggestions();
-        populateProductFilters();
+        try {
+            localStorage.setItem("storeProducts", JSON.stringify(products));
+        } catch (_) {}
+
+        refreshCategoryAndBranchUI();
         renderAdminProducts();
 
-        const synced = await pushSnapshotToCloud({ products });
-        alert(synced ? "✅ تم إضافة المنتج ومزامنته بنجاح للعملاء!" : "⚠️ تم الحفظ محلياً، تعذر تأكيد الرفع للسحابة.");
+        pushSnapshotToCloud({
+            products,
+            categories: categoriesList,
+            branches: branchesList
+        }).then((synced) => {
+            const badge = document.getElementById("adminSyncBadge");
+            if (badge) {
+                badge.textContent = synced ? "● تمت المزامنة" : "● محفوظ محلياً";
+            }
+        });
     }
 
     function openEditProductModal(idx) {
         const prod = products[idx];
         if (!prod) return;
 
-        refreshCategoryAndBranchSuggestions();
+        refreshCategoryAndBranchUI();
         document.getElementById("editProdIndex").value = String(idx);
         document.getElementById("editProdName").value = prod.name || "";
         document.getElementById("editProdCat").value = prod.category || "عام";
@@ -1738,13 +1791,19 @@ function addProduct() {
             updatedAt: new Date().toISOString()
         };
 
+        if (!categoriesList.includes(cat)) categoriesList.push(cat);
+        if (!branchesList.includes(branch)) branchesList.push(branch);
+
         closeEditProductModal();
         localStorage.setItem("storeProducts", JSON.stringify(products));
-        refreshCategoryAndBranchSuggestions();
-        populateProductFilters();
+        refreshCategoryAndBranchUI();
         renderAdminProducts();
 
-        const synced = await pushSnapshotToCloud({ products });
+        const synced = await pushSnapshotToCloud({
+            products,
+            categories: categoriesList,
+            branches: branchesList
+        });
         alert(synced ? "✅ تم حفظ تعديل المنتج ومزامنته." : "⚠️ تم حفظ التعديل محلياً.");
     }
 
@@ -1752,8 +1811,7 @@ function addProduct() {
         if (!confirm("هل أنت متأكد من الحذف؟")) return;
         products.splice(idx, 1);
         localStorage.setItem("storeProducts", JSON.stringify(products));
-        refreshCategoryAndBranchSuggestions();
-        populateProductFilters();
+        refreshCategoryAndBranchUI();
         renderAdminProducts();
         await pushSnapshotToCloud({ products });
     }
@@ -2399,11 +2457,17 @@ function addProduct() {
             cloudSnapshot = { ...cloudSnapshot, ...latest };
             writeCachedSnapshot(cloudSnapshot);
 
+            if (Array.isArray(latest.categories) && latest.categories.length > 0) {
+                localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(latest.categories));
+            }
+            if (Array.isArray(latest.branches) && latest.branches.length > 0) {
+                localStorage.setItem(BRANCHES_STORAGE_KEY, JSON.stringify(latest.branches));
+            }
+
             if (Array.isArray(latest.products) && latest.products.length > 0) {
                 products = mergeCatalogWithDefaults(latest.products);
                 localStorage.setItem("storeProducts", JSON.stringify(products));
-                refreshCategoryAndBranchSuggestions();
-                populateProductFilters();
+                refreshCategoryAndBranchUI();
                 renderAdminProducts();
             }
 
@@ -2436,8 +2500,7 @@ function addProduct() {
     }
 
     async function refreshAllAdminData(showNotice = false) {
-        refreshCategoryAndBranchSuggestions();
-        populateProductFilters();
+        refreshCategoryAndBranchUI();
         renderAdminOffers();
         renderAdminAds();
         await loadAdminOrders(showNotice);
@@ -2454,9 +2517,8 @@ function addProduct() {
     }
 
     window.addEventListener("storage", (ev) => {
-        if (ev.key === "ready_orders" || ev.key === ADMIN_CACHE_KEY || ev.key === CAPTAINS_STORAGE_KEY || ev.key === OFFERS_STORAGE_KEY || ev.key === ADS_STORAGE_KEY) {
-            refreshCategoryAndBranchSuggestions();
-            populateProductFilters();
+        if (ev.key === "ready_orders" || ev.key === ADMIN_CACHE_KEY || ev.key === CAPTAINS_STORAGE_KEY || ev.key === OFFERS_STORAGE_KEY || ev.key === ADS_STORAGE_KEY || ev.key === CATEGORIES_STORAGE_KEY || ev.key === BRANCHES_STORAGE_KEY) {
+            refreshCategoryAndBranchUI();
             loadOffersFromStorage();
             loadAdsFromStorage();
             renderAdminOffers();
@@ -2498,8 +2560,7 @@ function addProduct() {
         loadAdsFromStorage();
         adsList = mergeAdsWithDefaults(adsList);
 
-        refreshCategoryAndBranchSuggestions();
-        populateProductFilters();
+        refreshCategoryAndBranchUI();
         loadCaptainsFromStorage();
         renderAdminProducts();
         renderAdminOffers();
@@ -2510,35 +2571,21 @@ function addProduct() {
     });
 
     window.addEventListener("focus", () => {
+        if (!isAdminUnlockedNow()) return;
         loadAdminOrders(false);
     });
 
     setInterval(() => {
+        if (!isAdminUnlockedNow()) return;
         if (document.getElementById("tab-orders")?.classList.contains("active")) {
             renderAdminOrders();
         }
-    }, 1000);
+    }, 5000);
 
     setInterval(() => {
+        if (!isAdminUnlockedNow()) return;
         loadAdminOrders(false);
-    }, 20000);
-
-function isAdminUnlockedNow() {
-    const overlay = document.getElementById("adminLockOverlay");
-    return !overlay || overlay.style.display === "none";
-}
-
-setInterval(() => {
-    if (!isAdminUnlockedNow()) return;
-    if (document.getElementById("tab-orders")?.classList.contains("active")) {
-        renderAdminOrders();
-    }
-}, 5000);
-
-setInterval(() => {
-    if (!isAdminUnlockedNow()) return;
-    loadAdminOrders(false);
-}, 45000);
+    }, 45000);
 </script>
 </body>
 </html>
