@@ -621,6 +621,7 @@
         </div>
     </div>
 </div>
+</div>
         <label class="field-label" for="pCost">سعر التكلفة / الشراء (ج.م)</label>
                     <input type="number" id="pCost" step="0.01" min="0" placeholder="0" oninput="updateAddProfitPreview()">
                 </div>
@@ -912,7 +913,6 @@
         </div>
     </div>
 </div>
-
 <script>
     const ADMIN_PASSCODE = "Ss@12345678901234567890";
     const ADMIN_AUTH_KEY = "gahiz_admin_unlocked_v1";
@@ -924,7 +924,163 @@
     const ADMIN_SETTINGS_KEY = "gahiz_admin_settings_v1";
     const ADMIN_CHANNEL_NAME = "gahiz_store_live_sync";
     const DEFAULT_WHATSAPP_NUMBER = "01042377974";
+const CATEGORIES_STORAGE_KEY = "gahiz_categories_v1";
+const BRANCHES_STORAGE_KEY = "gahiz_branches_v1";
 
+let categoriesList = [];
+let branchesList = [];
+
+function getAllCategories() {
+    let saved = [];
+    try {
+        saved = JSON.parse(localStorage.getItem(CATEGORIES_STORAGE_KEY) || "[]");
+    } catch (_) {}
+    const fromProducts = products.map(p => String(p.category || "").trim()).filter(Boolean);
+    const cloudCats = Array.isArray(cloudSnapshot.categories) ? cloudSnapshot.categories : [];
+    return Array.from(new Set([...(Array.isArray(saved) ? saved : []), ...cloudCats, ...fromProducts]));
+}
+
+function getAllBranches() {
+    let saved = [];
+    try {
+        saved = JSON.parse(localStorage.getItem(BRANCHES_STORAGE_KEY) || "[]");
+    } catch (_) {}
+    const fromProducts = products.map(p => String(p.branch || p.subCategory || "").trim()).filter(Boolean);
+    const cloudBranches = Array.isArray(cloudSnapshot.branches) ? cloudSnapshot.branches : [];
+    return Array.from(new Set([...(Array.isArray(saved) ? saved : []), ...cloudBranches, ...fromProducts]));
+}
+
+function syncCategoryRenameInput() {
+    const sel = document.getElementById("renameCategorySelect");
+    const inp = document.getElementById("renameCategoryInput");
+    if (sel && inp) inp.value = sel.value || "";
+}
+
+function syncBranchRenameInput() {
+    const sel = document.getElementById("renameBranchSelect");
+    const inp = document.getElementById("renameBranchInput");
+    if (sel && inp) inp.value = sel.value || "";
+}
+
+function refreshCategoryAndBranchUI() {
+    categoriesList = getAllCategories();
+    branchesList = getAllBranches();
+
+    try {
+        localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categoriesList));
+        localStorage.setItem(BRANCHES_STORAGE_KEY, JSON.stringify(branchesList));
+    } catch (_) {}
+
+    const renameCatSel = document.getElementById("renameCategorySelect");
+    if (renameCatSel) {
+        const prev = renameCatSel.value;
+        renameCatSel.innerHTML = `<option value="">-- اختر قسماً لتعديله --</option>` +
+            categoriesList.map(c => `<option value="${escapeHtml(c)}" ${c === prev ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+        syncCategoryRenameInput();
+    }
+
+    const renameBranchSel = document.getElementById("renameBranchSelect");
+    if (renameBranchSel) {
+        const prev = renameBranchSel.value;
+        renameBranchSel.innerHTML = `<option value="">-- اختر فرعاً لتعديله --</option>` +
+            branchesList.map(b => `<option value="${escapeHtml(b)}" ${b === prev ? "selected" : ""}>${escapeHtml(b)}</option>`).join("");
+        syncBranchRenameInput();
+    }
+
+    refreshCategoryAndBranchSuggestions();
+    populateProductFilters();
+}
+
+function broadcastCatalogMetaUpdate(actionType = "CATALOG_META_UPDATED") {
+    const stamp = Date.now();
+    try {
+        localStorage.setItem("gahiz_meta_sync_pulse", String(stamp));
+    } catch (_) {}
+
+    try {
+        if (adminChannel) {
+            adminChannel.postMessage({ type: actionType, categories: categoriesList, branches: branchesList, at: stamp });
+        }
+    } catch (_) {}
+
+    pushSnapshotToCloud({
+        products,
+        categories: categoriesList,
+        branches: branchesList,
+        metaUpdatedAt: stamp
+    });
+}
+
+function addNewCategory() {
+    const inp = document.getElementById("newCategoryInput");
+    const name = (inp?.value || "").trim();
+    if (!name) return alert("اكتب اسم القسم الجديد أولاً.");
+
+    if (!categoriesList.includes(name)) {
+        categoriesList.push(name);
+    }
+    if (inp) inp.value = "";
+
+    refreshCategoryAndBranchUI();
+    broadcastCatalogMetaUpdate("CATEGORIES_UPDATED");
+}
+
+function addNewBranch() {
+    const inp = document.getElementById("newBranchInput");
+    const name = (inp?.value || "").trim();
+    if (!name) return alert("اكتب اسم الفرع الجديد أولاً.");
+
+    if (!branchesList.includes(name)) {
+        branchesList.push(name);
+    }
+    if (inp) inp.value = "";
+
+    refreshCategoryAndBranchUI();
+    broadcastCatalogMetaUpdate("BRANCHES_UPDATED");
+}
+
+function renameCategoryEverywhere() {
+    const sel = document.getElementById("renameCategorySelect");
+    const inp = document.getElementById("renameCategoryInput");
+    const oldName = (sel?.value || "").trim();
+    const newName = (inp?.value || "").trim();
+
+    if (!oldName || !newName) return alert("اختر القسم القديم واكتب الاسم الجديد.");
+    if (oldName === newName) return;
+
+    products = products.map(p => (String(p.category || "").trim() === oldName ? { ...p, category: newName } : p));
+    categoriesList = categoriesList.map(c => (c === oldName ? newName : c));
+
+    try { localStorage.setItem("storeProducts", JSON.stringify(products)); } catch (_) {}
+    refreshCategoryAndBranchUI();
+    renderAdminProducts();
+    if (sel) sel.value = newName;
+    syncCategoryRenameInput();
+    broadcastCatalogMetaUpdate("CATEGORY_RENAMED");
+}
+
+function renameBranchEverywhere() {
+    const sel = document.getElementById("renameBranchSelect");
+    const inp = document.getElementById("renameBranchInput");
+    const oldName = (sel?.value || "").trim();
+    const newName = (inp?.value || "").trim();
+
+    if (!oldName || !newName) return alert("اختر الفرع القديم واكتب الاسم الجديد.");
+    if (oldName === newName) return;
+
+    products = products.map(p => {
+        const curBranch = String(p.branch || p.subCategory || "").trim();
+        return curBranch === oldName ? { ...p, branch: newName, subCategory: newName } : p;
+    });
+    branchesList = branchesList.map(b => (b === oldName ? newName : b));
+
+    try { localStorage.setItem("storeProducts", JSON.stringify(products)); } catch (_) {}
+    refreshCategoryAndBranchUI();
+    renderAdminProducts();
+    if (sel) sel.value = newName;
+    syncBranchRenameInput();
+    broadcastCatalogMetaUpdate("BRANCH_RENAMED");
+}
     const DEFAULT_CATALOG_PRODUCTS = [
         { id: "ft_1", name: "ساندوتش فول سادة / زيت حار", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 6, price: 10, image: "", stock: 100, initialStock: 100, outOfStock: false },
         { id: "ft_2", name: "ساندوتش طعمية مقرمشة", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 5, price: 8, image: "", stock: 100, initialStock: 100, outOfStock: false },
@@ -1094,7 +1250,6 @@
             populateProductFilters();
         }
     }
-
     function readCachedSnapshot() {
         try {
             const raw = localStorage.getItem(ADMIN_CACHE_KEY);
