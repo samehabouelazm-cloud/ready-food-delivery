@@ -2597,34 +2597,163 @@
         }
     }, 25000);
 })();
-const customerSyncChannel = typeof BroadcastChannel !== "undefined"
-    ? new BroadcastChannel("gahiz_store_live_sync")
+const STORE_SYNC_CHANNEL_NAME = "gahiz_store_live_sync";
+const STORE_CACHE_KEY = "gahiz_lightning_cache";
+const STORE_OFFERS_KEY = "gahiz_offers_v1";
+const STORE_ADS_KEY = "gahiz_ads_v1";
+const STORE_CATEGORIES_KEY = "gahiz_categories_v1";
+const STORE_BRANCHES_KEY = "gahiz_branches_v1";
+
+const storeSyncChannel = typeof BroadcastChannel !== "undefined"
+    ? new BroadcastChannel(STORE_SYNC_CHANNEL_NAME)
     : null;
 
-function applyCustomerLiveCatalogRefresh() {
+function readStoreSyncPayload() {
+    let cached = {};
     try {
-        const latestProds = JSON.parse(localStorage.getItem("storeProducts") || "null");
-        if (Array.isArray(latestProds) && typeof products !== "undefined") {
-            products = latestProds;
+        cached = JSON.parse(localStorage.getItem(STORE_CACHE_KEY) || "{}") || {};
+    } catch (_) {}
+
+    let prods = null;
+    try {
+        const rawProds = localStorage.getItem("storeProducts");
+        if (rawProds) {
+            const parsed = JSON.parse(rawProds);
+            if (Array.isArray(parsed)) prods = parsed;
         }
     } catch (_) {}
-    if (typeof renderCategories === "function") renderCategories();
-    if (typeof renderBranches === "function") renderBranches();
-    if (typeof renderProducts === "function") renderProducts();
+    if (!prods && Array.isArray(cached.products)) {
+        prods = cached.products;
+    }
+
+    let cats = null;
+    try {
+        const rawCats = localStorage.getItem(STORE_CATEGORIES_KEY);
+        if (rawCats) {
+            const parsed = JSON.parse(rawCats);
+            if (Array.isArray(parsed)) cats = parsed;
+        }
+    } catch (_) {}
+    if (!cats && Array.isArray(cached.categories)) {
+        cats = cached.categories;
+    }
+
+    let branches = null;
+    try {
+        const rawBranches = localStorage.getItem(STORE_BRANCHES_KEY);
+        if (rawBranches) {
+            const parsed = JSON.parse(rawBranches);
+            if (Array.isArray(parsed)) branches = parsed;
+        }
+    } catch (_) {}
+    if (!branches && Array.isArray(cached.branches)) {
+        branches = cached.branches;
+    }
+
+    let offers = null;
+    try {
+        const rawOffers = localStorage.getItem(STORE_OFFERS_KEY);
+        if (rawOffers) {
+            const parsed = JSON.parse(rawOffers);
+            if (Array.isArray(parsed)) offers = parsed;
+        }
+    } catch (_) {}
+    if (!offers && Array.isArray(cached.offers)) {
+        offers = cached.offers;
+    }
+
+    let ads = null;
+    try {
+        const rawAds = localStorage.getItem(STORE_ADS_KEY);
+        if (rawAds) {
+            const parsed = JSON.parse(rawAds);
+            if (Array.isArray(parsed)) ads = parsed;
+        }
+    } catch (_) {}
+    if (!ads && Array.isArray(cached.ads)) {
+        ads = cached.ads;
+    }
+
+    return { prods, cats, branches, offers, ads };
 }
-if (customerSyncChannel) {
-    customerSyncChannel.addEventListener("message", (ev) => {
+
+function applyIncomingAdminUpdatesToStore() {
+    const { prods, cats, branches, offers, ads } = readStoreSyncPayload();
+
+    if (Array.isArray(prods) && typeof products !== "undefined") {
+        products = prods;
+    }
+    if (Array.isArray(cats) && typeof categories !== "undefined") {
+        categories = cats;
+    }
+    if (Array.isArray(branches) && typeof branchesList !== "undefined") {
+        branchesList = branches;
+    }
+    if (Array.isArray(offers) && typeof offersList !== "undefined") {
+        offersList = offers;
+    }
+    if (Array.isArray(ads) && typeof adsList !== "undefined") {
+        adsList = ads;
+    }
+
+    // استدعاء دوال العرض المتوفرة في صفحة العملاء تلقائياً
+    if (typeof renderCategories === "function") renderCategories();
+    if (typeof renderCategoryTabs === "function") renderCategoryTabs();
+    if (typeof renderBranches === "function") renderBranches();
+    if (typeof renderBranchFilter === "function") renderBranchFilter();
+    if (typeof renderProducts === "function") renderProducts();
+    if (typeof renderStoreProducts === "function") renderStoreProducts();
+    if (typeof renderOffers === "function") renderOffers();
+    if (typeof renderOffersScreen === "function") renderOffersScreen();
+    if (typeof renderAds === "function") renderAds();
+    if (typeof renderBannerAds === "function") renderBannerAds();
+    if (typeof renderTickerAds === "function") renderTickerAds();
+}
+
+let storeSyncDebounceTimer = null;
+function scheduleStoreLiveRefresh() {
+    if (storeSyncDebounceTimer) clearTimeout(storeSyncDebounceTimer);
+    storeSyncDebounceTimer = setTimeout(() => {
+        applyIncomingAdminUpdatesToStore();
+    }, 60);
+}
+
+if (storeSyncChannel) {
+    storeSyncChannel.addEventListener("message", (ev) => {
         if (!ev || !ev.data) return;
-        const t = ev.data.type;
-        if (["PRODUCTS_UPDATED", "CATEGORIES_UPDATED", "BRANCHES_UPDATED", "CATEGORY_RENAMED", "BRANCH_RENAMED", "CATALOG_META_UPDATED"].includes(t)) {
-            applyCustomerLiveCatalogRefresh();
+        const syncTypes = [
+            "PRODUCTS_UPDATED",
+            "CATEGORIES_UPDATED",
+            "BRANCHES_UPDATED",
+            "CATEGORY_RENAMED",
+            "BRANCH_RENAMED",
+            "CATALOG_META_UPDATED",
+            "OFFERS_UPDATED",
+            "ADS_UPDATED"
+        ];
+        if (syncTypes.includes(ev.data.type)) {
+            scheduleStoreLiveRefresh();
         }
     });
 }
+
 window.addEventListener("storage", (ev) => {
-    if (["storeProducts", "gahiz_categories_v1", "gahiz_branches_v1", "gahiz_meta_sync_pulse", "gahiz_lightning_cache"].includes(ev.key)) {
-        applyCustomerLiveCatalogRefresh();
+    const watchedKeys = [
+        "storeProducts",
+        STORE_CACHE_KEY,
+        STORE_OFFERS_KEY,
+        STORE_ADS_KEY,
+        STORE_CATEGORIES_KEY,
+        STORE_BRANCHES_KEY,
+        "gahiz_meta_sync_pulse"
+    ];
+    if (watchedKeys.includes(ev.key)) {
+        scheduleStoreLiveRefresh();
     }
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+    scheduleStoreLiveRefresh();
 });
 </script>
 </body>
