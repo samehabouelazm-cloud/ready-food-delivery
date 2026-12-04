@@ -2906,6 +2906,107 @@ function addProductWithSelectedQty(productId, customQty = null) {
 
     setSelectedProductQty(productId, 1);
 }
+const DELIVERY_SPEED_OPTIONS = {
+    instant_45: {
+        code: "instant_45",
+        label: "توصيل فوري 45 دقيقة",
+        extraFee: 0 // يمكنك تعديل الرسوم الإضافية هنا إن رغبت (مثلاً 10)
+    },
+    fast_120: {
+        code: "fast_120",
+        label: "توصيل سريع 120 دقيقة",
+        extraFee: 0
+    },
+    scheduled: {
+        code: "scheduled",
+        label: "توصيل بموعد",
+        extraFee: 0
+    }
+};
+
+let currentDeliverySpeedCode = "instant_45";
+
+function initDeliverySpeedDefaults() {
+    const dateInput = document.getElementById("scheduledDeliveryDate");
+    const timeInput = document.getElementById("scheduledDeliveryTime");
+    if (dateInput && !dateInput.value) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        dateInput.min = `${yyyy}-${mm}-${dd}`;
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+    if (timeInput && !timeInput.value) {
+        timeInput.value = "18:00";
+    }
+    updateDeliverySpeedSummary();
+}
+
+function selectDeliverySpeedOption(code) {
+    if (!DELIVERY_SPEED_OPTIONS[code]) return;
+    currentDeliverySpeedCode = code;
+
+    document.querySelectorAll(".delivery-speed-card").forEach(card => {
+        const isMatch = card.getAttribute("data-speed") === code;
+        card.classList.toggle("active", isMatch);
+        const radio = card.querySelector('input[type="radio"]');
+        if (radio) radio.checked = isMatch;
+    });
+
+    const schedBox = document.getElementById("scheduledDeliveryFields");
+    if (schedBox) {
+        schedBox.classList.toggle("visible", code === "scheduled");
+    }
+
+    updateDeliverySpeedSummary();
+
+    if (typeof updateCartTotal === "function") updateCartTotal();
+    if (typeof renderCart === "function") renderCart();
+}
+
+function getSelectedDeliverySpeedPayload() {
+    const opt = DELIVERY_SPEED_OPTIONS[currentDeliverySpeedCode] || DELIVERY_SPEED_OPTIONS.instant_45;
+    const schedDate = (document.getElementById("scheduledDeliveryDate")?.value || "").trim();
+    const schedTime = (document.getElementById("scheduledDeliveryTime")?.value || "").trim();
+
+    let displayText = opt.label;
+    if (opt.code === "scheduled") {
+        const whenParts = [schedDate, schedTime].filter(Boolean).join(" الساعة ");
+        displayText = whenParts ? `${opt.label} (${whenParts})` : opt.label;
+    }
+
+    return {
+        deliverySpeedCode: opt.code,
+        deliverySpeedLabel: displayText,
+        deliverySpeedExtraFee: Number(opt.extraFee) || 0,
+        scheduledDate: opt.code === "scheduled" ? schedDate : "",
+        scheduledTime: opt.code === "scheduled" ? schedTime : ""
+    };
+}
+
+function validateDeliverySpeedSelection() {
+    if (currentDeliverySpeedCode === "scheduled") {
+        const schedDate = (document.getElementById("scheduledDeliveryDate")?.value || "").trim();
+        const schedTime = (document.getElementById("scheduledDeliveryTime")?.value || "").trim();
+        if (!schedDate || !schedTime) {
+            alert("يرجى تحديد تاريخ وساعة التوصيل عند اختيار (توصيل بموعد).");
+            return false;
+        }
+    }
+    return true;
+}
+
+function updateDeliverySpeedSummary() {
+    const summaryEl = document.getElementById("deliverySpeedSummaryNote");
+    if (!summaryEl) return;
+    const info = getSelectedDeliverySpeedPayload();
+    summaryEl.textContent = `الاختيار الحالي: ${info.deliverySpeedLabel}`;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    initDeliverySpeedDefaults();
+});
 </script>
 </body>
 </html>
