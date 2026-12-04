@@ -39,7 +39,7 @@
             --transition-normal: 0.28s ease;
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -1550,11 +1550,72 @@
         }
 
         @media (max-width: 640px) {
+            /* إزالة الشريط العلوي المكرر على الموبايل لتقليل الازدحام في أعلى الشاشة */
+            .top-promo-bar {
+                display: none;
+            }
+            .header-main {
+                padding: 10px 12px;
+                gap: 8px;
+            }
+            .brand-mark {
+                width: 38px;
+                height: 38px;
+                border-radius: 11px;
+                font-size: 1.1rem;
+            }
+            .brand-titles h1 {
+                font-size: 1.05rem;
+            }
+            .header-speed-shortcuts {
+                width: 100%;
+                gap: 5px;
+            }
+            .header-speed-chip {
+                flex: 1 1 auto;
+                justify-content: center;
+                padding: 5px 7px;
+                font-size: 0.72rem;
+            }
+            .header-controls {
+                width: 100%;
+                gap: 6px;
+            }
+            .btn-icon-action,
+            .btn-whatsapp-header {
+                padding: 6px 9px;
+                font-size: 0.76rem;
+            }
+            .btn-cart-trigger {
+                margin-right: auto;
+                padding: 7px 12px;
+                font-size: 0.8rem;
+            }
+            .page-container {
+                padding: 12px 12px 76px;
+            }
             .hero-banner {
-                padding: 18px;
+                padding: 16px;
+                margin-bottom: 14px;
             }
             .hero-title {
-                font-size: 1.24rem;
+                font-size: 1.18rem;
+            }
+            .hero-subtitle {
+                font-size: 0.82rem;
+            }
+            .search-filter-panel {
+                padding: 12px;
+                margin-bottom: 16px;
+            }
+            .accordion-header-btn {
+                padding: 12px 14px;
+            }
+            .accordion-body {
+                padding: 0 10px 12px;
+            }
+            .category-accordion.open .accordion-body {
+                padding-top: 12px;
             }
             .products-grid,
             .daily-offers-grid {
@@ -1562,7 +1623,16 @@
                 gap: 10px;
             }
             .product-img-box {
-                height: 122px;
+                height: 118px;
+            }
+            .product-body {
+                padding: 10px;
+            }
+            .product-title {
+                font-size: 0.86rem;
+            }
+            .product-price {
+                font-size: 0.96rem;
             }
         }
     </style>
@@ -1657,97 +1727,6 @@
         </div>
     </section>
 
-    <section class="services-highlight-grid">
-        <div class="service-feature-card">
-            <div>
-                <div class="service-card-title">
-                    <span>🛵 كابتن جاهز والتتبع</span>
-                    <span id="captainStatusTag" class="service-pill">متاح</span>
-                </div>
-                <p class="service-desc" style="margin-top:6px;">
-                    متابعة مباشرة لحالة كابتن جاهز في بلطيم والمناطق المجاورة وإمكانية تقييم التوصيل.
-                </p>
-                <div id="captainLiveInfoBox" class="captain-live-box" style="margin-top:10px;">
-                    <div><strong>الكابتن:</strong> <span id="liveCaptainName">كابتن جاهز</span></div>
-                    <div><strong>الموقع / الحالة:</strong> <span id="liveCaptainLocation">بلطيم — جاهز لاستقبال الطلبات</span></div>
-                    <div><strong>التقييم الحالي:</strong> <span id="liveCaptainRating">5</span> ★</div>
-                </div>
-            </div>
-
-            <div class="captain-rating-row">
-                <span>قيّم كابتن جاهز:</span>
-                <div class="rating-stars-group" id="captainRatingButtons">
-                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(1)">1★</button>
-                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(2)">2★</button>
-                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(3)">3★</button>
-                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(4)">4★</button>
-                    <button type="button" class="star-rate-btn active" onclick="rateGahizCaptain(5)">5★</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="service-feature-card">
-            <div>
-                <div class="service-card-title">
-                    <span>📍 رسوم وزمن التوصيل</span>
-                    <span class="service-pill">بلطيم وضواحيها</span>
-                </div>
-                <p class="service-desc" style="margin-top:6px;">
-                    اختر التوصيل داخل بلطيم (20 ج.م) أو حدد منطقتك خارج بلطيم:
-                </p>
-                <div class="zone-mode-pills">
-                    <button
-                        type="button"
-                        id="zoneModeInsideBtn"
-                        class="zone-mode-btn active"
-                        onclick="setDeliveryMode('INSIDE')"
-                    >
-                        🏙️ داخل بلطيم (20 ج.م)
-                    </button>
-                    <button
-                        type="button"
-                        id="zoneModeOutsideBtn"
-                        class="zone-mode-btn"
-                        onclick="setDeliveryMode('OUTSIDE')"
-                    >
-                        🛣️ خارج بلطيم
-                    </button>
-                </div>
-
-                <select id="outsideAreaWidgetSelect" class="outside-area-select" onchange="selectOutsideArea(this.value)"></select>
-                <div id="dynamicEtaEstimateBox" class="eta-estimate-pill">
-                    ⏱️ الزمن المتوقع للوصول: خلال 30 – 45 دقيقة (داخل بلطيم)
-                </div>
-            </div>
-
-            <div id="selectedZoneSummary" style="font-size:0.82rem; font-weight:700; color:var(--brand-primary-dark); background:#eff6ff; padding:8px 10px; border-radius:8px; border:1px solid #bfdbfe;">
-                التوصيل المحدد حالياً: داخل بلطيم — 20 جنيه
-            </div>
-        </div>
-
-        <div class="service-feature-card">
-            <div>
-                <div class="service-card-title">
-                    <span>✍️ اطلب اللي تحتاجه</span>
-                    <span class="service-pill">طلب خاص</span>
-                </div>
-                <p class="service-desc" style="margin-top:6px;">
-                    اكتب أي صنف أو غرض ناقصك ومش موجود في القائمة، واحنا هنجهزه ونوصله لحد باب بيتك فوراً.
-                </p>
-                <textarea
-                    id="specialRequestText"
-                    class="special-request-textarea"
-                    style="margin-top:10px;"
-                    placeholder="اكتب لنا أي صنف أو طلب ناقصك، واحنا هنجهزه ويوصل لحد باب بيتك فوراً..."
-                ></textarea>
-            </div>
-
-            <button type="button" class="btn-orange-action" onclick="addSpecialRequestToCart()">
-                ➕ إضافة «طلب خاص» إلى السلة
-            </button>
-        </div>
-    </section>
-
     <section class="search-filter-panel">
         <div class="search-box-row">
             <div class="search-input-wrap">
@@ -1792,6 +1771,19 @@
         </div>
     </section>
 
+    <section id="storeCatalogSection" class="section-block">
+        <div class="section-header">
+            <h2 class="section-title">🗂️ أقسام المتجر وفروعه ومنتجاته</h2>
+            <span id="catalogSummaryMeta" class="section-meta">جاري تحميل تنظيم الأقسام والمنتجات... ⚡</span>
+        </div>
+
+        <div id="loadingStoreBanner" class="status-banner-box">
+            جاري تحميل تنظيم الأقسام والمنتجات... ⚡
+        </div>
+
+        <div id="accordionStoreContainer" class="accordion-list"></div>
+    </section>
+
     <section class="section-block" id="promoBundlesSection">
         <div class="section-header">
             <h2 class="section-title">🎁 باقات وعروض التوفير اليومية</h2>
@@ -1808,21 +1800,88 @@
         <div id="dailyOffersGrid" class="daily-offers-grid"></div>
     </section>
 
-    <section id="storeCatalogSection" class="section-block">
-        <div class="section-header">
-            <h2 class="section-title">🗂️ أقسام المتجر وفروعه ومنتجاته</h2>
-            <span id="catalogSummaryMeta" class="section-meta">جاري تحميل تنظيم الأقسام والمنتجات... ⚡</span>
+    <section class="services-highlight-grid">
+        <div class="service-feature-card">
+            <div>
+                <div class="service-card-title">
+                    <span>🛵 كابتن جاهز والتتبع</span>
+                    <span id="captainStatusTag" class="service-pill">متاح</span>
+                </div>
+                <p class="service-desc" style="margin-top:6px;">
+                    متابعة مباشرة لحالة كابتن جاهز في بلطيم والمناطق المجاورة وإمكانية تقييم التوصيل.
+                </p>
+                <div id="captainLiveInfoBox" class="captain-live-box" style="margin-top:10px;">
+                    <div><strong>الكابتن:</strong> <span id="liveCaptainName">كابتن جاهز</span></div>
+                    <div><strong>الموقع / الحالة:</strong> <span id="liveCaptainLocation">بلطيم — جاهز لاستقبال الطلبات</span></div>
+                    <div><strong>التقييم الحالي:</strong> <span id="liveCaptainRating">5</span> ★</div>
+                </div>
+            </div>
+
+            <div class="captain-rating-row">
+                <span>قيّم كابتن جاهز:</span>
+                <div class="rating-stars-group" id="captainRatingButtons">
+                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(1)">1★</button>
+                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(2)">2★</button>
+                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(3)">3★</button>
+                    <button type="button" class="star-rate-btn" onclick="rateGahizCaptain(4)">4★</button>
+                    <button type="button" class="star-rate-btn active" onclick="rateGahizCaptain(5)">5★</button>
+                </div>
+            </div>
         </div>
 
-        <div id="loadingStoreBanner" class="status-banner-box">
-            جاري تحميل تنظيم الأقسام والمنتجات... ⚡
+        <div class="service-feature-card">
+            <div>
+                <div class="service-card-title">
+                    <span>📍 رسوم وزمن التوصيل</span>
+                    <span class="service-pill">بلطيم وضواحيها</span>
+                </div>
+                <p class="service-desc" style="margin-top:6px;">
+                    اختر التوصيل داخل بلطيم (20 ج.م) أو حدد منطقتك خارج بلطيم:
+                </p>
+                <div class="zone-mode-pills">
+                    <button type="button" id="zoneModeInsideBtn" class="zone-mode-btn active" onclick="setDeliveryMode('INSIDE')">
+                        🏙️ داخل بلطيم (20 ج.م)
+                    </button>
+                    <button type="button" id="zoneModeOutsideBtn" class="zone-mode-btn" onclick="setDeliveryMode('OUTSIDE')">
+                        🛣️ خارج بلطيم
+                    </button>
+                </div>
+
+                <select id="outsideAreaWidgetSelect" class="outside-area-select" onchange="selectOutsideArea(this.value)"></select>
+                <div id="dynamicEtaEstimateBox" class="eta-estimate-pill">
+                    ⏱️ الزمن المتوقع للوصول: خلال 30 – 45 دقيقة (داخل بلطيم)
+                </div>
+            </div>
+
+            <div id="selectedZoneSummary" style="font-size:0.82rem; font-weight:700; color:var(--brand-primary-dark); background:#eff6ff; padding:8px 10px; border-radius:8px; border:1px solid #bfdbfe;">
+                التوصيل المحدد حالياً: داخل بلطيم — 20 جنيه
+            </div>
         </div>
 
-        <div id="accordionStoreContainer" class="accordion-list"></div>
+        <div class="service-feature-card">
+            <div>
+                <div class="service-card-title">
+                    <span>✍️ اطلب اللي تحتاجه</span>
+                    <span class="service-pill">طلب خاص</span>
+                </div>
+                <p class="service-desc" style="margin-top:6px;">
+                    اكتب أي صنف أو غرض ناقصك ومش موجود في القائمة، واحنا هنجهزه ونوصله لحد باب بيتك فوراً.
+                </p>
+                <textarea
+                    id="specialRequestText"
+                    class="special-request-textarea"
+                    style="margin-top:10px;"
+                    placeholder="اكتب لنا أي صنف أو طلب ناقصك، واحنا هنجهزه ويوصل لحد باب بيتك فوراً..."
+                ></textarea>
+            </div>
+
+            <button type="button" class="btn-orange-action" onclick="addSpecialRequestToCart()">
+                ➕ إضافة «طلب خاص» إلى السلة
+            </button>
+        </div>
     </section>
 </main>
 
-<!-- نافذة سلة المشتريات وإتمام الطلب -->
 <div id="cartDrawerBackdrop" class="drawer-backdrop" onclick="handleBackdropClick(event)">
     <aside class="cart-drawer" onclick="event.stopPropagation()">
         <div class="drawer-header">
@@ -1848,27 +1907,24 @@
 
             <div class="delivery-speed-box" id="deliverySpeedSelectorBox">
                 <div class="delivery-speed-title">⏱️ اختر نوع وسرعة التوصيل</div>
-
                 <div class="delivery-speed-grid">
                     <label class="delivery-speed-card active" data-speed="instant_45" onclick="selectDeliverySpeedOption('instant_45')">
                         <input type="radio" name="deliverySpeedOption" value="instant_45" checked>
                         <span class="speed-name">⚡ توصيل فوري 45 دقيقة</span>
                         <span class="speed-desc">أولوية قصوى وتجهيز مباشر</span>
-                        <span class="speed-extra-fee" id="feeLabel_instant_45">متاح الآن</span>
+                        <span class="speed-extra-fee">متاح الآن</span>
                     </label>
-
                     <label class="delivery-speed-card" data-speed="fast_120" onclick="selectDeliverySpeedOption('fast_120')">
                         <input type="radio" name="deliverySpeedOption" value="fast_120">
                         <span class="speed-name">🚀 توصيل سريع 120 دقيقة</span>
                         <span class="speed-desc">توصيل خلال ساعتين</span>
-                        <span class="speed-extra-fee" id="feeLabel_fast_120">متاح الآن</span>
+                        <span class="speed-extra-fee">متاح الآن</span>
                     </label>
-
                     <label class="delivery-speed-card" data-speed="scheduled" onclick="selectDeliverySpeedOption('scheduled')">
                         <input type="radio" name="deliverySpeedOption" value="scheduled">
                         <span class="speed-name">📅 توصيل بموعد</span>
                         <span class="speed-desc">حدد اليوم والساعة المناسبة</span>
-                        <span class="speed-extra-fee" id="feeLabel_scheduled">حسب الموعد</span>
+                        <span class="speed-extra-fee">حسب الموعد</span>
                     </label>
                 </div>
 
@@ -1917,811 +1973,74 @@
             <form id="orderCheckoutForm" class="checkout-form-box" onsubmit="submitCustomerOrder(event)">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <span style="font-size:0.8rem; font-weight:800; color:#047857;">💾 يتم حفظ بياناتك تلقائياً للطلبات القادمة</span>
-                    <button type="button" onclick="clearSavedCustomerProfile()" style="border:none; background:none; color:#ef4444; font-size:0.76rem; font-weight:700; cursor:pointer;">مسح المحفوظ</button>
+                    <button type="button" onclick="clearSavedCustomerProfile()" style="border:none; background:none; color:#ef4444; font-size:0.76rem; font-weight:700; cursor:pointer;">مسح البيانات</button>
                 </div>
-
                 <div class="form-field">
-                    <label for="deliveryTypeSelect">نطاق التوصيل *</label>
+                    <label for="customerNameInput">الاسم *</label>
+                    <input type="text" id="customerNameInput" required placeholder="اكتب اسمك">
+                </div>
+                <div class="form-field">
+                    <label for="customerPhoneInput">رقم الهاتف *</label>
+                    <input type="tel" id="customerPhoneInput" required placeholder="01xxxxxxxxx">
+                </div>
+                <div class="form-field">
+                    <label for="deliveryTypeSelect">نطاق التوصيل</label>
                     <select id="deliveryTypeSelect" onchange="setDeliveryMode(this.value)">
-                        <option value="INSIDE">داخل بلطيم (20 جنيه)</option>
+                        <option value="INSIDE">داخل بلطيم (20 ج.م)</option>
                         <option value="OUTSIDE">خارج بلطيم</option>
                     </select>
                 </div>
-
                 <div class="form-field" id="checkoutOutsideAreaGroup" style="display:none;">
-                    <label for="outsideAreaCheckoutSelect">منطقة التوصيل خارج بلطيم *</label>
+                    <label for="outsideAreaCheckoutSelect">منطقة التوصيل خارج بلطيم</label>
                     <select id="outsideAreaCheckoutSelect" onchange="selectOutsideArea(this.value)"></select>
                 </div>
-
-                <div class="form-field">
-                    <label for="customerNameInput">الاسم الكامل *</label>
-                    <input type="text" id="customerNameInput" required placeholder="اكتب اسمك" oninput="saveCustomerProfileDraft()">
-                </div>
-
-                <div class="form-field">
-                    <label for="customerPhoneInput">رقم الهاتف / واتساب *</label>
-                    <input type="tel" id="customerPhoneInput" required placeholder="01xxxxxxxxx" oninput="saveCustomerProfileDraft()">
-                </div>
-
                 <div class="form-field">
                     <label for="customerAddressInput">العنوان بالتفصيل *</label>
-                    <input type="text" id="customerAddressInput" required placeholder="الحي / الشارع / علامة مميزة" oninput="saveCustomerProfileDraft()">
+                    <input type="text" id="customerAddressInput" required placeholder="الشارع / المنطقة / علامة مميزة">
                 </div>
-
                 <div class="form-field">
                     <label for="paymentMethodSelect">طريقة الدفع</label>
-                    <select id="paymentMethodSelect" onchange="saveCustomerProfileDraft()">
+                    <select id="paymentMethodSelect">
                         <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
-                        <option value="محفظة إلكترونية / إنستا باي">محفظة إلكترونية / إنستا باي</option>
+                        <option value="فودافون كاش / محفظة إلكترونية">فودافون كاش / محفظة إلكترونية</option>
                     </select>
                 </div>
-
                 <div class="form-field">
-                    <label for="orderNotesInput">ملاحظات إضافية أو طلب خاص</label>
-                    <textarea id="orderNotesInput" rows="2" placeholder="أي تعليمات للتوصيل أو أصناف إضافية..."></textarea>
+                    <label for="orderNotesInput">ملاحظات إضافية</label>
+                    <textarea id="orderNotesInput" rows="2" placeholder="أي ملاحظات للتجهيز أو التوصيل..."></textarea>
                 </div>
 
                 <div class="submit-actions-stack">
-                    <button type="submit" id="submitOrderBtn" class="btn-submit-order">
-                        ✅ تأكيد وإرسال الطلب للنظام
-                    </button>
-                    <button type="button" class="btn-send-whatsapp-order" onclick="sendCurrentOrderToWhatsApp()">
-                        💬 إرسال الطلب عبر واتساب (01042377974)
-                    </button>
-                    <button type="button" class="btn-share-cart-wa" onclick="shareCartWithFriend()">
-                        📤 مشاركة السلة مع صديق / الأسرة عبر واتساب
-                    </button>
+                    <button type="submit" id="submitOrderBtn" class="btn-submit-order">✅ تأكيد وإرسال الطلب للنظام</button>
+                    <button type="button" class="btn-send-whatsapp-order" onclick="sendCurrentOrderToWhatsApp()">💬 إرسال الطلب عبر واتساب</button>
+                    <button type="button" class="btn-share-cart-wa" onclick="shareCartWithFriend()">📤 مشاركة السلة</button>
                 </div>
             </form>
         </div>
     </aside>
 </div>
 
-<!-- نافذة سجل طلبات العميل ومتابعة الحالة -->
 <div id="myOrdersBackdrop" class="drawer-backdrop" onclick="if (event.target === this) closeMyOrdersDrawer()">
     <aside class="cart-drawer" onclick="event.stopPropagation()">
         <div class="drawer-header">
-            <h2>📋 سجل طلباتي ومتابعة الحالة</h2>
+            <h2>📋 طلباتي السابقة والحالية</h2>
             <button type="button" class="btn-close-drawer" onclick="closeMyOrdersDrawer()">✕</button>
         </div>
-        <div class="drawer-body">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:0.84rem; color:var(--text-sub); font-weight:700;">تتبع حالة طلباتك مباشرة أو أعد طلبها بنقرة واحدة:</span>
-                <button type="button" class="btn-icon-action" onclick="window.syncStoreFromCloudNow(true); renderMyOrdersDrawer();">🔄 تحديث الحالة</button>
-            </div>
-            <div id="myOrdersListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
-        </div>
+        <div id="myOrdersListContainer" class="drawer-body"></div>
     </aside>
 </div>
 
-<div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+<div id="toastBanner" class="toast-banner"></div>
 
 <footer class="site-footer">
-    <p><strong>جاهز Store — READY</strong> © 2026 | بلطيم • توصيل داخل بلطيم وخارج بلطيم • واتساب: 01042377974</p>
+    <strong>جاهز Store — READY</strong> • بلطيم وجميع المناطق المجاورة • واتساب: 01042377974
 </footer>
 
 <script>
-const STORE_SYNC_CHANNEL_NAME = "gahiz_store_live_sync";
-const STORE_CACHE_KEY = "gahiz_lightning_cache";
-const STORE_OFFERS_KEY = "gahiz_offers_v1";
-const STORE_ADS_KEY = "gahiz_ads_v1";
-const STORE_CATEGORIES_KEY = "gahiz_categories_v1";
-const STORE_BRANCHES_KEY = "gahiz_branches_v1";
-const CUSTOMER_PROFILE_KEY = "gahiz_customer_profile_v1";
-const CUSTOMER_MY_ORDERS_KEY = "gahiz_customer_my_orders_v1";
-
-const storeSyncChannel = typeof BroadcastChannel !== "undefined"
-    ? new BroadcastChannel(STORE_SYNC_CHANNEL_NAME)
-    : null;
-
-const selectedQtyMap = new Map();
-
-function getSelectedProductQty(productId) {
-    const key = String(productId);
-    const val = selectedQtyMap.get(key);
-    return Number.isFinite(val) && val >= 1 ? val : 1;
-}
-
-function setSelectedProductQty(productId, nextQty, inputEl = null) {
-    const key = String(productId);
-    const safeQty = Math.max(1, parseInt(nextQty, 10) || 1);
-    selectedQtyMap.set(key, safeQty);
-    if (inputEl) {
-        inputEl.value = String(safeQty);
-    } else {
-        const targetInput = document.querySelector(`[data-qty-input="${CSS.escape(key)}"]`);
-        if (targetInput) targetInput.value = String(safeQty);
-    }
-    return safeQty;
-}
-
-function changeCardQty(productId, delta) {
-    const current = getSelectedProductQty(productId);
-    setSelectedProductQty(productId, current + delta);
-}
-
-const DELIVERY_SPEED_OPTIONS = {
-    instant_45: {
-        code: "instant_45",
-        label: "توصيل فوري 45 دقيقة",
-        extraFee: 0
-    },
-    fast_120: {
-        code: "fast_120",
-        label: "توصيل سريع 120 دقيقة",
-        extraFee: 0
-    },
-    scheduled: {
-        code: "scheduled",
-        label: "توصيل بموعد",
-        extraFee: 0
-    }
-};
-
-let currentDeliverySpeedCode = "instant_45";
-
-function getSelectedDeliverySpeedPayload() {
-    const opt = DELIVERY_SPEED_OPTIONS[currentDeliverySpeedCode] || DELIVERY_SPEED_OPTIONS.instant_45;
-    const schedDate = (document.getElementById("scheduledDeliveryDate")?.value || "").trim();
-    const schedTime = (document.getElementById("scheduledDeliveryTime")?.value || "").trim();
-
-    let displayText = opt.label;
-    if (opt.code === "scheduled") {
-        const whenParts = [schedDate, schedTime].filter(Boolean).join(" الساعة ");
-        displayText = whenParts ? `${opt.label} (${whenParts})` : opt.label;
-    }
-
-    return {
-        deliverySpeedCode: opt.code,
-        deliverySpeedLabel: displayText,
-        deliverySpeedExtraFee: Number(opt.extraFee) || 0,
-        scheduledDate: opt.code === "scheduled" ? schedDate : "",
-        scheduledTime: opt.code === "scheduled" ? schedTime : ""
-    };
-}
-
-function validateDeliverySpeedSelection() {
-    if (currentDeliverySpeedCode === "scheduled") {
-        const schedDate = (document.getElementById("scheduledDeliveryDate")?.value || "").trim();
-        const schedTime = (document.getElementById("scheduledDeliveryTime")?.value || "").trim();
-        if (!schedDate || !schedTime) {
-            alert("يرجى تحديد تاريخ وساعة التوصيل عند اختيار (توصيل بموعد).");
-            return false;
-        }
-    }
-    return true;
-}
-
-function updateDeliverySpeedSummary() {
-    const info = getSelectedDeliverySpeedPayload();
-    const summaryEl = document.getElementById("deliverySpeedSummaryNote");
-    const cartSpeedLbl = document.getElementById("summarySpeedLabel");
-    const headerSpeedLbl = document.getElementById("activeSpeedHeaderStatus");
-
-    if (summaryEl) {
-        summaryEl.textContent = `الاختيار الحالي: ${info.deliverySpeedLabel}`;
-    }
-    if (cartSpeedLbl) {
-        cartSpeedLbl.textContent = info.deliverySpeedLabel;
-    }
-    if (headerSpeedLbl) {
-        headerSpeedLbl.textContent = `⏱️ ${info.deliverySpeedLabel}`;
-    }
-    if (typeof window.updateDynamicEtaDisplay === "function") {
-        window.updateDynamicEtaDisplay();
-    }
-    if (typeof window.recalculateCartTotals === "function") {
-        window.recalculateCartTotals();
-    }
-}
-
-function selectDeliverySpeedOption(code) {
-    if (!DELIVERY_SPEED_OPTIONS[code]) return;
-    currentDeliverySpeedCode = code;
-
-    document.querySelectorAll(".delivery-speed-card").forEach(card => {
-        const isMatch = card.getAttribute("data-speed") === code;
-        card.classList.toggle("active", isMatch);
-        const radio = card.querySelector('input[type="radio"]');
-        if (radio) radio.checked = isMatch;
-    });
-
-    document.querySelectorAll(".header-speed-chip").forEach(chip => {
-        chip.classList.toggle("active", chip.getAttribute("data-speed-chip") === code);
-    });
-
-    const schedBox = document.getElementById("scheduledDeliveryFields");
-    if (schedBox) {
-        schedBox.classList.toggle("visible", code === "scheduled");
-    }
-
-    updateDeliverySpeedSummary();
-}
-
-function initDeliverySpeedDefaults() {
-    const dateInput = document.getElementById("scheduledDeliveryDate");
-    const timeInput = document.getElementById("scheduledDeliveryTime");
-    if (dateInput && !dateInput.value) {
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, "0");
-        const dd = String(today.getDate()).padStart(2, "0");
-        dateInput.min = `${yyyy}-${mm}-${dd}`;
-        dateInput.value = `${yyyy}-${mm}-${dd}`;
-    }
-    if (timeInput && !timeInput.value) {
-        timeInput.value = "18:00";
-    }
-    updateDeliverySpeedSummary();
-}
-
-(function () {
-    const API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
-    const CACHE_KEY = "gahiz_lightning_cache";
-    const STORE_PRODUCTS_KEY = "storeProducts";
-    const LOCAL_ORDERS_KEY = "ready_orders";
-    const CART_STORAGE_KEY = "gahiz_customer_cart_v1";
-    const DELIVERY_STATE_KEY = "gahiz_delivery_selection_v1";
-    const CAPTAIN_RATING_KEY = "gahiz_captain_rating_v1";
-    const CHANNEL_NAME = "gahiz_store_live_sync";
-    const WHATSAPP_TARGET_PHONE = "201042377974";
-
-    const DEFAULT_INITIAL_PRODUCTS = [
-        // قسم فول وطعمية
-        { id: "ft_1", name: "ساندوتش فول سادة / زيت حار", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 10, image: "", stock: 100, outOfStock: false },
-        { id: "ft_2", name: "ساندوتش طعمية مقرمشة", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 8, image: "", stock: 100, outOfStock: false },
-        { id: "ft_3", name: "ساندوتش فول بالخلطة / إسكندراني", category: "فول وطعمية", branch: "فرع السوق", price: 13, image: "", stock: 100, outOfStock: false },
-        { id: "ft_4", name: "ساندوتش طعمية محشية بالجبنة / الهريسة", category: "فول وطعمية", branch: "فرع السوق", price: 12, image: "", stock: 100, outOfStock: false },
-        { id: "ft_5", name: "علبة فول بالزيت الحار أو السمن", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 20, image: "", stock: 100, outOfStock: false },
-        { id: "ft_6", name: "علبة طعمية محشية (6 قطع)", category: "فول وطعمية", branch: "فرع السوق", price: 22, image: "", stock: 100, outOfStock: false },
-        { id: "ft_7", name: "ساندوتش بطاطس محمرة / باذنجان مخلل", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 10, image: "", stock: 100, outOfStock: false },
-        { id: "ft_8", name: "وجبة فول وطعمية وبطاطس ومخلل", category: "فول وطعمية", branch: "فرع السوق", price: 35, image: "", stock: 80, outOfStock: false },
-
-        // قسم سمكة مشوية
-        { id: "fish_1", name: "سمك بلطي مشوي ردة (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 110, image: "", stock: 60, outOfStock: false },
-        { id: "fish_2", name: "سمك بلطي سنجاري / زيت وليمون (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 125, image: "", stock: 50, outOfStock: false },
-        { id: "fish_3", name: "سمك بوري مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 165, image: "", stock: 50, outOfStock: false },
-        { id: "fish_4", name: "سمك ماكريل سنجاري / مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع البرج", price: 145, image: "", stock: 50, outOfStock: false },
-        { id: "fish_5", name: "جمبري مشوي / مقلي (ربع كيلو)", category: "سمكة مشوية", branch: "فرع البرج", price: 130, image: "", stock: 40, outOfStock: false },
-        { id: "fish_6", name: "أرز صيادية بالبصل (طبق)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 25, image: "", stock: 80, outOfStock: false },
-        { id: "fish_7", name: "سلطة طحينة وسلطة خضراء بلدي", category: "سمكة مشوية", branch: "فرع البرج", price: 15, image: "", stock: 80, outOfStock: false },
-        { id: "fish_8", name: "طاجن سي فود / جمبري مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع السوق", price: 240, image: "", stock: 45, outOfStock: false },
-        { id: "fish_9", name: "شوربة سي فود بحرية (طبق)", category: "سمكة مشوية", branch: "فرع السوق", price: 45, image: "", stock: 70, outOfStock: false },
-
-        // قسم مخبوزات جاهز Store
-        { id: "bak_1", name: "عيش بلدي طازج (ربطة 5 أرغفة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", price: 10, image: "", stock: 150, outOfStock: false },
-        { id: "bak_2", name: "فينو طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", price: 15, image: "", stock: 120, outOfStock: false },
-        { id: "bak_3", name: "كيزر طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", price: 18, image: "", stock: 120, outOfStock: false },
-        { id: "bak_4", name: "باتيه جبنة أو شوكولاتة (قطعة)", category: "مخبوزات جاهز Store", branch: "فرع السوق", price: 12, image: "", stock: 100, outOfStock: false },
-        { id: "bak_5", name: "كرواسون سادة / شوكولاتة (قطعة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", price: 18, image: "", stock: 90, outOfStock: false },
-        { id: "bak_6", name: "قرص طرية سادة / عجوة (كيلو)", category: "مخبوزات جاهز Store", branch: "فرع السوق", price: 65, image: "", stock: 70, outOfStock: false },
-        { id: "bak_7", name: "بقسماط / منين بالعجوة (علبة)", category: "مخبوزات جاهز Store", branch: "فرع السوق", price: 45, image: "", stock: 70, outOfStock: false },
-        { id: "bak_8", name: "فطير مشلتت طازج (فطيرة)", category: "مخبوزات جاهز Store", branch: "فرع الكورنيش", price: 55, image: "", stock: 60, outOfStock: false },
-        { id: "bak_9", name: "دوناتس / كيك يومي طازج (قطعة)", category: "مخبوزات جاهز Store", branch: "فرع الكورنيش", price: 15, image: "", stock: 100, outOfStock: false },
-
-        // قسم عطارة جاهز Store
-        { id: "att_1", name: "خلطة بهارات وتوابل جاهز (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", price: 40, image: "", stock: 80, outOfStock: false },
-        { id: "att_2", name: "أعشاب طبيعية ومشروبات دافئة (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", price: 35, image: "", stock: 80, outOfStock: false },
-        { id: "att_3", name: "كمون / فلفل أسود / كزبرة مطحونة (250 جم)", category: "عطارة جاهز Store", branch: "فرع السوق", price: 50, image: "", stock: 80, outOfStock: false },
-        { id: "att_4", name: "بن عربي / محوج فاخر (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", price: 90, image: "", stock: 60, outOfStock: false },
-
-        // قسم إلكترونيات جاهز Store
-        { id: "el_1", name: "راوتر WiFi 6 (فودافون / WE / اتصالات / اورنج)", category: "إلكترونيات جاهز Store", branch: "الفرع الرئيسي", price: 1250, image: "", stock: 12, outOfStock: false },
-        { id: "el_2", name: "شاشة 30 بوصة فرز زيرو وارد ألمانيا", category: "إلكترونيات جاهز Store", branch: "الفرع الرئيسي", price: 4850, image: "", stock: 8, outOfStock: false }
-    ];
-
-    const PROMO_BUNDLES = [
-        {
-            id: "bnd_1",
-            badge: "وفر 15 ج.م",
-            title: "باقة إفطار جاهز العائلية",
-            desc: "وجبة فول وطعمية وبطاطس + ربطة عيش بلدي + 2 ساندوتش طعمية محشية",
-            price: 45,
-            oldPrice: 60,
-            category: "عروض الباقات"
-        },
-        {
-            id: "bnd_2",
-            badge: "الأكثر طلباً",
-            title: "باقة غداء السمك المشوي",
-            desc: "كيلو بلطي مشوي ردة + أرز صيادية + سلطة طحينة وسلطة بلدي",
-            price: 135,
-            oldPrice: 150,
-            category: "عروض الباقات"
-        },
-        {
-            id: "bnd_3",
-            badge: "عرض المخبوزات",
-            title: "باقة الفطار الصباحي السريعة",
-            desc: "كيس فينو طازج + 2 كرواسون شوكولاتة + 2 باتيه جبنة",
-            price: 65,
-            oldPrice: 75,
-            category: "عروض الباقات"
-        }
-    ];
-
-    const VALID_COUPONS = {
-        GAHIZ10: { type: "percent", value: 10, minSubtotal: 40, label: "خصم 10% (GAHIZ10)" },
-        BALTIM15: { type: "fixed", value: 15, minSubtotal: 80, label: "خصم 15 ج.م (BALTIM15)" },
-        WELCOME20: { type: "fixed", value: 20, minSubtotal: 150, label: "خصم 20 ج.م (WELCOME20)" }
-    };
-
-    const CATEGORY_PREP_NOTES = {
-        "سمكة مشوية": "🐟 قسم السمك المشوي: التجهيز والشوي الطازج يستغرق من 30 إلى 45 دقيقة حسب الكمية. يمكنك الحجز مسبقاً لوقت الغداء.",
-        "مخبوزات جاهز Store": "🥖 مخبوزات جاهز: تُخبز طازجة يومياً، ويمكنك جدولة استلامها صباحاً أو مساءً عبر «توصيل بموعد».",
-        "فول وطعمية": "🥙 قسم الفول والطعمية: متاح للتوصيل الفوري خلال 45 دقيقة طوال ساعات العمل."
-    };
-
-    const INSIDE_BALTIM_FEE = 20;
-    const OUTSIDE_BALTIM_FEES = {
-        "الكوم الأحمر": 30,
-        "أبو شعلان": 60,
-        "عزبة ضيف الله": 70,
-        "سوق التلات": 70,
-        "الشيخ مبارك لحد ملف المصيف": 70,
-        'المصيف " النرجس والزهراء "': 90,
-        "الأمل": 100,
-        "الفيروز": 100,
-        "البرج بره جوه": 120,
-        "البرج عند النفق": 100,
-        "كفر جلو بره": 80,
-        "كفر جلو جوه": 100,
-        "الشرفا بره": 80,
-        "الشرفا جوه": 100
-    };
-
-    const syncChannel = typeof BroadcastChannel !== "undefined"
-        ? new BroadcastChannel(CHANNEL_NAME)
-        : null;
-
-    window.rawCloudSnapshot = window.rawCloudSnapshot && typeof window.rawCloudSnapshot === "object"
-        ? window.rawCloudSnapshot
-        : {};
-    window.allProducts = Array.isArray(window.allProducts) ? window.allProducts : [];
-
-    let selectedCategory = "ALL";
-    let selectedBranch = "ALL";
-    let onlyAvailableFilter = false;
-    let searchQuery = "";
-    let expandedCategories = new Set();
-    let hasInitializedExpansion = false;
-    let cartItems = [];
-    let appliedCouponCode = "";
-    let deliveryMode = "INSIDE";
-    let selectedOutsideArea = "الكوم الأحمر";
-    let captainRating = 5;
-    let isSyncing = false;
-
-    function getDeliveryLabel() {
-        if (deliveryMode === "OUTSIDE") {
-            return `خارج بلطيم — ${selectedOutsideArea}`;
-        }
-        return "داخل بلطيم";
-    }
-
-    function getDeliveryFee() {
-        if (deliveryMode === "OUTSIDE") {
-            return OUTSIDE_BALTIM_FEES[selectedOutsideArea] ?? 30;
-        }
-        return INSIDE_BALTIM_FEE;
-    }
-
-    function computeEstimatedDeliveryText() {
-        const speed = getSelectedDeliverySpeedPayload();
-        if (speed.deliverySpeedCode === "scheduled") {
-            return `موعد محدد: ${speed.scheduledDate || "اليوم"} الساعة ${speed.scheduledTime || "18:00"}`;
-        }
-        if (speed.deliverySpeedCode === "fast_120") {
-            return deliveryMode === "INSIDE"
-                ? "خلال 90 – 120 دقيقة (داخل بلطيم)"
-                : `خلال 120 دقيقة (${selectedOutsideArea})`;
-        }
-        return deliveryMode === "INSIDE"
-            ? "خلال 30 – 45 دقيقة (داخل بلطيم)"
-            : `خلال 45 – 65 دقيقة (${selectedOutsideArea})`;
-    }
-
-    window.updateDynamicEtaDisplay = function updateDynamicEtaDisplay() {
-        const etaText = computeEstimatedDeliveryText();
-        const box = document.getElementById("dynamicEtaEstimateBox");
-        const cartEta = document.getElementById("cartEtaInlineNote");
-        if (box) box.textContent = `⏱️ الزمن المتوقع للوصول: ${etaText}`;
-        if (cartEta) cartEta.textContent = `⏱️ الوصول المتوقع: ${etaText}`;
-    };
-
-    function showToast(message) {
-        const toast = document.getElementById("toastBanner");
-        if (!toast) return;
-        toast.textContent = message;
-        toast.classList.add("show");
-        clearTimeout(window.__gahizToastTimer);
-        window.__gahizToastTimer = setTimeout(() => {
-            toast.classList.remove("show");
-        }, 2800);
-    }
-
-    function setSyncBadgeState(state, text) {
-        const badge = document.getElementById("syncStatusBadge");
-        if (!badge) return;
-        badge.classList.remove("syncing", "offline");
-        if (state === "syncing") {
-            badge.classList.add("syncing");
-            badge.textContent = text || "⟳ جاري المزامنة...";
-        } else if (state === "offline") {
-            badge.classList.add("offline");
-            badge.textContent = text || "⚠ وضع الكاش المحلي";
-        } else {
-            badge.textContent = text || "● متصل ومزامن";
-        }
-    }
-
-    function isProductAvailable(product) {
-        if (!product || typeof product !== "object") return false;
-        if (product.outOfStock === true || product.available === false) return false;
-        if (typeof product.status === "string") {
-            const st = product.status.trim();
-            if (st === "غير متوفر" || st === "out_of_stock" || st === "unavailable") return false;
-        }
-        if (product.stock !== undefined && product.stock !== null && product.stock !== "") {
-            const numStock = Number(product.stock);
-            if (!Number.isNaN(numStock) && numStock <= 0) return false;
-        }
-        return true;
-    }
-
-    function normalizeProduct(raw, index) {
-        const item = raw && typeof raw === "object" ? raw : {};
-        const name = String(item.name || item.title || `منتج #${index + 1}`).trim();
-        const category = String(item.category || item.cat || "عام").trim() || "عام";
-        const branch = String(item.branch || item.subCategory || "").trim();
-        const numericPrice = Number(item.price);
-        const price = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
-        const image = typeof item.image === "string" ? item.image.trim() : (typeof item.img === "string" ? item.img.trim() : "");
-        const available = isProductAvailable({ ...item, name, category, price });
-        const numericStock = item.stock !== undefined && item.stock !== null && item.stock !== ""
-            ? Number(item.stock)
-            : 50;
-
-        return {
-            ...item,
-            id: item.id || `prod_${index}_${name}`,
-            name,
-            category,
-            branch,
-            price,
-            image,
-            stock: Number.isFinite(numericStock) ? numericStock : 50,
-            outOfStock: !available,
-            _isAvailable: available
-        };
-    }
-
-    function readSnapshotFromCache() {
-        try {
-            const raw = localStorage.getItem(CACHE_KEY);
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-                    return parsed;
-                }
-            }
-        } catch (_) {}
-        return {};
-    }
-
-    function writeSnapshotToCache(snapshot) {
-        try {
-            if (snapshot && typeof snapshot === "object" && !Array.isArray(snapshot)) {
-                localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot));
-            }
-        } catch (_) {}
-    }
-
-    function mergeWithDefaultProducts(list) {
-        const base = Array.isArray(list) ? [...list] : [];
-        const existingKeys = new Set(
-            base.map(p => `${String(p.category || "").trim()}::${String(p.branch || "").trim()}::${String(p.name || "").trim()}`)
-        );
-        DEFAULT_INITIAL_PRODUCTS.forEach(def => {
-            const k = `${def.category}::${def.branch}::${def.name}`;
-            if (!existingKeys.has(k)) {
-                base.push({ ...def });
-                existingKeys.add(k);
-            }
-        });
-        return base;
-    }
-
-    function readProductsFromLocalStorage() {
-        const snap = readSnapshotFromCache();
-        if (Array.isArray(snap.products) && snap.products.length > 0) {
-            return mergeWithDefaultProducts(snap.products);
-        }
-        try {
-            const direct = localStorage.getItem(STORE_PRODUCTS_KEY);
-            if (direct) {
-                const parsed = JSON.parse(direct);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    return mergeWithDefaultProducts(parsed);
-                }
-            }
-        } catch (_) {}
-        return mergeWithDefaultProducts([]);
-    }
-
-    function renderCaptainWidget() {
-        const snap = { ...readSnapshotFromCache(), ...window.rawCloudSnapshot };
-        const cloudCaptains = Array.isArray(snap.captains) ? snap.captains : [];
-        const activeCap = cloudCaptains.find(c => c.status === "متاح") || cloudCaptains[0] || null;
-
-        const nameEl = document.getElementById("liveCaptainName");
-        const locEl = document.getElementById("liveCaptainLocation");
-        const statusTag = document.getElementById("captainStatusTag");
-        const ratingEl = document.getElementById("liveCaptainRating");
-
-        if (activeCap) {
-            if (nameEl) nameEl.textContent = activeCap.name || "كابتن جاهز";
-            if (locEl) locEl.textContent = activeCap.locationNote || activeCap.zone || getDeliveryLabel();
-            if (statusTag) statusTag.textContent = activeCap.status || "متاح";
-        } else {
-            if (nameEl) nameEl.textContent = "كابتن جاهز";
-            if (locEl) locEl.textContent = getDeliveryLabel();
-            if (statusTag) statusTag.textContent = "جاهز للتوصيل";
-        }
-
-        if (ratingEl) ratingEl.textContent = String(captainRating);
-
-        const btns = document.querySelectorAll("#captainRatingButtons .star-rate-btn");
-        btns.forEach((btn, idx) => {
-            btn.classList.toggle("active", (idx + 1) <= captainRating);
-        });
-    }
-
-    window.rateGahizCaptain = function rateGahizCaptain(stars) {
-        captainRating = Number(stars) || 5;
-        try {
-            localStorage.setItem(CAPTAIN_RATING_KEY, String(captainRating));
-        } catch (_) {}
-        renderCaptainWidget();
-        showToast(`شكراً لتقييمك كابتن جاهز (${captainRating} نجوم) ⭐`);
-    };
-
-    function populateOutsideAreaDropdowns() {
-        const areaNames = Object.keys(OUTSIDE_BALTIM_FEES);
-        const optionsHtml = areaNames
-            .map(area => `<option value="${escapeHtml(area)}">${escapeHtml(area)} — ${OUTSIDE_BALTIM_FEES[area]} جنيه</option>`)
-            .join("");
-
-        const wSel = document.getElementById("outsideAreaWidgetSelect");
-        const cSel = document.getElementById("outsideAreaCheckoutSelect");
-        if (wSel) {
-            wSel.innerHTML = optionsHtml;
-            wSel.value = selectedOutsideArea;
-        }
-        if (cSel) {
-            cSel.innerHTML = optionsHtml;
-            cSel.value = selectedOutsideArea;
-        }
-    }
-
-    function persistDeliverySelection() {
-        try {
-            localStorage.setItem(DELIVERY_STATE_KEY, JSON.stringify({
-                mode: deliveryMode,
-                outsideArea: selectedOutsideArea
-            }));
-        } catch (_) {}
-    }
-
-    function syncDeliveryUi() {
-        const insideBtn = document.getElementById("zoneModeInsideBtn");
-        const outsideBtn = document.getElementById("zoneModeOutsideBtn");
-        const wSel = document.getElementById("outsideAreaWidgetSelect");
-        const cSel = document.getElementById("outsideAreaCheckoutSelect");
-        const typeSel = document.getElementById("deliveryTypeSelect");
-        const checkoutAreaGroup = document.getElementById("checkoutOutsideAreaGroup");
-        const summaryBox = document.getElementById("selectedZoneSummary");
-
-        const isOutside = deliveryMode === "OUTSIDE";
-        if (insideBtn) insideBtn.classList.toggle("active", !isOutside);
-        if (outsideBtn) outsideBtn.classList.toggle("active", isOutside);
-
-        if (wSel) {
-            wSel.value = selectedOutsideArea;
-            wSel.style.display = isOutside ? "block" : "none";
-        }
-        if (cSel) {
-            cSel.value = selectedOutsideArea;
-        }
-        if (typeSel && typeSel.value !== deliveryMode) {
-            typeSel.value = deliveryMode;
-        }
-        if (checkoutAreaGroup) {
-            checkoutAreaGroup.style.display = isOutside ? "block" : "none";
-        }
-
-        const fee = getDeliveryFee();
-        const label = getDeliveryLabel();
-        if (summaryBox) {
-            summaryBox.textContent = `التوصيل المحدد حالياً: ${label} — ${fee} جنيه`;
-        }
-
-        window.updateDynamicEtaDisplay();
-        renderCaptainWidget();
-        renderCartDrawer();
-    }
-
-    window.setDeliveryMode = function setDeliveryMode(mode) {
-        deliveryMode = mode === "OUTSIDE" ? "OUTSIDE" : "INSIDE";
-        persistDeliverySelection();
-        syncDeliveryUi();
-        showToast(`تم تحديد التوصيل: ${getDeliveryLabel()} (${getDeliveryFee()} ج.م)`);
-    };
-
-    window.selectOutsideArea = function selectOutsideArea(areaName) {
-        if (OUTSIDE_BALTIM_FEES[areaName] !== undefined) {
-            selectedOutsideArea = areaName;
-        }
-        deliveryMode = "OUTSIDE";
-        persistDeliverySelection();
-        syncDeliveryUi();
-        showToast(`تم اختيار ${selectedOutsideArea} — رسوم التوصيل ${getDeliveryFee()} جنيه`);
-    };
-
-    window.addSpecialRequestToCart = function addSpecialRequestToCart() {
-        const textarea = document.getElementById("specialRequestText");
-        const notesInput = document.getElementById("orderNotesInput");
-        const requestText = textarea ? textarea.value.trim() : "";
-
-        if (!requestText) {
-            alert("اكتب أولاً الصنف أو الطلب الخاص الذي تحتاجه.");
-            if (textarea) textarea.focus();
-            return;
-        }
-
-        cartItems.push({
-            name: `طلب خاص: ${requestText.slice(0, 45)}${requestText.length > 45 ? "..." : ""}`,
-            price: 0,
-            category: "طلب خاص",
-            specialDetails: requestText,
-            qty: 1
-        });
-
-        if (notesInput) {
-            const prev = notesInput.value.trim();
-            notesInput.value = prev ? `${prev}\nطلب خاص: ${requestText}` : `طلب خاص: ${requestText}`;
-        }
-
-        if (textarea) textarea.value = "";
-        saveCartToStorage();
-        showToast("تمت إضافة طلبك الخاص إلى السلة ✍️");
-        window.openCartDrawer();
-    };
-
-    function renderPromoBundles() {
-        const grid = document.getElementById("promoBundlesGrid");
-        if (!grid) return;
-
-        grid.innerHTML = PROMO_BUNDLES.map(bnd => `
-            <div class="bundle-card">
-                <div>
-                    <span class="bundle-tag">${escapeHtml(bnd.badge)}</span>
-                    <h3 style="font-size:0.98rem; font-weight:800; color:var(--text-main); margin-bottom:4px;">${escapeHtml(bnd.title)}</h3>
-                    <p style="font-size:0.82rem; color:var(--text-sub);">${escapeHtml(bnd.desc)}</p>
-                </div>
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px dashed #fed7aa;">
-                    <div>
-                        <span style="font-size:1.05rem; font-weight:900; color:var(--brand-red);">${bnd.price} ج.م</span>
-                        <span style="font-size:0.8rem; color:#94a3b8; text-decoration:line-through; margin-right:6px;">${bnd.oldPrice} ج.م</span>
-                    </div>
-                    <button type="button" class="btn-add-cart" style="width:auto; padding:7px 13px;" onclick="addToCart('${escapeJsSingleQuote(bnd.title)}', ${bnd.price}, '${escapeJsSingleQuote(bnd.category)}', 1)">
-                        🛒 اطلب الباقة
-                    </button>
-                </div>
-            </div>
-        `).join("");
-    }
-
-    function updateStatsCounters(products) {
-        const categoriesSet = new Set(products.map(p => p.category));
-        const availableCount = products.filter(p => p._isAvailable).length;
-
-        const catEl = document.getElementById("statCategoriesCount");
-        const prodEl = document.getElementById("statProductsCount");
-        const availEl = document.getElementById("statAvailableCount");
-
-        if (catEl) catEl.textContent = String(categoriesSet.size);
-        if (prodEl) prodEl.textContent = String(products.length);
-        if (availEl) availEl.textContent = String(availableCount);
-    }
-
-    function renderBranchDropdown(products) {
-        const sel = document.getElementById("branchFilterSelect");
-        if (!sel) return;
-
-        const branches = Array.from(new Set(products.map(p => p.branch).filter(Boolean)));
-        if (selectedBranch !== "ALL" && !branches.includes(selectedBranch)) {
-            selectedBranch = "ALL";
-        }
-
-        sel.innerHTML = `<option value="ALL">كل الفروع (${branches.length})</option>` +
-            branches.map(b => `<option value="${escapeHtml(b)}" ${selectedBranch === b ? "selected" : ""}>${escapeHtml(b)}</option>`).join("");
-    }
-
-    function renderSmartPrepNotice() {
-        const bar = document.getElementById("smartPrepNoticeBar");
-        const txt = document.getElementById("smartPrepNoticeText");
-        if (!bar || !txt) return;
-
-        const note = selectedCategory !== "ALL" ? CATEGORY_PREP_NOTES[selectedCategory] : "";
-        if (note) {
-            txt.textContent = note;
-            bar.classList.add("visible");
-        } else {
-            bar.classList.remove("visible");
-        }
-    }
-
-    function renderCategoryTabs(products) {
-        const tabsBar = document.getElementById("categoryTabsBar");
-        const quickBar = document.getElementById("quickNavCategories");
-
-        const categories = [];
-        const seen = new Set();
-        products.forEach(p => {
-            if (!seen.has(p.category)) {
-                seen.add(p.category);
-                categories.push(p.category);
-            }
-        });
-
-        if (selectedCategory !== "ALL" && !seen.has(selectedCategory)) {
-            selectedCategory = "ALL";
-        }
-
-        renderSmartPrepNotice();
-
-        if (tabsBar) {
-            let html = `
-                <button
-                    type="button"
-                    class="category-tab-btn ${selectedCategory === "ALL" ? "active" : ""}"
-                    data-category="ALL"
-                    onclick="selectCategoryFilter('ALL')"
-                >
-                    الكل (${products.length})
-                </button>
-            `;
-
-            categories.forEach(cat => {
-                const count = products.filter(p => p.category === cat).length;
-                const activeClass = selectedCategory === cat ? "active" : "";
-                const safeAttr = escapeHtml(cat);
-                html += `
-                    <button
-                        type="button"
-                        class="category-tab-btn ${activeClass}"
-                        data-category="${safeAttr}"
-                        onclick="selectCategoryFilterByIndex(decodeURIComponent('${encodeURIComponent(cat)}'))"
-                    >
-                        ${safeAttr} (${count})
-                    </button>
-                `;
-            });
-
-            tabsBar.innerHTML = html;
-        }
-
-        if (quickBar) {
-            let quickHtml = `<button type="button" class="quick-cat-chip ${selectedCategory === "ALL" ? "active" : ""}" onclick="selectCategoryFilter('ALL')">☰ جميع الأقسام</button>`;
-            categories.forEach(cat => {
-                const safeAttr = escapeHtml(cat);
-                const actCls = selectedCategory === cat ? "active" : "";
-                quickHtml += `<button type="button" class="quick-cat-chip ${actCls}" onclick="selectCategoryFilterByIndex(decodeURIComponent('${encodeURIComponent(cat)}'))">${safeAttr}</button>`;
-            });
-            quickBar.innerHTML = quickHtml;
-        }
-    }
+    const STORE_SYNC_CHANNEL_NAME = "gahiz_store_live_sync";
+    const STORE_CACHE_KEY = "gahiz_lightning_cache";
+    const CUSTOMER_PROFILE_KEY = "gahiz_customer_profile_v1";
+    const CUSTOMER_MY_ORDERS_KEY = "gahiz_customer_my_orders_v1";
 
     function escapeHtml(str) {
         return String(str || "")
@@ -2733,1100 +2052,1236 @@ function initDeliverySpeedDefaults() {
     }
 
     function escapeJsSingleQuote(str) {
-        return String(str || "")
-            .replace(/\\/g, "\\\\")
-            .replace(/'/g, "\\'");
+        return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
 
-    window.shareSingleProductWhatsApp = function shareSingleProductWhatsApp(productId) {
-        const prod = window.allProducts.find(p => String(p.id) === String(productId));
-        if (!prod) return;
-        const msg = [
-            `🛍️ *منتج من متجر جاهز READY — بلطيم*`,
-            `الصنف: *${prod.name}*`,
-            `القسم: ${prod.category}${prod.branch ? ` (${prod.branch})` : ""}`,
-            `السعر: *${prod.price} جنيه*`,
-            `للطلب أو الاستفسار: https://wa.me/${WHATSAPP_TARGET_PHONE}`
-        ].join("\n");
-        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-    };
+    const storeSyncChannel = typeof BroadcastChannel !== "undefined"
+        ? new BroadcastChannel(STORE_SYNC_CHANNEL_NAME)
+        : null;
 
-    function buildProductCardHtml(product) {
-        const isAvail = Boolean(product._isAvailable);
-        const safeId = escapeHtml(product.id);
-        const jsId = escapeJsSingleQuote(product.id);
-        const safeName = escapeHtml(product.name);
-        const branchText = product.branch ? ` • ${product.branch}` : "";
-        const safeCat = escapeHtml(`${product.category}${branchText}`);
-        const safeImg = escapeHtml(product.image);
-        const qtyVal = getSelectedProductQty(product.id);
-        const isLowStock = isAvail && Number(product.stock) > 0 && Number(product.stock) <= 15;
+    const selectedQtyMap = new Map();
 
-        const statusBadgeHtml = !isAvail
-            ? `<span class="availability-tag unavailable">❌ غير متوفر</span>`
-            : isLowStock
-                ? `<span class="availability-tag low-stock">🔥 متبقي ${product.stock} فقط</span>`
-                : `<span class="availability-tag available">✅ متوفر</span>`;
-
-        const imgHtml = safeImg
-            ? `<img src="${safeImg}" alt="${safeName}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><span class="product-img-placeholder" style="display:none;">🛍️</span>`
-            : `<span class="product-img-placeholder">🛍️</span>`;
-
-        const stockNoteText = isAvail
-            ? (product.branch ? product.branch : "جاهز للطلب")
-            : "غير متاح حالياً";
-
-        return `
-            <article class="product-card ${isAvail ? "" : "is-out-of-stock"}">
-                <div class="product-img-box">
-                    ${imgHtml}
-                    ${statusBadgeHtml}
-                    <button type="button" class="share-prod-btn" title="مشاركة المنتج عبر واتساب" onclick="shareSingleProductWhatsApp('${jsId}')">📤</button>
-                </div>
-                <div class="product-body">
-                    <span class="product-cat-label">${safeCat}</span>
-                    <h3 class="product-title">${safeName}</h3>
-                    <div class="product-price-row">
-                        <span class="product-price">${product.price} ج.م</span>
-                        <span class="product-stock-note">${escapeHtml(stockNoteText)}</span>
-                    </div>
-                </div>
-                <div class="product-footer">
-                    <div class="card-qty-stepper">
-                        <button type="button" onclick="changeCardQty('${jsId}', -1)" ${isAvail ? "" : "disabled"}>-</button>
-                        <input type="number" min="1" value="${qtyVal}" data-qty-input="${safeId}" onchange="setSelectedProductQty('${jsId}', this.value, this)" ${isAvail ? "" : "disabled"}>
-                        <button type="button" onclick="changeCardQty('${jsId}', 1)" ${isAvail ? "" : "disabled"}>+</button>
-                    </div>
-                    <button
-                        type="button"
-                        class="btn-add-cart"
-                        ${isAvail ? "" : "disabled"}
-                        onclick="addProductWithSelectedQty('${jsId}')"
-                    >
-                        ${isAvail ? "🛒 أضف إلى السلة" : "غير متوفر حالياً"}
-                    </button>
-                </div>
-            </article>
-        `;
+    function getSelectedProductQty(productId) {
+        const key = String(productId);
+        const val = selectedQtyMap.get(key);
+        return Number.isFinite(val) && val >= 1 ? val : 1;
     }
 
-    function getFilteredProducts() {
-        const q = searchQuery.trim().toLowerCase();
-        return window.allProducts.filter(p => {
-            if (onlyAvailableFilter && !p._isAvailable) return false;
-            const matchesCategory = selectedCategory === "ALL" || p.category === selectedCategory;
-            if (!matchesCategory) return false;
-            const matchesBranch = selectedBranch === "ALL" || (p.branch || "") === selectedBranch;
-            if (!matchesBranch) return false;
-            if (!q) return true;
-            const hay = `${p.name || ""} ${p.category || ""} ${p.branch || ""}`.toLowerCase();
-            return hay.includes(q);
-        });
+    function setSelectedProductQty(productId, nextQty, inputEl = null) {
+        const key = String(productId);
+        const safeQty = Math.max(1, parseInt(nextQty, 10) || 1);
+        selectedQtyMap.set(key, safeQty);
+        if (inputEl) {
+            inputEl.value = String(safeQty);
+        } else {
+            const targetInput = document.querySelector(`[data-qty-input="${CSS.escape(key)}"]`);
+            if (targetInput) targetInput.value = String(safeQty);
+        }
+        return safeQty;
     }
 
-    window.toggleOnlyAvailableFilter = function toggleOnlyAvailableFilter() {
-        onlyAvailableFilter = !onlyAvailableFilter;
-        const btn = document.getElementById("onlyAvailableToggleBtn");
-        if (btn) btn.classList.toggle("active", onlyAvailableFilter);
-        window.renderAccordionStore(window.allProducts);
+    function changeCardQty(productId, delta) {
+        const current = getSelectedProductQty(productId);
+        setSelectedProductQty(productId, current + delta);
+    }
+
+    const DELIVERY_SPEED_OPTIONS = {
+        instant_45: { code: "instant_45", label: "توصيل فوري 45 دقيقة", extraFee: 0 },
+        fast_120: { code: "fast_120", label: "توصيل سريع 120 دقيقة", extraFee: 0 },
+        scheduled: { code: "scheduled", label: "توصيل بموعد", extraFee: 0 }
     };
 
-    window.renderDailyOffers = function renderDailyOffers() {
-        const section = document.getElementById("dailyOffersSection");
-        const grid = document.getElementById("dailyOffersGrid");
-        const meta = document.getElementById("dailyOffersMeta");
-        if (!section || !grid) return;
+    let currentDeliverySpeedCode = "instant_45";
 
-        const availableItems = window.allProducts.filter(p => p._isAvailable);
-        const featured = availableItems.slice(0, 4);
-
-        if (featured.length === 0 || searchQuery.trim() !== "") {
-            section.style.display = "none";
-            grid.innerHTML = "";
-            return;
+    function getSelectedDeliverySpeedPayload() {
+        const opt = DELIVERY_SPEED_OPTIONS[currentDeliverySpeedCode] || DELIVERY_SPEED_OPTIONS.instant_45;
+        const schedDate = (document.getElementById("scheduledDeliveryDate")?.value || "").trim();
+        const schedTime = (document.getElementById("scheduledDeliveryTime")?.value || "").trim();
+        let displayText = opt.label;
+        if (opt.code === "scheduled") {
+            const whenParts = [schedDate, schedTime].filter(Boolean).join(" الساعة ");
+            displayText = whenParts ? `${opt.label} (${whenParts})` : opt.label;
         }
+        return {
+            deliverySpeedCode: opt.code,
+            deliverySpeedLabel: displayText,
+            deliverySpeedExtraFee: Number(opt.extraFee) || 0,
+            scheduledDate: opt.code === "scheduled" ? schedDate : "",
+            scheduledTime: opt.code === "scheduled" ? schedTime : ""
+        };
+    }
 
-        section.style.display = "block";
-        if (meta) meta.textContent = `${availableItems.length} منتج متوفر بالمتجر`;
-        grid.innerHTML = featured.map(buildProductCardHtml).join("");
-    };
-
-    window.renderAccordionStore = function renderAccordionStore(productsInput) {
-        const list = Array.isArray(productsInput) ? productsInput : window.allProducts;
-        window.allProducts = list.map((item, idx) => normalizeProduct(item, idx));
-
-        const loadingBanner = document.getElementById("loadingStoreBanner");
-        const accordionContainer = document.getElementById("accordionStoreContainer");
-        const summaryMeta = document.getElementById("catalogSummaryMeta");
-
-        updateStatsCounters(window.allProducts);
-        renderBranchDropdown(window.allProducts);
-        renderCategoryTabs(window.allProducts);
-        window.renderDailyOffers();
-        renderCaptainWidget();
-
-        if (loadingBanner) {
-            loadingBanner.style.display = "none";
-        }
-
-        if (!accordionContainer) return;
-
-        if (window.allProducts.length === 0) {
-            if (summaryMeta) summaryMeta.textContent = "0 منتج";
-            accordionContainer.innerHTML = `
-                <div class="status-banner-box">
-                    لا توجد منتجات مضافة في المتجر حالياً. يمكنك إضافة منتجات من لوحة الإدارة أو استخدام «اطلب اللي تحتاجه» بالأعلى.
-                </div>
-            `;
-            return;
-        }
-
-        const filtered = getFilteredProducts();
-        if (summaryMeta) {
-            summaryMeta.textContent = `عرض ${filtered.length} من أصل ${window.allProducts.length} منتج`;
-        }
-
-        if (filtered.length === 0) {
-            accordionContainer.innerHTML = `
-                <div class="status-banner-box">
-                    لا توجد منتجات مطابقة لبحثك أو القسم أو الفرع المحدد حالياً.
-                </div>
-            `;
-            return;
-        }
-
-        const grouped = new Map();
-        filtered.forEach(prod => {
-            if (!grouped.has(prod.category)) {
-                grouped.set(prod.category, []);
+    function validateDeliverySpeedSelection() {
+        if (currentDeliverySpeedCode === "scheduled") {
+            const schedDate = (document.getElementById("scheduledDeliveryDate")?.value || "").trim();
+            const schedTime = (document.getElementById("scheduledDeliveryTime")?.value || "").trim();
+            if (!schedDate || !schedTime) {
+                alert("يرجى تحديد تاريخ وساعة التوصيل عند اختيار (توصيل بموعد).");
+                return false;
             }
-            grouped.get(prod.category).push(prod);
+        }
+        return true;
+    }
+
+    function updateDeliverySpeedSummary() {
+        const info = getSelectedDeliverySpeedPayload();
+        const summaryEl = document.getElementById("deliverySpeedSummaryNote");
+        const cartSpeedLbl = document.getElementById("summarySpeedLabel");
+        const headerSpeedLbl = document.getElementById("activeSpeedHeaderStatus");
+        if (summaryEl) summaryEl.textContent = `الاختيار الحالي: ${info.deliverySpeedLabel}`;
+        if (cartSpeedLbl) cartSpeedLbl.textContent = info.deliverySpeedLabel;
+        if (headerSpeedLbl) headerSpeedLbl.textContent = `⏱️ ${info.deliverySpeedLabel}`;
+        if (typeof window.updateDynamicEtaDisplay === "function") window.updateDynamicEtaDisplay();
+        if (typeof window.recalculateCartTotals === "function") window.recalculateCartTotals();
+    }
+
+    function selectDeliverySpeedOption(code) {
+        if (!DELIVERY_SPEED_OPTIONS[code]) return;
+        currentDeliverySpeedCode = code;
+        document.querySelectorAll(".delivery-speed-card").forEach(card => {
+            const isMatch = card.getAttribute("data-speed") === code;
+            card.classList.toggle("active", isMatch);
+            const radio = card.querySelector('input[type="radio"]');
+            if (radio) radio.checked = isMatch;
         });
+        document.querySelectorAll(".header-speed-chip").forEach(chip => {
+            chip.classList.toggle("active", chip.getAttribute("data-speed-chip") === code);
+        });
+        const schedBox = document.getElementById("scheduledDeliveryFields");
+        if (schedBox) schedBox.classList.toggle("visible", code === "scheduled");
+        updateDeliverySpeedSummary();
+    }
 
-        const categoryNames = Array.from(grouped.keys());
-        if (!hasInitializedExpansion) {
-            categoryNames.forEach(cat => expandedCategories.add(cat));
-            hasInitializedExpansion = true;
+    function initDeliverySpeedDefaults() {
+        const dateInput = document.getElementById("scheduledDeliveryDate");
+        const timeInput = document.getElementById("scheduledDeliveryTime");
+        if (dateInput && !dateInput.value) {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, "0");
+            const dd = String(today.getDate()).padStart(2, "0");
+            dateInput.min = `${yyyy}-${mm}-${dd}`;
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
         }
+        if (timeInput && !timeInput.value) timeInput.value = "18:00";
+        updateDeliverySpeedSummary();
+    }
 
-        const forceExpandAll = searchQuery.trim().length > 0 || selectedCategory !== "ALL" || selectedBranch !== "ALL" || onlyAvailableFilter;
+    (function () {
+        const API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
+        const CACHE_KEY = "gahiz_lightning_cache";
+        const STORE_PRODUCTS_KEY = "storeProducts";
+        const LOCAL_ORDERS_KEY = "ready_orders";
+        const CART_STORAGE_KEY = "gahiz_customer_cart_v1";
+        const DELIVERY_STATE_KEY = "gahiz_delivery_selection_v1";
+        const CAPTAIN_RATING_KEY = "gahiz_captain_rating_v1";
+        const CHANNEL_NAME = "gahiz_store_live_sync";
+        const WHATSAPP_TARGET_PHONE = "201042377974";
 
-        accordionContainer.innerHTML = categoryNames.map((catName, index) => {
-            const catProducts = grouped.get(catName) || [];
-            const branchesInCat = Array.from(new Set(catProducts.map(p => p.branch).filter(Boolean)));
-            const branchesSubText = branchesInCat.length > 0 ? ` (${branchesInCat.join(" • ")})` : "";
-            const isOpen = forceExpandAll || expandedCategories.has(catName);
-            const safeCat = escapeHtml(catName);
-            const encodedCat = encodeURIComponent(catName);
+        const DEFAULT_INITIAL_PRODUCTS = [
+            { id: "ft_1", name: "ساندوتش فول سادة / زيت حار", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 10, image: "", stock: 100, outOfStock: false },
+            { id: "ft_2", name: "ساندوتش طعمية مقرمشة", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 8, image: "", stock: 100, outOfStock: false },
+            { id: "ft_3", name: "ساندوتش فول بالخلطة / إسكندراني", category: "فول وطعمية", branch: "فرع السوق", price: 13, image: "", stock: 100, outOfStock: false },
+            { id: "ft_4", name: "ساندوتش طعمية محشية بالجبنة / الهريسة", category: "فول وطعمية", branch: "فرع السوق", price: 12, image: "", stock: 100, outOfStock: false },
+            { id: "ft_5", name: "علبة فول بالزيت الحار أو السمن", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 20, image: "", stock: 100, outOfStock: false },
+            { id: "ft_6", name: "علبة طعمية محشية (6 قطع)", category: "فول وطعمية", branch: "فرع السوق", price: 22, image: "", stock: 100, outOfStock: false },
+            { id: "ft_7", name: "ساندوتش بطاطس محمرة / باذنجان مخلل", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", price: 10, image: "", stock: 100, outOfStock: false },
+            { id: "ft_8", name: "وجبة فول وطعمية وبطاطس ومخلل", category: "فول وطعمية", branch: "فرع السوق", price: 35, image: "", stock: 80, outOfStock: false },
+            { id: "fish_1", name: "سمك بلطي مشوي ردة (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 110, image: "", stock: 60, outOfStock: false },
+            { id: "fish_2", name: "سمك بلطي سنجاري / زيت وليمون (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 125, image: "", stock: 50, outOfStock: false },
+            { id: "fish_3", name: "سمك بوري مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 165, image: "", stock: 50, outOfStock: false },
+            { id: "fish_4", name: "سمك ماكريل سنجاري / مشوي (كيلو)", category: "سمكة مشوية", branch: "فرع البرج", price: 145, image: "", stock: 50, outOfStock: false },
+            { id: "fish_5", name: "جمبري مشوي / مقلي (ربع كيلو)", category: "سمكة مشوية", branch: "فرع البرج", price: 130, image: "", stock: 40, outOfStock: false },
+            { id: "fish_6", name: "أرز صيادية بالبصل (طبق)", category: "سمكة مشوية", branch: "فرع الكورنيش", price: 25, image: "", stock: 80, outOfStock: false },
+            { id: "fish_7", name: "سلطة طحينة وسلطة خضراء بلدي", category: "سمكة مشوية", branch: "فرع البرج", price: 15, image: "", stock: 80, outOfStock: false },
+            { id: "bak_1", name: "عيش بلدي طازج (ربطة 5 أرغفة)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", price: 10, image: "", stock: 150, outOfStock: false },
+            { id: "bak_2", name: "فينو طازج (كيس 6 قطع)", category: "مخبوزات جاهز Store", branch: "مخبز جاهز الرئيسي", price: 15, image: "", stock: 120, outOfStock: false },
+            { id: "att_1", name: "خلطة بهارات وتوابل جاهز (250 جم)", category: "عطارة جاهز Store", branch: "فرع بلطيم الرئيسي", price: 40, image: "", stock: 80, outOfStock: false },
+            { id: "el_1", name: "راوتر WiFi 6 (فودافون / WE / اتصالات / اورنج)", category: "إلكترونيات جاهز Store", branch: "الفرع الرئيسي", price: 1250, image: "", stock: 12, outOfStock: false }
+        ];
 
-            return `
-                <div class="category-accordion ${isOpen ? "open" : ""}" data-category="${safeCat}">
-                    <button
-                        type="button"
-                        class="accordion-header-btn"
-                        onclick="toggleAccordionCategory(decodeURIComponent('${encodedCat}'))"
-                    >
-                        <div class="accordion-title-group">
-                            <span class="accordion-cat-badge">${index + 1}</span>
-                            <span class="accordion-cat-name">${safeCat}<span style="font-size:0.8rem; color:#64748b; font-weight:700;">${escapeHtml(branchesSubText)}</span></span>
-                        </div>
-                        <div class="accordion-right-meta">
-                            <span class="accordion-count-chip">${catProducts.length} صنف</span>
-                            <span class="accordion-chevron">▼</span>
-                        </div>
-                    </button>
-                    <div class="accordion-body">
-                        <div class="products-grid">
-                            ${catProducts.map(buildProductCardHtml).join("")}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }).join("");
-    };
+        const PROMO_BUNDLES = [
+            { id: "bnd_1", badge: "وفر 15 ج.م", title: "باقة إفطار جاهز العائلية", desc: "وجبة فول وطعمية وبطاطس + ربطة عيش بلدي + 2 ساندوتش طعمية محشية", price: 45, oldPrice: 60, category: "عروض الباقات" },
+            { id: "bnd_2", badge: "الأكثر طلباً", title: "باقة غداء السمك المشوي", desc: "كيلو بلطي مشوي ردة + أرز صيادية + سلطة طحينة وسلطة بلدي", price: 135, oldPrice: 150, category: "عروض الباقات" },
+            { id: "bnd_3", badge: "عرض المخبوزات", title: "باقة الفطار الصباحي السريعة", desc: "كيس فينو طازج + 2 كرواسون شوكولاتة + 2 باتيه جبنة", price: 65, oldPrice: 75, category: "عروض الباقات" }
+        ];
 
-    window.toggleAccordionCategory = function toggleAccordionCategory(catName) {
-        if (expandedCategories.has(catName)) {
-            expandedCategories.delete(catName);
-        } else {
-            expandedCategories.add(catName);
-        }
-        window.renderAccordionStore(window.allProducts);
-    };
-
-    window.expandAllAccordions = function expandAllAccordions(shouldExpand) {
-        const allCats = new Set(window.allProducts.map(p => p.category));
-        if (shouldExpand) {
-            expandedCategories = allCats;
-        } else {
-            expandedCategories.clear();
-        }
-        hasInitializedExpansion = true;
-        window.renderAccordionStore(window.allProducts);
-    };
-
-    window.selectCategoryFilter = function selectCategoryFilter(cat) {
-        selectedCategory = cat || "ALL";
-        if (selectedCategory !== "ALL") {
-            expandedCategories.add(selectedCategory);
-        }
-        window.renderAccordionStore(window.allProducts);
-    };
-
-    window.selectCategoryFilterByIndex = function selectCategoryFilterByIndex(cat) {
-        window.selectCategoryFilter(cat);
-    };
-
-    window.handleSearchOrFilterChange = function handleSearchOrFilterChange() {
-        const input = document.getElementById("storeSearchInput");
-        const branchSel = document.getElementById("branchFilterSelect");
-        const clearBtn = document.getElementById("clearSearchBtn");
-        searchQuery = input ? input.value : "";
-        selectedBranch = branchSel ? branchSel.value : "ALL";
-        if (clearBtn) {
-            clearBtn.classList.toggle("visible", searchQuery.trim().length > 0);
-        }
-        window.renderAccordionStore(window.allProducts);
-    };
-
-    window.clearSearchInput = function clearSearchInput() {
-        const input = document.getElementById("storeSearchInput");
-        if (input) input.value = "";
-        searchQuery = "";
-        const clearBtn = document.getElementById("clearSearchBtn");
-        if (clearBtn) clearBtn.classList.remove("visible");
-        window.renderAccordionStore(window.allProducts);
-    };
-
-    window.applyFreshCloudProductsToStore = async function applyFreshCloudProductsToStore(cloudData) {
-        if (!cloudData || typeof cloudData !== "object" || Array.isArray(cloudData)) return;
-
-        window.rawCloudSnapshot = {
-            ...readSnapshotFromCache(),
-            ...window.rawCloudSnapshot,
-            ...cloudData
+        const VALID_COUPONS = {
+            GAHIZ10: { type: "percent", value: 10, minSubtotal: 40, label: "خصم 10% (GAHIZ10)" },
+            BALTIM15: { type: "fixed", value: 15, minSubtotal: 80, label: "خصم 15 ج.م (BALTIM15)" },
+            WELCOME20: { type: "fixed", value: 20, minSubtotal: 150, label: "خصم 20 ج.م (WELCOME20)" }
         };
 
-        writeSnapshotToCache(window.rawCloudSnapshot);
+        const CATEGORY_PREP_NOTES = {
+            "سمكة مشوية": "🐟 قسم السمك المشوي: التجهيز والشوي الطازج يستغرق من 30 إلى 45 دقيقة حسب الكمية.",
+            "مخبوزات جاهز Store": "🥖 مخبوزات جاهز: تُخبز طازجة يومياً، ويمكنك جدولة استلامها عبر «توصيل بموعد».",
+            "فول وطعمية": "🥙 قسم الفول والطعمية: متاح للتوصيل الفوري خلال 45 دقيقة طوال ساعات العمل."
+        };
 
-        if (Array.isArray(cloudData.products) && cloudData.products.length > 0) {
-            const merged = mergeWithDefaultProducts(cloudData.products);
-            try {
-                localStorage.setItem(STORE_PRODUCTS_KEY, JSON.stringify(merged));
-            } catch (_) {}
-            window.renderAccordionStore(merged);
-        } else {
-            window.renderAccordionStore(mergeWithDefaultProducts(window.allProducts));
+        const INSIDE_BALTIM_FEE = 20;
+        const OUTSIDE_BALTIM_FEES = {
+            "الكوم الأحمر": 30,
+            "أبو شعلان": 60,
+            "عزبة ضيف الله": 70,
+            "سوق التلات": 70,
+            "الشيخ مبارك لحد ملف المصيف": 70,
+            'المصيف " النرجس والزهراء "': 90,
+            "الأمل": 100,
+            "الفيروز": 100,
+            "البرج بره جوه": 120,
+            "البرج عند النفق": 100,
+            "كفر جلو بره": 80,
+            "كفر جلو جوه": 100,
+            "الشرفا بره": 80,
+            "الشرفا جوه": 100
+        };
+
+        const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
+        window.rawCloudSnapshot = window.rawCloudSnapshot && typeof window.rawCloudSnapshot === "object" ? window.rawCloudSnapshot : {};
+        window.allProducts = Array.isArray(window.allProducts) ? window.allProducts : [];
+
+        let selectedCategory = "ALL";
+        let selectedBranch = "ALL";
+        let onlyAvailableFilter = false;
+        let searchQuery = "";
+        let expandedCategories = new Set();
+        let hasInitializedExpansion = false;
+        let cartItems = [];
+        let appliedCouponCode = "";
+        let deliveryMode = "INSIDE";
+        let selectedOutsideArea = "الكوم الأحمر";
+        let captainRating = 5;
+        let isSyncing = false;
+
+        function getDeliveryLabel() {
+            return deliveryMode === "OUTSIDE" ? `خارج بلطيم — ${selectedOutsideArea}` : "داخل بلطيم";
         }
 
-        updateMyOrdersBadgeCount();
-    };
+        function getDeliveryFee() {
+            return deliveryMode === "OUTSIDE" ? (OUTSIDE_BALTIM_FEES[selectedOutsideArea] ?? 30) : INSIDE_BALTIM_FEE;
+        }
 
-    window.syncStoreFromCloudNow = async function syncStoreFromCloudNow(forceNetwork = true) {
-        if (!forceNetwork) {
-            const localList = readProductsFromLocalStorage();
-            if (localList.length > 0) {
-                window.renderAccordionStore(localList);
+        function computeEstimatedDeliveryText() {
+            const speed = getSelectedDeliverySpeedPayload();
+            if (speed.deliverySpeedCode === "scheduled") {
+                return `موعد محدد: ${speed.scheduledDate || "اليوم"} الساعة ${speed.scheduledTime || "18:00"}`;
+            }
+            if (speed.deliverySpeedCode === "fast_120") {
+                return deliveryMode === "INSIDE" ? "خلال 90 – 120 دقيقة (داخل بلطيم)" : `خلال 120 دقيقة (${selectedOutsideArea})`;
+            }
+            return deliveryMode === "INSIDE" ? "خلال 30 – 45 دقيقة (داخل بلطيم)" : `خلال 45 – 65 دقيقة (${selectedOutsideArea})`;
+        }
+
+        window.updateDynamicEtaDisplay = function () {
+            const etaText = computeEstimatedDeliveryText();
+            const box = document.getElementById("dynamicEtaEstimateBox");
+            const cartEta = document.getElementById("cartEtaInlineNote");
+            if (box) box.textContent = `⏱️ الزمن المتوقع للوصول: ${etaText}`;
+            if (cartEta) cartEta.textContent = `⏱️ الوصول المتوقع: ${etaText}`;
+        };
+
+        function showToast(message) {
+            const toast = document.getElementById("toastBanner");
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add("show");
+            clearTimeout(window.__gahizToastTimer);
+            window.__gahizToastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+        }
+
+        function setSyncBadgeState(state, text) {
+            const badge = document.getElementById("syncStatusBadge");
+            if (!badge) return;
+            badge.classList.remove("syncing", "offline");
+            if (state === "syncing") {
+                badge.classList.add("syncing");
+                badge.textContent = text || "⟳ جاري المزامنة...";
+            } else if (state === "offline") {
+                badge.classList.add("offline");
+                badge.textContent = text || "⚠ وضع الكاش المحلي";
+            } else {
+                badge.textContent = text || "● متصل ومزامن";
             }
         }
 
-        if (isSyncing) return;
-        isSyncing = true;
-        setSyncBadgeState("syncing", "⟳ جاري المزامنة...");
-
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
-
-        try {
-            const response = await fetch(`${API_URL}?_=${Date.now()}`, {
-                cache: "no-store",
-                headers: { "Cache-Control": "no-cache" },
-                signal: controller ? controller.signal : undefined
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+        function isProductAvailable(product) {
+            if (!product || typeof product !== "object") return false;
+            if (product.outOfStock === true || product.available === false) return false;
+            if (typeof product.status === "string" && ["غير متوفر", "out_of_stock", "unavailable"].includes(product.status.trim())) return false;
+            if (product.stock !== undefined && product.stock !== null && product.stock !== "") {
+                const numStock = Number(product.stock);
+                if (!Number.isNaN(numStock) && numStock <= 0) return false;
             }
-
-            const cloudJson = await response.json();
-            await window.applyFreshCloudProductsToStore(cloudJson);
-            setSyncBadgeState("online", "● متصل ومزامن");
-        } catch (_) {
-            const fallbackList = readProductsFromLocalStorage();
-            if (fallbackList.length > 0) {
-                window.renderAccordionStore(fallbackList);
-            }
-            setSyncBadgeState("offline", "⚠ وضع الكاش المحلي");
-        } finally {
-            if (timer) clearTimeout(timer);
-            isSyncing = false;
-        }
-    };
-
-    function loadCartFromStorage() {
-        try {
-            const raw = localStorage.getItem(CART_STORAGE_KEY);
-            const parsed = raw ? JSON.parse(raw) : [];
-            cartItems = Array.isArray(parsed) ? parsed : [];
-        } catch (_) {
-            cartItems = [];
-        }
-        renderCartDrawer();
-    }
-
-    function saveCartToStorage() {
-        try {
-            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
-        } catch (_) {}
-        renderCartDrawer();
-    }
-
-    window.addToCart = function addToCart(name, price, category, qtyToAdd = 1) {
-        const cleanName = String(name || "").trim();
-        const unitPrice = Number(price) || 0;
-        const safeQty = Math.max(1, parseInt(qtyToAdd, 10) || 1);
-        if (!cleanName) return;
-
-        const existing = cartItems.find(item => item.name === cleanName && item.category !== "طلب خاص");
-        if (existing) {
-            existing.qty = (Number(existing.qty) || 1) + safeQty;
-        } else {
-            cartItems.push({
-                name: cleanName,
-                price: unitPrice,
-                category: category || "عام",
-                qty: safeQty
-            });
+            return true;
         }
 
-        saveCartToStorage();
-        showToast(`تمت إضافة "${cleanName}" (×${safeQty}) إلى السلة 🛒`);
-    };
-
-    window.addProductWithSelectedQty = function addProductWithSelectedQty(productId, customQty = null) {
-        const prod = window.allProducts.find(p => String(p.id) === String(productId));
-        if (!prod) return;
-        if (!prod._isAvailable) {
-            alert("هذا المنتج غير متوفر حالياً.");
-            return;
-        }
-        const qty = customQty !== null
-            ? Math.max(1, parseInt(customQty, 10) || 1)
-            : getSelectedProductQty(productId);
-        window.addToCart(prod.name, prod.price, prod.category, qty);
-        setSelectedProductQty(productId, 1);
-    };
-
-    window.changeCartItemQty = function changeCartItemQty(index, delta) {
-        const item = cartItems[index];
-        if (!item) return;
-        const nextQty = (Number(item.qty) || 1) + delta;
-        if (nextQty <= 0) {
-            cartItems.splice(index, 1);
-        } else {
-            item.qty = nextQty;
-        }
-        saveCartToStorage();
-    };
-
-    window.removeCartItem = function removeCartItem(index) {
-        if (index < 0 || index >= cartItems.length) return;
-        cartItems.splice(index, 1);
-        saveCartToStorage();
-    };
-
-    function computeCouponDiscount(subtotal) {
-        if (!appliedCouponCode || !VALID_COUPONS[appliedCouponCode]) {
-            return { amount: 0, label: "" };
-        }
-        const rule = VALID_COUPONS[appliedCouponCode];
-        if (subtotal < rule.minSubtotal) {
-            return { amount: 0, label: "" };
-        }
-        if (rule.type === "percent") {
-            return { amount: Math.round((subtotal * rule.value) / 100), label: rule.label };
-        }
-        return { amount: Math.min(subtotal, rule.value), label: rule.label };
-    }
-
-    window.applyPromoCoupon = function applyPromoCoupon() {
-        const input = document.getElementById("couponCodeInput");
-        const statusEl = document.getElementById("couponStatusMsg");
-        const code = (input?.value || "").trim().toUpperCase();
-
-        if (!code) {
-            appliedCouponCode = "";
-            if (statusEl) statusEl.textContent = "";
-            window.recalculateCartTotals();
-            return;
-        }
-
-        const rule = VALID_COUPONS[code];
-        if (!rule) {
-            appliedCouponCode = "";
-            if (statusEl) {
-                statusEl.style.color = "#b91c1c";
-                statusEl.textContent = "❌ كود الخصم غير صالح. جرب GAHIZ10 أو BALTIM15.";
-            }
-            window.recalculateCartTotals();
-            return;
-        }
-
-        const subtotal = cartItems.reduce((acc, item) => acc + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
-        if (subtotal < rule.minSubtotal) {
-            appliedCouponCode = "";
-            if (statusEl) {
-                statusEl.style.color = "#b45309";
-                statusEl.textContent = `⚠ هذا الكود يتطلب حداً أدنى للمنتجات بقيمة ${rule.minSubtotal} جنيه.`;
-            }
-            window.recalculateCartTotals();
-            return;
-        }
-
-        appliedCouponCode = code;
-        if (statusEl) {
-            statusEl.style.color = "#047857";
-            statusEl.textContent = `✅ تم تفعيل ${rule.label}`;
-        }
-        window.recalculateCartTotals();
-        showToast(`تم تطبيق كود الخصم ${code} 🎟️`);
-    };
-
-    window.recalculateCartTotals = function recalculateCartTotals() {
-        const subtotalEl = document.getElementById("cartSubtotalAmount");
-        const discountRow = document.getElementById("cartDiscountRow");
-        const discountNameEl = document.getElementById("appliedCouponName");
-        const discountAmtEl = document.getElementById("cartDiscountAmount");
-        const zoneLblEl = document.getElementById("summaryZoneLabel");
-        const deliveryFeeEl = document.getElementById("cartDeliveryFeeAmount");
-        const speedLblEl = document.getElementById("summarySpeedLabel");
-        const totalEl = document.getElementById("cartTotalAmount");
-
-        const subtotalPrice = cartItems.reduce((acc, item) => acc + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
-        const discountInfo = computeCouponDiscount(subtotalPrice);
-        const speedInfo = getSelectedDeliverySpeedPayload();
-        const deliveryFee = getDeliveryFee() + (Number(speedInfo.deliverySpeedExtraFee) || 0);
-        const grandTotal = Math.max(0, subtotalPrice - discountInfo.amount) + deliveryFee;
-
-        if (subtotalEl) subtotalEl.textContent = `${subtotalPrice} جنيه`;
-        if (discountRow) {
-            discountRow.style.display = discountInfo.amount > 0 ? "flex" : "none";
-        }
-        if (discountNameEl) discountNameEl.textContent = appliedCouponCode;
-        if (discountAmtEl) discountAmtEl.textContent = `- ${discountInfo.amount} جنيه`;
-        if (zoneLblEl) zoneLblEl.textContent = getDeliveryLabel();
-        if (deliveryFeeEl) deliveryFeeEl.textContent = `${deliveryFee} جنيه`;
-        if (speedLblEl) speedLblEl.textContent = speedInfo.deliverySpeedLabel;
-        if (totalEl) totalEl.textContent = `${grandTotal} جنيه`;
-        window.updateDynamicEtaDisplay();
-    };
-
-    function renderCartDrawer() {
-        const countPill = document.getElementById("cartCountPill");
-        const listEl = document.getElementById("cartItemsList");
-
-        const totalQty = cartItems.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
-        if (countPill) countPill.textContent = String(totalQty);
-
-        window.recalculateCartTotals();
-
-        if (!listEl) return;
-
-        if (cartItems.length === 0) {
-            listEl.innerHTML = `<p style="text-align:center; color:#64748b; padding:18px;">السلة فارغة حالياً (يمكنك إضافة منتجات أو طلب خاص).</p>`;
-            return;
-        }
-
-        listEl.innerHTML = cartItems.map((item, idx) => {
-            const qty = Number(item.qty) || 1;
-            const unitPrice = Number(item.price) || 0;
-            const priceLabel = item.category === "طلب خاص"
-                ? "تسعير عند التجهيز"
-                : `${unitPrice} ج.م × ${qty} = ${unitPrice * qty} ج.م`;
-
-            return `
-                <div class="cart-item-row">
-                    <div class="cart-item-info">
-                        <div class="cart-item-name">${escapeHtml(item.name)}</div>
-                        <div class="cart-item-sub">${escapeHtml(priceLabel)}</div>
-                    </div>
-                    <div class="qty-controls">
-                        <button type="button" class="qty-btn" onclick="changeCartItemQty(${idx}, 1)">+</button>
-                        <span style="font-weight:800; min-width:18px; text-align:center;">${qty}</span>
-                        <button type="button" class="qty-btn" onclick="changeCartItemQty(${idx}, -1)">-</button>
-                        <button type="button" class="qty-btn remove" onclick="removeCartItem(${idx})">✕</button>
-                    </div>
-                </div>
-            `;
-        }).join("");
-    }
-
-    window.saveCustomerProfileDraft = function saveCustomerProfileDraft() {
-        try {
-            const payload = {
-                name: (document.getElementById("customerNameInput")?.value || "").trim(),
-                phone: (document.getElementById("customerPhoneInput")?.value || "").trim(),
-                address: (document.getElementById("customerAddressInput")?.value || "").trim(),
-                paymentMethod: document.getElementById("paymentMethodSelect")?.value || "الدفع عند الاستلام"
+        function normalizeProduct(raw, index) {
+            const item = raw && typeof raw === "object" ? raw : {};
+            const name = String(item.name || item.title || `منتج #${index + 1}`).trim();
+            const category = String(item.category || item.cat || "عام").trim() || "عام";
+            const branch = String(item.branch || item.subCategory || "").trim();
+            const numericPrice = Number(item.price);
+            const price = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
+            const image = typeof item.image === "string" ? item.image.trim() : (typeof item.img === "string" ? item.img.trim() : "");
+            const available = isProductAvailable({ ...item, name, category, price });
+            const numericStock = item.stock !== undefined && item.stock !== null && item.stock !== "" ? Number(item.stock) : 50;
+            return {
+                ...item,
+                id: item.id || `prod_${index}_${name}`,
+                name,
+                category,
+                branch,
+                price,
+                image,
+                stock: Number.isFinite(numericStock) ? numericStock : 50,
+                outOfStock: !available,
+                _isAvailable: available
             };
-            localStorage.setItem(CUSTOMER_PROFILE_KEY, JSON.stringify(payload));
-        } catch (_) {}
-    };
-
-    function loadCustomerProfileDraft() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(CUSTOMER_PROFILE_KEY) || "{}");
-            if (saved && typeof saved === "object") {
-                const nameInp = document.getElementById("customerNameInput");
-                const phoneInp = document.getElementById("customerPhoneInput");
-                const addrInp = document.getElementById("customerAddressInput");
-                const paySel = document.getElementById("paymentMethodSelect");
-                if (nameInp && saved.name) nameInp.value = saved.name;
-                if (phoneInp && saved.phone) phoneInp.value = saved.phone;
-                if (addrInp && saved.address) addrInp.value = saved.address;
-                if (paySel && saved.paymentMethod) paySel.value = saved.paymentMethod;
-            }
-        } catch (_) {}
-    }
-
-    window.clearSavedCustomerProfile = function clearSavedCustomerProfile() {
-        try {
-            localStorage.removeItem(CUSTOMER_PROFILE_KEY);
-        } catch (_) {}
-        const nameInp = document.getElementById("customerNameInput");
-        const phoneInp = document.getElementById("customerPhoneInput");
-        const addrInp = document.getElementById("customerAddressInput");
-        if (nameInp) nameInp.value = "";
-        if (phoneInp) phoneInp.value = "";
-        if (addrInp) addrInp.value = "";
-        showToast("تم مسح بيانات العميل المحفوظة");
-    };
-
-    function buildOrderWhatsappText(orderObj) {
-        const itemsLines = Array.isArray(orderObj.items) && orderObj.items.length > 0
-            ? orderObj.items.map(i => `• ${i.name} (×${i.qty || 1}) - ${(i.price || 0) * (i.qty || 1)} ج.م`).join("\n")
-            : "• طلب خاص / استفسار";
-
-        return [
-            `🛒 *طلب جديد من متجر جاهز READY*`,
-            orderObj.orderId ? `رقم الطلب: #${orderObj.orderId}` : "",
-            `العميل: ${orderObj.customerName || "غير محدد"}`,
-            `الهاتف: ${orderObj.customerPhone || "غير محدد"}`,
-            `نطاق التوصيل: ${orderObj.deliveryZone || getDeliveryLabel()} (${orderObj.deliveryFee ?? getDeliveryFee()} ج.م)`,
-            `⏱️ نوع التوصيل: ${orderObj.deliverySpeedLabel || getSelectedDeliverySpeedPayload().deliverySpeedLabel}`,
-            orderObj.customerAddress ? `العنوان: ${orderObj.customerAddress}` : "",
-            `الدفع: ${orderObj.paymentMethod || "الدفع عند الاستلام"}`,
-            `\n*الأصناف:*\n${itemsLines}`,
-            orderObj.discountAmount ? `\n*الخصم (${orderObj.couponCode || ""}):* -${orderObj.discountAmount} جنيه` : "",
-            orderObj.notes ? `\n*ملاحظات / طلب خاص:* ${orderObj.notes}` : "",
-            `\n*رسوم التوصيل:* ${orderObj.deliveryFee ?? getDeliveryFee()} جنيه`,
-            `*الإجمالي المستحق:* ${orderObj.total ?? getDeliveryFee()} جنيه`
-        ].filter(Boolean).join("\n");
-    }
-
-    window.openWhatsAppDirect = function openWhatsAppDirect() {
-        const msg = encodeURIComponent("مرحباً جاهز READY، أود الاستفسار أو إرسال طلب.");
-        window.open(`https://wa.me/${WHATSAPP_TARGET_PHONE}?text=${msg}`, "_blank", "noopener,noreferrer");
-    };
-
-    window.shareCartWithFriend = function shareCartWithFriend() {
-        if (cartItems.length === 0) {
-            alert("السلة فارغة حالياً.");
-            return;
-        }
-        const subtotal = cartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
-        const lines = cartItems.map(i => `• ${i.name} (×${i.qty}) — ${(i.price || 0) * (i.qty || 1)} ج.م`).join("\n");
-        const msg = [
-            `🛒 *قائمة مشتريات مقترحة من جاهز READY — بلطيم*`,
-            lines,
-            `\nقيمة الأصناف: *${subtotal} جنيه*`,
-            `رابط المتجر المباشر: https://ready-food-delivery-live.vercel.app/`
-        ].join("\n");
-        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-    };
-
-    window.sendCurrentOrderToWhatsApp = function sendCurrentOrderToWhatsApp() {
-        if (!validateDeliverySpeedSelection()) return;
-        window.saveCustomerProfileDraft();
-
-        const customerName = (document.getElementById("customerNameInput")?.value || "").trim();
-        const customerPhone = (document.getElementById("customerPhoneInput")?.value || "").trim();
-        const customerAddress = (document.getElementById("customerAddressInput")?.value || "").trim();
-        const paymentMethod = document.getElementById("paymentMethodSelect")?.value || "الدفع عند الاستلام";
-        const specialDraft = (document.getElementById("specialRequestText")?.value || "").trim();
-        const rawNotes = (document.getElementById("orderNotesInput")?.value || "").trim();
-        const notes = [rawNotes, specialDraft ? `طلب خاص: ${specialDraft}` : ""].filter(Boolean).join(" | ");
-
-        const speedInfo = getSelectedDeliverySpeedPayload();
-        const subtotal = cartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
-        const discountInfo = computeCouponDiscount(subtotal);
-        const deliveryFee = getDeliveryFee() + (Number(speedInfo.deliverySpeedExtraFee) || 0);
-
-        const draftOrder = {
-            customerName,
-            customerPhone,
-            customerAddress,
-            deliveryZone: getDeliveryLabel(),
-            deliveryFee,
-            deliverySpeedCode: speedInfo.deliverySpeedCode,
-            deliverySpeedLabel: speedInfo.deliverySpeedLabel,
-            scheduledDate: speedInfo.scheduledDate,
-            scheduledTime: speedInfo.scheduledTime,
-            couponCode: appliedCouponCode,
-            discountAmount: discountInfo.amount,
-            paymentMethod,
-            notes,
-            total: Math.max(0, subtotal - discountInfo.amount) + deliveryFee,
-            items: cartItems.map(i => ({
-                name: i.specialDetails ? `${i.name} (${i.specialDetails})` : i.name,
-                price: Number(i.price) || 0,
-                qty: Number(i.qty) || 1
-            }))
-        };
-
-        const encoded = encodeURIComponent(buildOrderWhatsappText(draftOrder));
-        window.open(`https://wa.me/${WHATSAPP_TARGET_PHONE}?text=${encoded}`, "_blank", "noopener,noreferrer");
-    };
-
-    window.openCartDrawer = function openCartDrawer() {
-        initDeliverySpeedDefaults();
-        window.recalculateCartTotals();
-        const backdrop = document.getElementById("cartDrawerBackdrop");
-        if (backdrop) backdrop.classList.add("open");
-    };
-
-    window.closeCartDrawer = function closeCartDrawer() {
-        const backdrop = document.getElementById("cartDrawerBackdrop");
-        if (backdrop) backdrop.classList.remove("open");
-    };
-
-    window.handleBackdropClick = function handleBackdropClick(event) {
-        if (event.target && event.target.id === "cartDrawerBackdrop") {
-            window.closeCartDrawer();
-        }
-    };
-
-    function getSavedCustomerOrders() {
-        let mine = [];
-        try {
-            mine = JSON.parse(localStorage.getItem(CUSTOMER_MY_ORDERS_KEY) || "[]");
-            if (!Array.isArray(mine)) mine = [];
-        } catch (_) {
-            mine = [];
         }
 
-        let allKnown = [];
-        try {
-            const loc = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
-            if (Array.isArray(loc)) allKnown.push(...loc);
-        } catch (_) {}
-        const snap = { ...readSnapshotFromCache(), ...window.rawCloudSnapshot };
-        if (Array.isArray(snap.orders)) allKnown.push(...snap.orders);
-        if (Array.isArray(snap.sales)) allKnown.push(...snap.sales);
-
-        const statusMap = new Map();
-        allKnown.forEach(o => {
-            if (o && o.orderId) {
-                statusMap.set(String(o.orderId), o.status || "جديد");
-            }
-        });
-
-        return mine.map(ord => ({
-            ...ord,
-            status: statusMap.get(String(ord.orderId)) || ord.status || "جديد"
-        }));
-    }
-
-    function updateMyOrdersBadgeCount() {
-        const badge = document.getElementById("myOrdersCountBadge");
-        if (!badge) return;
-        const list = getSavedCustomerOrders();
-        badge.textContent = String(list.length);
-    }
-
-    window.reorderPastOrder = function reorderPastOrder(orderId) {
-        const list = getSavedCustomerOrders();
-        const found = list.find(o => String(o.orderId) === String(orderId));
-        if (!found || !Array.isArray(found.items) || found.items.length === 0) return;
-
-        found.items.forEach(item => {
-            window.addToCart(item.name, item.price, item.category || "عام", item.qty || 1);
-        });
-        window.closeMyOrdersDrawer();
-        window.openCartDrawer();
-        showToast(`تمت إعادة إضافة أصناف الطلب #${orderId} إلى السلة 🛒`);
-    };
-
-    window.renderMyOrdersDrawer = function renderMyOrdersDrawer() {
-        const container = document.getElementById("myOrdersListContainer");
-        if (!container) return;
-        const orders = getSavedCustomerOrders();
-        updateMyOrdersBadgeCount();
-
-        if (orders.length === 0) {
-            container.innerHTML = `<p style="text-align:center; color:#64748b; padding:24px; font-size:0.88rem;">لا توجد طلبات مسجلة من هذا الجهاز بعد.</p>`;
-            return;
+        function readSnapshotFromCache() {
+            try {
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+                }
+            } catch (_) {}
+            return {};
         }
 
-        container.innerHTML = orders.map(ord => {
-            const st = String(ord.status || "جديد");
-            const pillClass = st.includes("التسليم") || st.includes("مكتمل")
-                ? "delivered"
-                : (st.includes("التوصيل") || st.includes("كابتن") || st.includes("التجهيز") ? "out-delivery" : "");
-            const dateStr = ord.createdAt ? new Date(ord.createdAt).toLocaleString("ar-EG") : "";
-            const itemsSummary = Array.isArray(ord.items)
-                ? ord.items.map(i => `${i.name} (×${i.qty || 1})`).join("، ")
-                : "";
+        function writeSnapshotToCache(snapshot) {
+            try {
+                if (snapshot && typeof snapshot === "object" && !Array.isArray(snapshot)) {
+                    localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot));
+                }
+            } catch (_) {}
+        }
+
+        function mergeWithDefaultProducts(list) {
+            const base = Array.isArray(list) ? [...list] : [];
+            const existingKeys = new Set(base.map(p => `${String(p.category || "").trim()}::${String(p.branch || "").trim()}::${String(p.name || "").trim()}`));
+            DEFAULT_INITIAL_PRODUCTS.forEach(def => {
+                const k = `${def.category}::${def.branch}::${def.name}`;
+                if (!existingKeys.has(k)) {
+                    base.push({ ...def });
+                    existingKeys.add(k);
+                }
+            });
+            return base;
+        }
+
+        function readProductsFromLocalStorage() {
+            const snap = readSnapshotFromCache();
+            if (Array.isArray(snap.products) && snap.products.length > 0) return mergeWithDefaultProducts(snap.products);
+            try {
+                const direct = localStorage.getItem(STORE_PRODUCTS_KEY);
+                if (direct) {
+                    const parsed = JSON.parse(direct);
+                    if (Array.isArray(parsed) && parsed.length > 0) return mergeWithDefaultProducts(parsed);
+                }
+            } catch (_) {}
+            return mergeWithDefaultProducts([]);
+        }
+
+        function renderProductCardHtml(p) {
+            const qty = getSelectedProductQty(p.id);
+            const isAvail = p._isAvailable;
+            const lowStock = isAvail && Number(p.stock) > 0 && Number(p.stock) <= 5;
+            const badgeClass = !isAvail ? "unavailable" : (lowStock ? "low-stock" : "available");
+            const badgeText = !isAvail ? "غير متوفر" : (lowStock ? "كمية محدودة" : "متوفر");
+            const imgHtml = p.image
+                ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><span class="product-img-placeholder" style="display:none;">🛍️</span>`
+                : `<span class="product-img-placeholder">🛍️</span>`;
 
             return `
-                <div class="order-history-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <strong style="color:var(--brand-primary-dark); font-size:0.9rem;">#${escapeHtml(ord.orderId)}</strong>
-                        <span class="order-status-pill ${pillClass}">${escapeHtml(st)}</span>
+                <article class="product-card ${!isAvail ? "is-out-of-stock" : ""}">
+                    <div class="product-img-box">
+                        ${imgHtml}
+                        <span class="availability-tag ${badgeClass}">${badgeText}</span>
+                        <button type="button" class="share-prod-btn" title="مشاركة المنتج" onclick="shareSingleProduct('${escapeJsSingleQuote(p.name)}', ${p.price})">📤</button>
                     </div>
-                    <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(dateStr)}</div>
-                    <div style="font-size:0.82rem; color:var(--text-main);">${escapeHtml(itemsSummary)}</div>
-                    <div style="font-size:0.8rem; color:#004e9a; font-weight:700;">⏱️ ${escapeHtml(ord.deliverySpeedLabel || "توصيل فوري 45 دقيقة")} • 📍 ${escapeHtml(ord.deliveryZone || "داخل بلطيم")}</div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #cbd5e1; padding-top:8px; margin-top:2px;">
-                        <strong style="color:var(--brand-red); font-size:0.92rem;">الإجمالي: ${ord.total} جنيه</strong>
-                        <button type="button" class="btn-icon-action" style="padding:5px 10px; font-size:0.78rem;" onclick="reorderPastOrder('${escapeJsSingleQuote(ord.orderId)}')">
-                            🔄 إعادة الطلب
+                    <div class="product-body">
+                        <span class="product-cat-label">${escapeHtml(p.category)}${p.branch ? ` • ${escapeHtml(p.branch)}` : ""}</span>
+                        <h3 class="product-title">${escapeHtml(p.name)}</h3>
+                        <div class="product-price-row">
+                            <span class="product-price">${p.price} ج.م</span>
+                            <span class="product-stock-note">${isAvail ? `متاح (${p.stock})` : "غير متوفر حالياً"}</span>
+                        </div>
+                    </div>
+                    <div class="product-footer">
+                        <div class="card-qty-stepper">
+                            <button type="button" ${!isAvail ? "disabled" : ""} onclick="changeCardQty('${escapeJsSingleQuote(p.id)}', -1)">-</button>
+                            <input type="number" min="1" value="${qty}" data-qty-input="${escapeHtml(p.id)}" ${!isAvail ? "disabled" : ""} onchange="setSelectedProductQty('${escapeJsSingleQuote(p.id)}', this.value, this)">
+                            <button type="button" ${!isAvail ? "disabled" : ""} onclick="changeCardQty('${escapeJsSingleQuote(p.id)}', 1)">+</button>
+                        </div>
+                        <button type="button" class="btn-add-cart" ${!isAvail ? "disabled" : ""} onclick="addProductWithSelectedQty('${escapeJsSingleQuote(p.id)}')">
+                            ${isAvail ? "🛒 إضافة للسلة" : "غير متوفر"}
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        window.shareSingleProduct = function (name, price) {
+            const msg = `🛍️ *${name}* — السعر: *${price} جنيه* من متجر *جاهز READY* (بلطيم)\nhttps://ready-food-delivery-live.vercel.app/`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+        };
+
+        function updateStatsCounters(products) {
+            const categoriesSet = new Set(products.map(p => p.category));
+            const availableCount = products.filter(p => p._isAvailable).length;
+            const catEl = document.getElementById("statCategoriesCount");
+            const prodEl = document.getElementById("statProductsCount");
+            const availEl = document.getElementById("statAvailableCount");
+            if (catEl) catEl.textContent = String(categoriesSet.size);
+            if (prodEl) prodEl.textContent = String(products.length);
+            if (availEl) availEl.textContent = String(availableCount);
+        }
+
+        function renderBranchDropdown(products) {
+            const sel = document.getElementById("branchFilterSelect");
+            if (!sel) return;
+            const branches = Array.from(new Set(products.map(p => p.branch).filter(Boolean)));
+            if (selectedBranch !== "ALL" && !branches.includes(selectedBranch)) selectedBranch = "ALL";
+            sel.innerHTML = `<option value="ALL">كل الفروع (${branches.length})</option>` +
+                branches.map(b => `<option value="${escapeHtml(b)}" ${selectedBranch === b ? "selected" : ""}>${escapeHtml(b)}</option>`).join("");
+        }
+
+        function renderSmartPrepNotice() {
+            const bar = document.getElementById("smartPrepNoticeBar");
+            const txt = document.getElementById("smartPrepNoticeText");
+            if (!bar || !txt) return;
+            const note = selectedCategory !== "ALL" ? CATEGORY_PREP_NOTES[selectedCategory] : "";
+            if (note) {
+                txt.textContent = note;
+                bar.classList.add("visible");
+            } else {
+                bar.classList.remove("visible");
+            }
+        }
+
+        function renderCategoryTabs(products) {
+            const tabsBar = document.getElementById("categoryTabsBar");
+            const quickBar = document.getElementById("quickNavCategories");
+            const categories = [];
+            const seen = new Set();
+            products.forEach(p => {
+                if (!seen.has(p.category)) {
+                    seen.add(p.category);
+                    categories.push(p.category);
+                }
+            });
+            if (selectedCategory !== "ALL" && !seen.has(selectedCategory)) selectedCategory = "ALL";
+            renderSmartPrepNotice();
+
+            if (tabsBar) {
+                let html = `<button type="button" class="category-tab-btn ${selectedCategory === "ALL" ? "active" : ""}" data-category="ALL" onclick="selectCategoryFilter('ALL')">الكل (${products.length})</button>`;
+                categories.forEach(cat => {
+                    const count = products.filter(p => p.category === cat).length;
+                    const activeClass = selectedCategory === cat ? "active" : "";
+                    const safeAttr = escapeHtml(cat);
+                    html += `<button type="button" class="category-tab-btn ${activeClass}" data-category="${safeAttr}" onclick="selectCategoryFilterByIndex(decodeURIComponent('${encodeURIComponent(cat)}'))">${safeAttr} (${count})</button>`;
+                });
+                tabsBar.innerHTML = html;
+            }
+
+            if (quickBar) {
+                let quickHtml = `<button type="button" class="quick-cat-chip ${selectedCategory === "ALL" ? "active" : ""}" onclick="selectCategoryFilter('ALL')">☰ جميع الأقسام</button>`;
+                categories.forEach(cat => {
+                    const safeAttr = escapeHtml(cat);
+                    const actCls = selectedCategory === cat ? "active" : "";
+                    quickHtml += `<button type="button" class="quick-cat-chip ${actCls}" onclick="selectCategoryFilterByIndex(decodeURIComponent('${encodeURIComponent(cat)}'))">${safeAttr}</button>`;
+                });
+                quickBar.innerHTML = quickHtml;
+            }
+        }
+
+        window.renderAccordionStore = function (rawProducts) {
+            const normalized = (Array.isArray(rawProducts) ? rawProducts : []).map(normalizeProduct);
+            window.allProducts = normalized;
+            updateStatsCounters(normalized);
+            renderBranchDropdown(normalized);
+            renderCategoryTabs(normalized);
+
+            const loadingBanner = document.getElementById("loadingStoreBanner");
+            const container = document.getElementById("accordionStoreContainer");
+            const metaEl = document.getElementById("catalogSummaryMeta");
+            if (loadingBanner) loadingBanner.style.display = "none";
+            if (!container) return;
+
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = normalized.filter(p => {
+                const matchCat = selectedCategory === "ALL" || p.category === selectedCategory;
+                if (!matchCat) return false;
+                const matchBranch = selectedBranch === "ALL" || (p.branch || "") === selectedBranch;
+                if (!matchBranch) return false;
+                if (onlyAvailableFilter && !p._isAvailable) return false;
+                if (!q) return true;
+                return `${p.name} ${p.category} ${p.branch || ""}`.toLowerCase().includes(q);
+            });
+
+            if (metaEl) metaEl.textContent = `عرض ${filtered.length} منتج في ${new Set(filtered.map(p => p.category)).size} قسم`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="status-banner-box">لا توجد منتجات مطابقة لخيارات البحث أو التصفية الحالية.</div>`;
+                return;
+            }
+
+            const grouped = new Map();
+            filtered.forEach(p => {
+                if (!grouped.has(p.category)) grouped.set(p.category, []);
+                grouped.get(p.category).push(p);
+            });
+
+            if (!hasInitializedExpansion) {
+                expandedCategories = new Set(grouped.keys());
+                hasInitializedExpansion = true;
+            } else if (q || selectedCategory !== "ALL" || selectedBranch !== "ALL" || onlyAvailableFilter) {
+                grouped.forEach((_, catName) => expandedCategories.add(catName));
+            }
+
+            let html = "";
+            let idx = 0;
+            grouped.forEach((items, catName) => {
+                idx += 1;
+                const isOpen = expandedCategories.has(catName);
+                const availCnt = items.filter(x => x._isAvailable).length;
+                html += `
+                    <div class="category-accordion ${isOpen ? "open" : ""}" data-cat="${escapeHtml(catName)}">
+                        <button type="button" class="accordion-header-btn" onclick="toggleCategoryAccordionByKey(decodeURIComponent('${encodeURIComponent(catName)}'))">
+                            <div class="accordion-title-group">
+                                <span class="accordion-cat-badge">${idx}</span>
+                                <span class="accordion-cat-name">${escapeHtml(catName)}</span>
+                            </div>
+                            <div class="accordion-right-meta">
+                                <span class="accordion-count-chip">${availCnt} متوفر / ${items.length} صنف</span>
+                                <span class="accordion-chevron">▼</span>
+                            </div>
+                        </button>
+                        <div class="accordion-body">
+                            <div class="products-grid">
+                                ${items.map(renderProductCardHtml).join("")}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        };
+
+        window.toggleCategoryAccordionByKey = function (catName) {
+            if (expandedCategories.has(catName)) expandedCategories.delete(catName);
+            else expandedCategories.add(catName);
+            window.renderAccordionStore(window.allProducts);
+        };
+
+        window.expandAllAccordions = function (shouldExpand) {
+            const allCats = Array.from(new Set(window.allProducts.map(p => p.category)));
+            expandedCategories = shouldExpand ? new Set(allCats) : new Set();
+            hasInitializedExpansion = true;
+            window.renderAccordionStore(window.allProducts);
+        };
+
+        window.selectCategoryFilter = function (cat) {
+            selectedCategory = cat || "ALL";
+            if (selectedCategory !== "ALL") expandedCategories.add(selectedCategory);
+            window.renderAccordionStore(window.allProducts);
+        };
+
+        window.selectCategoryFilterByIndex = function (cat) {
+            window.selectCategoryFilter(cat);
+        };
+
+        window.handleSearchOrFilterChange = function () {
+            const inp = document.getElementById("storeSearchInput");
+            const clearBtn = document.getElementById("clearSearchBtn");
+            const branchSel = document.getElementById("branchFilterSelect");
+            searchQuery = inp ? inp.value : "";
+            selectedBranch = branchSel ? branchSel.value : "ALL";
+            if (clearBtn) clearBtn.classList.toggle("visible", Boolean(searchQuery.trim()));
+            window.renderAccordionStore(window.allProducts);
+        };
+
+        window.clearSearchInput = function () {
+            const inp = document.getElementById("storeSearchInput");
+            if (inp) inp.value = "";
+            searchQuery = "";
+            document.getElementById("clearSearchBtn")?.classList.remove("visible");
+            window.renderAccordionStore(window.allProducts);
+        };
+
+        window.toggleOnlyAvailableFilter = function () {
+            onlyAvailableFilter = !onlyAvailableFilter;
+            document.getElementById("onlyAvailableToggleBtn")?.classList.toggle("active", onlyAvailableFilter);
+            window.renderAccordionStore(window.allProducts);
+        };
+
+        function renderCaptainWidget() {
+            const snap = { ...readSnapshotFromCache(), ...window.rawCloudSnapshot };
+            const cloudCaptains = Array.isArray(snap.captains) ? snap.captains : [];
+            const activeCap = cloudCaptains.find(c => c.status === "متاح") || cloudCaptains[0] || null;
+            const nameEl = document.getElementById("liveCaptainName");
+            const locEl = document.getElementById("liveCaptainLocation");
+            const statusTag = document.getElementById("captainStatusTag");
+            const ratingEl = document.getElementById("liveCaptainRating");
+
+            if (activeCap) {
+                if (nameEl) nameEl.textContent = activeCap.name || "كابتن جاهز";
+                if (locEl) locEl.textContent = activeCap.locationNote || activeCap.zone || getDeliveryLabel();
+                if (statusTag) statusTag.textContent = activeCap.status || "متاح";
+            } else {
+                if (nameEl) nameEl.textContent = "كابتن جاهز";
+                if (locEl) locEl.textContent = getDeliveryLabel();
+                if (statusTag) statusTag.textContent = "جاهز للتوصيل";
+            }
+            if (ratingEl) ratingEl.textContent = String(captainRating);
+            document.querySelectorAll("#captainRatingButtons .star-rate-btn").forEach((btn, idx) => {
+                btn.classList.toggle("active", (idx + 1) <= captainRating);
+            });
+        }
+
+        window.rateGahizCaptain = function (stars) {
+            captainRating = Number(stars) || 5;
+            try { localStorage.setItem(CAPTAIN_RATING_KEY, String(captainRating)); } catch (_) {}
+            renderCaptainWidget();
+            showToast(`شكراً لتقييمك كابتن جاهز (${captainRating} نجوم) ⭐`);
+        };
+
+        function populateOutsideAreaDropdowns() {
+            const optionsHtml = Object.keys(OUTSIDE_BALTIM_FEES)
+                .map(area => `<option value="${escapeHtml(area)}">${escapeHtml(area)} — ${OUTSIDE_BALTIM_FEES[area]} جنيه</option>`)
+                .join("");
+            const wSel = document.getElementById("outsideAreaWidgetSelect");
+            const cSel = document.getElementById("outsideAreaCheckoutSelect");
+            if (wSel) { wSel.innerHTML = optionsHtml; wSel.value = selectedOutsideArea; }
+            if (cSel) { cSel.innerHTML = optionsHtml; cSel.value = selectedOutsideArea; }
+        }
+
+        function persistDeliverySelection() {
+            try {
+                localStorage.setItem(DELIVERY_STATE_KEY, JSON.stringify({ mode: deliveryMode, outsideArea: selectedOutsideArea }));
+            } catch (_) {}
+        }
+
+        function syncDeliveryUi() {
+            const isOutside = deliveryMode === "OUTSIDE";
+            document.getElementById("zoneModeInsideBtn")?.classList.toggle("active", !isOutside);
+            document.getElementById("zoneModeOutsideBtn")?.classList.toggle("active", isOutside);
+
+            const wSel = document.getElementById("outsideAreaWidgetSelect");
+            const cSel = document.getElementById("outsideAreaCheckoutSelect");
+            const typeSel = document.getElementById("deliveryTypeSelect");
+            const checkoutAreaGroup = document.getElementById("checkoutOutsideAreaGroup");
+            const summaryBox = document.getElementById("selectedZoneSummary");
+
+            if (wSel) { wSel.value = selectedOutsideArea; wSel.style.display = isOutside ? "block" : "none"; }
+            if (cSel) cSel.value = selectedOutsideArea;
+            if (typeSel && typeSel.value !== deliveryMode) typeSel.value = deliveryMode;
+            if (checkoutAreaGroup) checkoutAreaGroup.style.display = isOutside ? "block" : "none";
+            if (summaryBox) summaryBox.textContent = `التوصيل المحدد حالياً: ${getDeliveryLabel()} — ${getDeliveryFee()} جنيه`;
+
+            window.updateDynamicEtaDisplay();
+            renderCaptainWidget();
+            renderCartDrawer();
+        }
+
+        window.setDeliveryMode = function (mode) {
+            deliveryMode = mode === "OUTSIDE" ? "OUTSIDE" : "INSIDE";
+            persistDeliverySelection();
+            syncDeliveryUi();
+            showToast(`تم تحديد التوصيل: ${getDeliveryLabel()} (${getDeliveryFee()} ج.م)`);
+        };
+
+        window.selectOutsideArea = function (areaName) {
+            if (OUTSIDE_BALTIM_FEES[areaName] !== undefined) selectedOutsideArea = areaName;
+            deliveryMode = "OUTSIDE";
+            persistDeliverySelection();
+            syncDeliveryUi();
+            showToast(`تم اختيار ${selectedOutsideArea} — رسوم التوصيل ${getDeliveryFee()} جنيه`);
+        };
+
+        window.addSpecialRequestToCart = function () {
+            const textarea = document.getElementById("specialRequestText");
+            const notesInput = document.getElementById("orderNotesInput");
+            const requestText = textarea ? textarea.value.trim() : "";
+            if (!requestText) {
+                alert("اكتب أولاً الصنف أو الطلب الخاص الذي تحتاجه.");
+                textarea?.focus();
+                return;
+            }
+            cartItems.push({
+                name: `طلب خاص: ${requestText.slice(0, 45)}${requestText.length > 45 ? "..." : ""}`,
+                price: 0,
+                category: "طلب خاص",
+                specialDetails: requestText,
+                qty: 1
+            });
+            if (notesInput) {
+                const prev = notesInput.value.trim();
+                notesInput.value = prev ? `${prev}\nطلب خاص: ${requestText}` : `طلب خاص: ${requestText}`;
+            }
+            if (textarea) textarea.value = "";
+            saveCartToStorage();
+            showToast("تمت إضافة طلبك الخاص إلى السلة ✍️");
+            window.openCartDrawer();
+        };
+
+        function renderPromoBundles() {
+            const grid = document.getElementById("promoBundlesGrid");
+            if (!grid) return;
+            grid.innerHTML = PROMO_BUNDLES.map(bnd => `
+                <div class="bundle-card">
+                    <div>
+                        <span class="bundle-tag">${escapeHtml(bnd.badge)}</span>
+                        <h3 style="font-size:0.98rem; font-weight:800; color:var(--text-main); margin-bottom:4px;">${escapeHtml(bnd.title)}</h3>
+                        <p style="font-size:0.82rem; color:var(--text-sub);">${escapeHtml(bnd.desc)}</p>
+                    </div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px dashed #fed7aa;">
+                        <div>
+                            <span style="font-size:1.05rem; font-weight:900; color:var(--brand-red);">${bnd.price} ج.م</span>
+                            <span style="font-size:0.8rem; color:#94a3b8; text-decoration:line-through; margin-right:6px;">${bnd.oldPrice} ج.م</span>
+                        </div>
+                        <button type="button" class="btn-add-cart" style="width:auto; padding:7px 13px;" onclick="addToCart('${escapeJsSingleQuote(bnd.title)}', ${bnd.price}, '${escapeJsSingleQuote(bnd.category)}', 1)">
+                            🛒 اطلب الباقة
                         </button>
                     </div>
                 </div>
-            `;
-        }).join("");
-    };
-
-    window.openMyOrdersDrawer = function openMyOrdersDrawer() {
-        window.renderMyOrdersDrawer();
-        document.getElementById("myOrdersBackdrop")?.classList.add("open");
-    };
-
-    window.closeMyOrdersDrawer = function closeMyOrdersDrawer() {
-        document.getElementById("myOrdersBackdrop")?.classList.remove("open");
-    };
-
-    window.submitCustomerOrder = async function submitCustomerOrder(event) {
-        event.preventDefault();
-        if (!validateDeliverySpeedSelection()) return;
-
-        const specialDraft = (document.getElementById("specialRequestText")?.value || "").trim();
-        const notesField = document.getElementById("orderNotesInput");
-        const rawNotes = (notesField?.value || "").trim();
-
-        if (cartItems.length === 0 && !specialDraft && !rawNotes) {
-            alert("أضف منتجاً إلى السلة أو اكتب طلباً خاصاً قبل إرسال الطلب.");
-            return;
+            `).join("");
         }
 
-        const customerName = (document.getElementById("customerNameInput")?.value || "").trim();
-        const customerPhone = (document.getElementById("customerPhoneInput")?.value || "").trim();
-        const customerAddress = (document.getElementById("customerAddressInput")?.value || "").trim();
-        const paymentMethod = document.getElementById("paymentMethodSelect")?.value || "الدفع عند الاستلام";
-
-        if (!customerName || !customerPhone || !customerAddress) {
-            alert("يرجى إدخال الاسم ورقم الهاتف والعنوان.");
-            return;
-        }
-
-        window.saveCustomerProfileDraft();
-
-        const deliveryZone = getDeliveryLabel();
-        const speedInfo = getSelectedDeliverySpeedPayload();
-        const deliveryFee = getDeliveryFee() + (Number(speedInfo.deliverySpeedExtraFee) || 0);
-
-        const combinedNotes = [
-            rawNotes,
-            specialDraft ? `طلب خاص: ${specialDraft}` : ""
-        ].filter(Boolean).join(" | ");
-
-        const effectiveItems = [...cartItems];
-        if (effectiveItems.length === 0 && combinedNotes) {
-            effectiveItems.push({
-                name: `طلب خاص: ${combinedNotes.slice(0, 45)}`,
-                price: 0,
-                category: "طلب خاص",
-                specialDetails: combinedNotes,
-                qty: 1
-            });
-        }
-
-        const subtotal = effectiveItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
-        const discountInfo = computeCouponDiscount(subtotal);
-        const total = Math.max(0, subtotal - discountInfo.amount) + deliveryFee;
-
-        const newOrder = {
-            orderId: `ORD-${Date.now().toString().slice(-6)}`,
-            customerName,
-            customerPhone,
-            customerAddress,
-            deliveryZone,
-            deliveryFee,
-            deliverySpeedCode: speedInfo.deliverySpeedCode,
-            deliverySpeedLabel: speedInfo.deliverySpeedLabel,
-            scheduledDate: speedInfo.scheduledDate,
-            scheduledTime: speedInfo.scheduledTime,
-            couponCode: discountInfo.amount > 0 ? appliedCouponCode : "",
-            discountAmount: discountInfo.amount,
-            paymentMethod,
-            notes: combinedNotes,
-            captainRating,
-            status: "جديد",
-            createdAt: new Date().toISOString(),
-            total,
-            items: effectiveItems.map(i => ({
-                name: i.specialDetails ? `${i.name} (${i.specialDetails})` : i.name,
-                price: Number(i.price) || 0,
-                qty: Number(i.qty) || 1,
-                category: i.category || "عام"
-            }))
+        window.applyFreshCloudProductsToStore = async function (cloudData) {
+            if (!cloudData || typeof cloudData !== "object" || Array.isArray(cloudData)) return;
+            window.rawCloudSnapshot = { ...window.rawCloudSnapshot, ...cloudData };
+            writeSnapshotToCache(window.rawCloudSnapshot);
+            if (Array.isArray(cloudData.products) && cloudData.products.length > 0) {
+                const merged = mergeWithDefaultProducts(cloudData.products);
+                try { localStorage.setItem(STORE_PRODUCTS_KEY, JSON.stringify(merged)); } catch (_) {}
+                window.renderAccordionStore(merged);
+            } else {
+                window.renderAccordionStore(mergeWithDefaultProducts(window.allProducts));
+            }
+            renderCaptainWidget();
+            updateMyOrdersBadgeCount();
         };
 
-        const submitBtn = document.getElementById("submitOrderBtn");
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.textContent = "⏳ جاري إرسال الطلب...";
+        window.syncStoreFromCloudNow = async function (forceNetwork = true) {
+            if (!forceNetwork) {
+                const localList = readProductsFromLocalStorage();
+                if (localList.length > 0) window.renderAccordionStore(localList);
+            }
+            if (isSyncing) return;
+            isSyncing = true;
+            setSyncBadgeState("syncing", "⟳ جاري المزامنة...");
+            const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+            try {
+                const response = await fetch(`${API_URL}?_=${Date.now()}`, {
+                    cache: "no-store",
+                    headers: { "Cache-Control": "no-cache" },
+                    signal: controller ? controller.signal : undefined
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const cloudJson = await response.json();
+                await window.applyFreshCloudProductsToStore(cloudJson);
+                setSyncBadgeState("online", "● متصل ومزامن");
+            } catch (_) {
+                const fallbackList = readProductsFromLocalStorage();
+                if (fallbackList.length > 0) window.renderAccordionStore(fallbackList);
+                setSyncBadgeState("offline", "⚠ وضع الكاش المحلي");
+            } finally {
+                if (timer) clearTimeout(timer);
+                isSyncing = false;
+            }
+        };
+
+        function loadCartFromStorage() {
+            try {
+                const raw = localStorage.getItem(CART_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                cartItems = Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                cartItems = [];
+            }
+            renderCartDrawer();
         }
 
-        try {
-            let myOrders = [];
-            try {
-                myOrders = JSON.parse(localStorage.getItem(CUSTOMER_MY_ORDERS_KEY) || "[]");
-                if (!Array.isArray(myOrders)) myOrders = [];
-            } catch (_) {
-                myOrders = [];
-            }
-            myOrders.unshift(newOrder);
-            try {
-                localStorage.setItem(CUSTOMER_MY_ORDERS_KEY, JSON.stringify(myOrders.slice(0, 30)));
-            } catch (_) {}
-            updateMyOrdersBadgeCount();
+        function saveCartToStorage() {
+            try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems)); } catch (_) {}
+            renderCartDrawer();
+        }
 
-            let existingLocalOrders = [];
-            try {
-                existingLocalOrders = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]");
-                if (!Array.isArray(existingLocalOrders)) existingLocalOrders = [];
-            } catch (_) {
-                existingLocalOrders = [];
-            }
-            existingLocalOrders.unshift(newOrder);
-            try {
-                localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(existingLocalOrders));
-            } catch (_) {}
+        window.addToCart = function (name, price, category, qtyToAdd = 1) {
+            const cleanName = String(name || "").trim();
+            const unitPrice = Number(price) || 0;
+            const safeQty = Math.max(1, parseInt(qtyToAdd, 10) || 1);
+            if (!cleanName) return;
+            const existing = cartItems.find(item => item.name === cleanName && item.category !== "طلب خاص");
+            if (existing) existing.qty = (Number(existing.qty) || 1) + safeQty;
+            else cartItems.push({ name: cleanName, price: unitPrice, category: category || "عام", qty: safeQty });
+            saveCartToStorage();
+            showToast(`تمت إضافة "${cleanName}" (×${safeQty}) إلى السلة 🛒`);
+        };
 
-            let latestCloud = { ...readSnapshotFromCache(), ...window.rawCloudSnapshot };
+        window.addProductWithSelectedQty = function (productId, customQty = null) {
+            const prod = window.allProducts.find(p => String(p.id) === String(productId));
+            if (!prod) return;
+            if (!prod._isAvailable) {
+                alert("هذا المنتج غير متوفر حالياً.");
+                return;
+            }
+            const qty = customQty !== null ? Math.max(1, parseInt(customQty, 10) || 1) : getSelectedProductQty(productId);
+            window.addToCart(prod.name, prod.price, prod.category, qty);
+            setSelectedProductQty(productId, 1);
+        };
+
+        window.changeCartItemQty = function (index, delta) {
+            const item = cartItems[index];
+            if (!item) return;
+            const nextQty = (Number(item.qty) || 1) + delta;
+            if (nextQty <= 0) cartItems.splice(index, 1);
+            else item.qty = nextQty;
+            saveCartToStorage();
+        };
+
+        window.removeCartItem = function (index) {
+            if (index < 0 || index >= cartItems.length) return;
+            cartItems.splice(index, 1);
+            saveCartToStorage();
+        };
+
+        function computeCouponDiscount(subtotal) {
+            if (!appliedCouponCode || !VALID_COUPONS[appliedCouponCode]) return { amount: 0, label: "" };
+            const rule = VALID_COUPONS[appliedCouponCode];
+            if (subtotal < rule.minSubtotal) return { amount: 0, label: "" };
+            if (rule.type === "percent") return { amount: Math.round((subtotal * rule.value) / 100), label: rule.label };
+            return { amount: Math.min(subtotal, rule.value), label: rule.label };
+        }
+
+        window.applyPromoCoupon = function () {
+            const input = document.getElementById("couponCodeInput");
+            const statusEl = document.getElementById("couponStatusMsg");
+            const code = (input?.value || "").trim().toUpperCase();
+            if (!code) {
+                appliedCouponCode = "";
+                if (statusEl) statusEl.textContent = "";
+                window.recalculateCartTotals();
+                return;
+            }
+            const rule = VALID_COUPONS[code];
+            if (!rule) {
+                appliedCouponCode = "";
+                if (statusEl) { statusEl.style.color = "#b91c1c"; statusEl.textContent = "❌ كود الخصم غير صالح. جرب GAHIZ10 أو BALTIM15."; }
+                window.recalculateCartTotals();
+                return;
+            }
+            const subtotal = cartItems.reduce((acc, item) => acc + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+            if (subtotal < rule.minSubtotal) {
+                appliedCouponCode = "";
+                if (statusEl) { statusEl.style.color = "#b45309"; statusEl.textContent = `⚠ هذا الكود يتطلب حداً أدنى للمنتجات بقيمة ${rule.minSubtotal} جنيه.`; }
+                window.recalculateCartTotals();
+                return;
+            }
+            appliedCouponCode = code;
+            if (statusEl) { statusEl.style.color = "#047857"; statusEl.textContent = `✅ تم تفعيل ${rule.label}`; }
+            window.recalculateCartTotals();
+            showToast(`تم تطبيق كود الخصم ${code} 🎟️`);
+        };
+
+        window.recalculateCartTotals = function () {
+            const subtotalEl = document.getElementById("cartSubtotalAmount");
+            const discountRow = document.getElementById("cartDiscountRow");
+            const discountNameEl = document.getElementById("appliedCouponName");
+            const discountAmtEl = document.getElementById("cartDiscountAmount");
+            const zoneLblEl = document.getElementById("summaryZoneLabel");
+            const deliveryFeeEl = document.getElementById("cartDeliveryFeeAmount");
+            const speedLblEl = document.getElementById("summarySpeedLabel");
+            const totalEl = document.getElementById("cartTotalAmount");
+
+            const subtotalPrice = cartItems.reduce((acc, item) => acc + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+            const discountInfo = computeCouponDiscount(subtotalPrice);
+            const speedInfo = getSelectedDeliverySpeedPayload();
+            const deliveryFee = getDeliveryFee() + (Number(speedInfo.deliverySpeedExtraFee) || 0);
+            const grandTotal = Math.max(0, subtotalPrice - discountInfo.amount) + deliveryFee;
+
+            if (subtotalEl) subtotalEl.textContent = `${subtotalPrice} جنيه`;
+            if (discountRow) discountRow.style.display = discountInfo.amount > 0 ? "flex" : "none";
+            if (discountNameEl) discountNameEl.textContent = appliedCouponCode;
+            if (discountAmtEl) discountAmtEl.textContent = `- ${discountInfo.amount} جنيه`;
+            if (zoneLblEl) zoneLblEl.textContent = getDeliveryLabel();
+            if (deliveryFeeEl) deliveryFeeEl.textContent = `${deliveryFee} جنيه`;
+            if (speedLblEl) speedLblEl.textContent = speedInfo.deliverySpeedLabel;
+            if (totalEl) totalEl.textContent = `${grandTotal} جنيه`;
+            window.updateDynamicEtaDisplay();
+        };
+
+        function renderCartDrawer() {
+            const countPill = document.getElementById("cartCountPill");
+            const listEl = document.getElementById("cartItemsList");
+            const totalQty = cartItems.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
+            if (countPill) countPill.textContent = String(totalQty);
+            window.recalculateCartTotals();
+            if (!listEl) return;
+            if (cartItems.length === 0) {
+                listEl.innerHTML = `<p style="text-align:center; color:#64748b; padding:18px;">السلة فارغة حالياً (يمكنك إضافة منتجات أو طلب خاص).</p>`;
+                return;
+            }
+            listEl.innerHTML = cartItems.map((item, idx) => {
+                const qty = Number(item.qty) || 1;
+                const unitPrice = Number(item.price) || 0;
+                const priceLabel = item.category === "طلب خاص" ? "تسعير عند التجهيز" : `${unitPrice} ج.م × ${qty} = ${unitPrice * qty} ج.م`;
+                return `
+                    <div class="cart-item-row">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${escapeHtml(item.name)}</div>
+                            <div class="cart-item-sub">${escapeHtml(priceLabel)}</div>
+                        </div>
+                        <div class="qty-controls">
+                            <button type="button" class="qty-btn" onclick="changeCartItemQty(${idx}, 1)">+</button>
+                            <span style="font-weight:800; min-width:18px; text-align:center;">${qty}</span>
+                            <button type="button" class="qty-btn" onclick="changeCartItemQty(${idx}, -1)">-</button>
+                            <button type="button" class="qty-btn remove" onclick="removeCartItem(${idx})">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.saveCustomerProfileDraft = function () {
             try {
-                const getRes = await fetch(`${API_URL}?_=${Date.now()}`, { cache: "no-store" });
-                if (getRes.ok) {
-                    const fetched = await getRes.json();
-                    if (fetched && typeof fetched === "object" && !Array.isArray(fetched)) {
-                        latestCloud = { ...latestCloud, ...fetched };
-                    }
+                localStorage.setItem(CUSTOMER_PROFILE_KEY, JSON.stringify({
+                    name: (document.getElementById("customerNameInput")?.value || "").trim(),
+                    phone: (document.getElementById("customerPhoneInput")?.value || "").trim(),
+                    address: (document.getElementById("customerAddressInput")?.value || "").trim(),
+                    paymentMethod: document.getElementById("paymentMethodSelect")?.value || "الدفع عند الاستلام"
+                }));
+            } catch (_) {}
+        };
+
+        function loadCustomerProfileDraft() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(CUSTOMER_PROFILE_KEY) || "{}");
+                if (saved && typeof saved === "object") {
+                    if (saved.name && document.getElementById("customerNameInput")) document.getElementById("customerNameInput").value = saved.name;
+                    if (saved.phone && document.getElementById("customerPhoneInput")) document.getElementById("customerPhoneInput").value = saved.phone;
+                    if (saved.address && document.getElementById("customerAddressInput")) document.getElementById("customerAddressInput").value = saved.address;
+                    if (saved.paymentMethod && document.getElementById("paymentMethodSelect")) document.getElementById("paymentMethodSelect").value = saved.paymentMethod;
                 }
             } catch (_) {}
+        }
 
-            const existingSales = Array.isArray(latestCloud.sales) ? latestCloud.sales : [];
-            const existingOrders = Array.isArray(latestCloud.orders) ? latestCloud.orders : [];
+        window.clearSavedCustomerProfile = function () {
+            try { localStorage.removeItem(CUSTOMER_PROFILE_KEY); } catch (_) {}
+            ["customerNameInput", "customerPhoneInput", "customerAddressInput"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            showToast("تم مسح بيانات العميل المحفوظة");
+        };
 
-            const updatedPayload = {
-                ...latestCloud,
-                products: Array.isArray(latestCloud.products) && latestCloud.products.length > 0
-                    ? mergeWithDefaultProducts(latestCloud.products)
-                    : window.allProducts,
-                sales: [newOrder, ...existingSales],
-                orders: [newOrder, ...existingOrders],
-                lastOrderAt: Date.now()
+        function buildOrderWhatsappText(orderObj) {
+            const itemsLines = Array.isArray(orderObj.items) && orderObj.items.length > 0
+                ? orderObj.items.map(i => `• ${i.name} (×${i.qty || 1}) - ${(i.price || 0) * (i.qty || 1)} ج.م`).join("\n")
+                : "• طلب خاص / استفسار";
+            return [
+                `🛒 *طلب جديد من متجر جاهز READY*`,
+                orderObj.orderId ? `رقم الطلب: #${orderObj.orderId}` : "",
+                `العميل: ${orderObj.customerName || "غير محدد"}`,
+                `الهاتف: ${orderObj.customerPhone || "غير محدد"}`,
+                `نطاق التوصيل: ${orderObj.deliveryZone || getDeliveryLabel()} (${orderObj.deliveryFee ?? getDeliveryFee()} ج.م)`,
+                `⏱️ نوع التوصيل: ${orderObj.deliverySpeedLabel || getSelectedDeliverySpeedPayload().deliverySpeedLabel}`,
+                orderObj.customerAddress ? `العنوان: ${orderObj.customerAddress}` : "",
+                `الدفع: ${orderObj.paymentMethod || "الدفع عند الاستلام"}`,
+                `\n*الأصناف:*\n${itemsLines}`,
+                orderObj.discountAmount ? `\n*الخصم (${orderObj.couponCode || ""}):* -${orderObj.discountAmount} جنيه` : "",
+                orderObj.notes ? `\n*ملاحظات / طلب خاص:* ${orderObj.notes}` : "",
+                `\n*رسوم التوصيل:* ${orderObj.deliveryFee ?? getDeliveryFee()} جنيه`,
+                `*الإجمالي المستحق:* ${orderObj.total ?? getDeliveryFee()} جنيه`
+            ].filter(Boolean).join("\n");
+        }
+
+        window.openWhatsAppDirect = function () {
+            const msg = encodeURIComponent("مرحباً جاهز READY، أود الاستفسار أو إرسال طلب.");
+            window.open(`https://wa.me/${WHATSAPP_TARGET_PHONE}?text=${msg}`, "_blank", "noopener,noreferrer");
+        };
+
+        window.shareCartWithFriend = function () {
+            if (cartItems.length === 0) { alert("السلة فارغة حالياً."); return; }
+            const subtotal = cartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+            const lines = cartItems.map(i => `• ${i.name} (×${i.qty}) — ${(i.price || 0) * (i.qty || 1)} ج.م`).join("\n");
+            const msg = `🛒 *قائمة مشتريات مقترحة من جاهز READY — بلطيم*\n${lines}\n\nقيمة الأصناف: *${subtotal} جنيه*\nhttps://ready-food-delivery-live.vercel.app/`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+        };
+
+        window.sendCurrentOrderToWhatsApp = function () {
+            if (!validateDeliverySpeedSelection()) return;
+            window.saveCustomerProfileDraft();
+            const customerName = (document.getElementById("customerNameInput")?.value || "").trim();
+            const customerPhone = (document.getElementById("customerPhoneInput")?.value || "").trim();
+            const customerAddress = (document.getElementById("customerAddressInput")?.value || "").trim();
+            const paymentMethod = document.getElementById("paymentMethodSelect")?.value || "الدفع عند الاستلام";
+            const specialDraft = (document.getElementById("specialRequestText")?.value || "").trim();
+            const rawNotes = (document.getElementById("orderNotesInput")?.value || "").trim();
+            const notes = [rawNotes, specialDraft ? `طلب خاص: ${specialDraft}` : ""].filter(Boolean).join(" | ");
+            const speedInfo = getSelectedDeliverySpeedPayload();
+            const subtotal = cartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+            const discountInfo = computeCouponDiscount(subtotal);
+            const deliveryFee = getDeliveryFee() + (Number(speedInfo.deliverySpeedExtraFee) || 0);
+
+            const draftOrder = {
+                customerName, customerPhone, customerAddress,
+                deliveryZone: getDeliveryLabel(), deliveryFee,
+                deliverySpeedCode: speedInfo.deliverySpeedCode, deliverySpeedLabel: speedInfo.deliverySpeedLabel,
+                scheduledDate: speedInfo.scheduledDate, scheduledTime: speedInfo.scheduledTime,
+                couponCode: appliedCouponCode, discountAmount: discountInfo.amount,
+                paymentMethod, notes,
+                total: Math.max(0, subtotal - discountInfo.amount) + deliveryFee,
+                items: cartItems.map(i => ({
+                    name: i.specialDetails ? `${i.name} (${i.specialDetails})` : i.name,
+                    price: Number(i.price) || 0,
+                    qty: Number(i.qty) || 1
+                }))
+            };
+            window.open(`https://wa.me/${WHATSAPP_TARGET_PHONE}?text=${encodeURIComponent(buildOrderWhatsappText(draftOrder))}`, "_blank", "noopener,noreferrer");
+        };
+
+        window.openCartDrawer = function () {
+            initDeliverySpeedDefaults();
+            window.recalculateCartTotals();
+            document.getElementById("cartDrawerBackdrop")?.classList.add("open");
+        };
+
+        window.closeCartDrawer = function () {
+            document.getElementById("cartDrawerBackdrop")?.classList.remove("open");
+        };
+
+        window.handleBackdropClick = function (event) {
+            if (event.target && event.target.id === "cartDrawerBackdrop") window.closeCartDrawer();
+        };
+
+        function getSavedCustomerOrders() {
+            let mine = [];
+            try { mine = JSON.parse(localStorage.getItem(CUSTOMER_MY_ORDERS_KEY) || "[]"); if (!Array.isArray(mine)) mine = []; } catch (_) { mine = []; }
+            let allKnown = [];
+            try { const loc = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]"); if (Array.isArray(loc)) allKnown.push(...loc); } catch (_) {}
+            const snap = { ...readSnapshotFromCache(), ...window.rawCloudSnapshot };
+            if (Array.isArray(snap.orders)) allKnown.push(...snap.orders);
+            if (Array.isArray(snap.sales)) allKnown.push(...snap.sales);
+
+            const statusMap = new Map();
+            allKnown.forEach(o => { if (o && o.orderId) statusMap.set(String(o.orderId), o.status || "جديد"); });
+            return mine.map(ord => ({ ...ord, status: statusMap.get(String(ord.orderId)) || ord.status || "جديد" }));
+        }
+
+        function updateMyOrdersBadgeCount() {
+            const badge = document.getElementById("myOrdersCountBadge");
+            if (badge) badge.textContent = String(getSavedCustomerOrders().length);
+        }
+
+        window.reorderPastOrder = function (orderId) {
+            const found = getSavedCustomerOrders().find(o => String(o.orderId) === String(orderId));
+            if (!found || !Array.isArray(found.items) || found.items.length === 0) return;
+            found.items.forEach(item => window.addToCart(item.name, item.price, item.category || "عام", item.qty || 1));
+            window.closeMyOrdersDrawer();
+            window.openCartDrawer();
+            showToast(`تمت إعادة إضافة أصناف الطلب #${orderId} إلى السلة 🛒`);
+        };
+
+        window.renderMyOrdersDrawer = function () {
+            const container = document.getElementById("myOrdersListContainer");
+            if (!container) return;
+            const orders = getSavedCustomerOrders();
+            updateMyOrdersBadgeCount();
+            if (orders.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#64748b; padding:24px; font-size:0.88rem;">لا توجد طلبات مسجلة من هذا الجهاز بعد.</p>`;
+                return;
+            }
+            container.innerHTML = orders.map(ord => {
+                const st = String(ord.status || "جديد");
+                const pillClass = st.includes("التسليم") || st.includes("مكتمل") ? "delivered" : (st.includes("التوصيل") || st.includes("كابتن") || st.includes("التجهيز") ? "out-delivery" : "");
+                const dateStr = ord.createdAt ? new Date(ord.createdAt).toLocaleString("ar-EG") : "";
+                const itemsSummary = Array.isArray(ord.items) ? ord.items.map(i => `${i.name} (×${i.qty || 1})`).join("، ") : "";
+                return `
+                    <div class="order-history-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <strong style="color:var(--brand-primary-dark); font-size:0.9rem;">#${escapeHtml(ord.orderId)}</strong>
+                            <span class="order-status-pill ${pillClass}">${escapeHtml(st)}</span>
+                        </div>
+                        <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(dateStr)}</div>
+                        <div style="font-size:0.82rem; color:var(--text-main);">${escapeHtml(itemsSummary)}</div>
+                        <div style="font-size:0.8rem; color:#004e9a; font-weight:700;">⏱️ ${escapeHtml(ord.deliverySpeedLabel || "توصيل فوري 45 دقيقة")} • 📍 ${escapeHtml(ord.deliveryZone || "داخل بلطيم")}</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #cbd5e1; padding-top:8px; margin-top:2px;">
+                            <strong style="color:var(--brand-red); font-size:0.92rem;">الإجمالي: ${ord.total} جنيه</strong>
+                            <button type="button" class="btn-icon-action" style="padding:5px 10px; font-size:0.78rem;" onclick="reorderPastOrder('${escapeJsSingleQuote(ord.orderId)}')">🔄 إعادة الطلب</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        };
+
+        window.openMyOrdersDrawer = function () {
+            window.renderMyOrdersDrawer();
+            document.getElementById("myOrdersBackdrop")?.classList.add("open");
+        };
+
+        window.closeMyOrdersDrawer = function () {
+            document.getElementById("myOrdersBackdrop")?.classList.remove("open");
+        };
+
+        window.submitCustomerOrder = async function (event) {
+            event.preventDefault();
+            if (!validateDeliverySpeedSelection()) return;
+            const specialDraft = (document.getElementById("specialRequestText")?.value || "").trim();
+            const notesField = document.getElementById("orderNotesInput");
+            const rawNotes = (notesField?.value || "").trim();
+            if (cartItems.length === 0 && !specialDraft && !rawNotes) {
+                alert("أضف منتجاً إلى السلة أو اكتب طلباً خاصاً قبل إرسال الطلب.");
+                return;
+            }
+            const customerName = (document.getElementById("customerNameInput")?.value || "").trim();
+            const customerPhone = (document.getElementById("customerPhoneInput")?.value || "").trim();
+            const customerAddress = (document.getElementById("customerAddressInput")?.value || "").trim();
+            const paymentMethod = document.getElementById("paymentMethodSelect")?.value || "الدفع عند الاستلام";
+            if (!customerName || !customerPhone || !customerAddress) {
+                alert("يرجى إدخال الاسم ورقم الهاتف والعنوان.");
+                return;
+            }
+            window.saveCustomerProfileDraft();
+
+            const deliveryZone = getDeliveryLabel();
+            const speedInfo = getSelectedDeliverySpeedPayload();
+            const deliveryFee = getDeliveryFee() + (Number(speedInfo.deliverySpeedExtraFee) || 0);
+            const combinedNotes = [rawNotes, specialDraft ? `طلب خاص: ${specialDraft}` : ""].filter(Boolean).join(" | ");
+            const effectiveItems = [...cartItems];
+            if (effectiveItems.length === 0 && combinedNotes) {
+                effectiveItems.push({ name: `طلب خاص: ${combinedNotes.slice(0, 45)}`, price: 0, category: "طلب خاص", specialDetails: combinedNotes, qty: 1 });
+            }
+            const subtotal = effectiveItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
+            const discountInfo = computeCouponDiscount(subtotal);
+            const total = Math.max(0, subtotal - discountInfo.amount) + deliveryFee;
+
+            const newOrder = {
+                orderId: `ORD-${Date.now().toString().slice(-6)}`,
+                customerName, customerPhone, customerAddress,
+                deliveryZone, deliveryFee,
+                deliverySpeedCode: speedInfo.deliverySpeedCode, deliverySpeedLabel: speedInfo.deliverySpeedLabel,
+                scheduledDate: speedInfo.scheduledDate, scheduledTime: speedInfo.scheduledTime,
+                couponCode: discountInfo.amount > 0 ? appliedCouponCode : "", discountAmount: discountInfo.amount,
+                paymentMethod, notes: combinedNotes, captainRating,
+                status: "جديد", createdAt: new Date().toISOString(), total,
+                items: effectiveItems.map(i => ({
+                    name: i.specialDetails ? `${i.name} (${i.specialDetails})` : i.name,
+                    price: Number(i.price) || 0,
+                    qty: Number(i.qty) || 1,
+                    category: i.category || "عام"
+                }))
             };
 
-            window.rawCloudSnapshot = updatedPayload;
-            writeSnapshotToCache(updatedPayload);
+            const submitBtn = document.getElementById("submitOrderBtn");
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "⏳ جاري إرسال الطلب..."; }
 
-            await fetch(API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(updatedPayload)
+            try {
+                let myOrders = [];
+                try { myOrders = JSON.parse(localStorage.getItem(CUSTOMER_MY_ORDERS_KEY) || "[]"); if (!Array.isArray(myOrders)) myOrders = []; } catch (_) {}
+                myOrders.unshift(newOrder);
+                try { localStorage.setItem(CUSTOMER_MY_ORDERS_KEY, JSON.stringify(myOrders.slice(0, 30))); } catch (_) {}
+                updateMyOrdersBadgeCount();
+
+                let existingLocalOrders = [];
+                try { existingLocalOrders = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || "[]"); if (!Array.isArray(existingLocalOrders)) existingLocalOrders = []; } catch (_) {}
+                existingLocalOrders.unshift(newOrder);
+                try { localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(existingLocalOrders)); } catch (_) {}
+
+                let latestCloud = { ...readSnapshotFromCache(), ...window.rawCloudSnapshot };
+                try {
+                    const getRes = await fetch(`${API_URL}?_=${Date.now()}`, { cache: "no-store" });
+                    if (getRes.ok) {
+                        const fetched = await getRes.json();
+                        if (fetched && typeof fetched === "object" && !Array.isArray(fetched)) latestCloud = { ...latestCloud, ...fetched };
+                    }
+                } catch (_) {}
+
+                const updatedPayload = {
+                    ...latestCloud,
+                    products: Array.isArray(latestCloud.products) && latestCloud.products.length > 0 ? mergeWithDefaultProducts(latestCloud.products) : window.allProducts,
+                    sales: [newOrder, ...(Array.isArray(latestCloud.sales) ? latestCloud.sales : [])],
+                    orders: [newOrder, ...(Array.isArray(latestCloud.orders) ? latestCloud.orders : [])],
+                    lastOrderAt: Date.now()
+                };
+
+                window.rawCloudSnapshot = updatedPayload;
+                writeSnapshotToCache(updatedPayload);
+                await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(updatedPayload) });
+                try { syncChannel?.postMessage({ type: "ORDERS_UPDATED", at: Date.now() }); } catch (_) {}
+
+                cartItems = [];
+                appliedCouponCode = "";
+                saveCartToStorage();
+                if (document.getElementById("specialRequestText")) document.getElementById("specialRequestText").value = "";
+                if (notesField) notesField.value = "";
+                if (document.getElementById("couponCodeInput")) document.getElementById("couponCodeInput").value = "";
+                if (document.getElementById("couponStatusMsg")) document.getElementById("couponStatusMsg").textContent = "";
+                selectDeliverySpeedOption("instant_45");
+                syncDeliveryUi();
+                window.closeCartDrawer();
+                alert(`✅ تم إرسال طلبك (${deliveryZone} • ${speedInfo.deliverySpeedLabel} - الإجمالي ${total} ج.م) بنجاح! رقم الطلب: ${newOrder.orderId}`);
+            } catch (_) {
+                try { syncChannel?.postMessage({ type: "ORDERS_UPDATED", at: Date.now() }); } catch (_) {}
+                cartItems = [];
+                appliedCouponCode = "";
+                saveCartToStorage();
+                if (notesField) notesField.value = "";
+                selectDeliverySpeedOption("instant_45");
+                syncDeliveryUi();
+                window.closeCartDrawer();
+                alert("✅ تم حفظ طلبك محلياً وسيتم مزامنته، كما يمكنك متابعته في سجل طلباتي أو لوحة الإدارة.");
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "✅ تأكيد وإرسال الطلب للنظام"; }
+            }
+        };
+
+        if (syncChannel) {
+            syncChannel.addEventListener("message", (event) => {
+                const msg = event && event.data;
+                if (!msg) return;
+                if (msg.type === "PRODUCTS_UPDATED") {
+                    window.syncStoreFromCloudNow(true);
+                    showToast("⚡ تم تحديث المنتجات والكباتن من لوحة الإدارة");
+                } else if (msg.type === "ORDERS_UPDATED") {
+                    window.renderMyOrdersDrawer();
+                }
             });
-
-            if (syncChannel) {
-                try {
-                    syncChannel.postMessage({ type: "ORDERS_UPDATED", at: Date.now() });
-                } catch (_) {}
-            }
-
-            cartItems = [];
-            appliedCouponCode = "";
-            saveCartToStorage();
-            const specialEl = document.getElementById("specialRequestText");
-            if (specialEl) specialEl.value = "";
-            if (notesField) notesField.value = "";
-            const couponInp = document.getElementById("couponCodeInput");
-            if (couponInp) couponInp.value = "";
-            const couponMsg = document.getElementById("couponStatusMsg");
-            if (couponMsg) couponMsg.textContent = "";
-            selectDeliverySpeedOption("instant_45");
-            syncDeliveryUi();
-            window.closeCartDrawer();
-            alert(`✅ تم إرسال طلبك (${deliveryZone} • ${speedInfo.deliverySpeedLabel} - الإجمالي ${total} ج.م) بنجاح! رقم الطلب: ${newOrder.orderId}`);
-        } catch (_) {
-            if (syncChannel) {
-                try {
-                    syncChannel.postMessage({ type: "ORDERS_UPDATED", at: Date.now() });
-                } catch (_) {}
-            }
-            cartItems = [];
-            appliedCouponCode = "";
-            saveCartToStorage();
-            if (notesField) notesField.value = "";
-            selectDeliverySpeedOption("instant_45");
-            syncDeliveryUi();
-            window.closeCartDrawer();
-            alert("✅ تم حفظ طلبك محلياً وسيتم مزامنته، كما يمكنك متابعته في سجل طلباتي أو لوحة الإدارة.");
-        } finally {
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.textContent = "✅ تأكيد وإرسال الطلب للنظام";
-            }
         }
-    };
 
-    if (syncChannel) {
-        syncChannel.addEventListener("message", (event) => {
-            const msg = event && event.data;
-            if (!msg) return;
-            if (msg.type === "PRODUCTS_UPDATED") {
-                window.syncStoreFromCloudNow(true);
-                showToast("⚡ تم تحديث المنتجات والكباتن من لوحة الإدارة");
-            } else if (msg.type === "ORDERS_UPDATED") {
-                window.renderMyOrdersDrawer();
-            }
+        window.addEventListener("storage", (event) => {
+            if (event.key === CACHE_KEY || event.key === STORE_PRODUCTS_KEY) window.syncStoreFromCloudNow(false);
+            else if (event.key === LOCAL_ORDERS_KEY) window.renderMyOrdersDrawer();
         });
-    }
 
-    window.addEventListener("storage", (event) => {
-        if (event.key === CACHE_KEY || event.key === STORE_PRODUCTS_KEY) {
-            window.syncStoreFromCloudNow(false);
-        } else if (event.key === LOCAL_ORDERS_KEY) {
-            window.renderMyOrdersDrawer();
-        }
-    });
+        window.addEventListener("focus", () => window.syncStoreFromCloudNow(true));
+        window.addEventListener("online", () => window.syncStoreFromCloudNow(true));
 
-    window.addEventListener("focus", () => {
-        window.syncStoreFromCloudNow(true);
-    });
+        document.addEventListener("DOMContentLoaded", () => {
+            populateOutsideAreaDropdowns();
+            initDeliverySpeedDefaults();
+            loadCustomerProfileDraft();
+            renderPromoBundles();
+            updateMyOrdersBadgeCount();
 
-    window.addEventListener("online", () => {
-        window.syncStoreFromCloudNow(true);
-    });
+            try {
+                const savedDel = JSON.parse(localStorage.getItem(DELIVERY_STATE_KEY) || "{}");
+                if (savedDel.mode === "INSIDE" || savedDel.mode === "OUTSIDE") deliveryMode = savedDel.mode;
+                if (savedDel.outsideArea && OUTSIDE_BALTIM_FEES[savedDel.outsideArea] !== undefined) selectedOutsideArea = savedDel.outsideArea;
+                const savedRating = Number(localStorage.getItem(CAPTAIN_RATING_KEY));
+                if (savedRating >= 1 && savedRating <= 5) captainRating = savedRating;
+            } catch (_) {}
 
-    document.addEventListener("DOMContentLoaded", () => {
-        populateOutsideAreaDropdowns();
-        initDeliverySpeedDefaults();
-        loadCustomerProfileDraft();
-        renderPromoBundles();
-        updateMyOrdersBadgeCount();
-
-        try {
-            const savedDel = JSON.parse(localStorage.getItem(DELIVERY_STATE_KEY) || "{}");
-            if (savedDel.mode === "INSIDE" || savedDel.mode === "OUTSIDE") {
-                deliveryMode = savedDel.mode;
-            }
-            if (savedDel.outsideArea && OUTSIDE_BALTIM_FEES[savedDel.outsideArea] !== undefined) {
-                selectedOutsideArea = savedDel.outsideArea;
-            }
-            const savedRating = Number(localStorage.getItem(CAPTAIN_RATING_KEY));
-            if (savedRating >= 1 && savedRating <= 5) {
-                captainRating = savedRating;
-            }
-        } catch (_) {}
-
-        syncDeliveryUi();
-        renderCaptainWidget();
-        loadCartFromStorage();
-
-        const initialProducts = readProductsFromLocalStorage();
-        if (initialProducts.length > 0) {
-            window.renderAccordionStore(initialProducts);
-        }
-        window.syncStoreFromCloudNow(true);
-    });
-
-    setInterval(() => {
-        if (document.visibilityState === "visible") {
+            syncDeliveryUi();
+            loadCartFromStorage();
+            window.renderAccordionStore(readProductsFromLocalStorage());
             window.syncStoreFromCloudNow(true);
-        }
-    }, 25000);
-})();
-
-function readStoreSyncPayload() {
-    let cached = {};
-    try {
-        cached = JSON.parse(localStorage.getItem(STORE_CACHE_KEY) || "{}") || {};
-    } catch (_) {}
-
-    let prods = null;
-    try {
-        const rawProds = localStorage.getItem("storeProducts");
-        if (rawProds) {
-            const parsed = JSON.parse(rawProds);
-            if (Array.isArray(parsed)) prods = parsed;
-        }
-    } catch (_) {}
-    if (!prods && Array.isArray(cached.products)) {
-        prods = cached.products;
-    }
-
-    return { prods };
-}
-
-function applyIncomingAdminUpdatesToStore() {
-    const { prods } = readStoreSyncPayload();
-    if (Array.isArray(prods) && typeof window.renderAccordionStore === "function") {
-        window.renderAccordionStore(prods);
-    }
-}
-
-let storeSyncDebounceTimer = null;
-function scheduleStoreLiveRefresh() {
-    if (storeSyncDebounceTimer) clearTimeout(storeSyncDebounceTimer);
-    storeSyncDebounceTimer = setTimeout(() => {
-        applyIncomingAdminUpdatesToStore();
-    }, 60);
-}
-
-if (storeSyncChannel) {
-    storeSyncChannel.addEventListener("message", (ev) => {
-        if (!ev || !ev.data) return;
-        const syncTypes = [
-            "PRODUCTS_UPDATED",
-            "CATEGORIES_UPDATED",
-            "BRANCHES_UPDATED",
-            "CATEGORY_RENAMED",
-            "BRANCH_RENAMED",
-            "CATALOG_META_UPDATED",
-            "OFFERS_UPDATED",
-            "ADS_UPDATED"
-        ];
-        if (syncTypes.includes(ev.data.type)) {
-            scheduleStoreLiveRefresh();
-        }
-    });
-}
-
-window.addEventListener("storage", (ev) => {
-    const watchedKeys = [
-        "storeProducts",
-        STORE_CACHE_KEY,
-        STORE_OFFERS_KEY,
-        STORE_ADS_KEY,
-        STORE_CATEGORIES_KEY,
-        STORE_BRANCHES_KEY,
-        "gahiz_meta_sync_pulse"
-    ];
-    if (watchedKeys.includes(ev.key)) {
-        scheduleStoreLiveRefresh();
-    }
-});
+        });
+    })();
 </script>
 </body>
 </html>
