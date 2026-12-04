@@ -2755,6 +2755,63 @@ window.addEventListener("storage", (ev) => {
 window.addEventListener("DOMContentLoaded", () => {
     scheduleStoreLiveRefresh();
 });
+const selectedQtyMap = new Map();
+
+function getSelectedProductQty(productId) {
+    const key = String(productId);
+    const val = selectedQtyMap.get(key);
+    return Number.isFinite(val) && val >= 1 ? val : 1;
+}
+
+function setSelectedProductQty(productId, nextQty, inputEl = null) {
+    const key = String(productId);
+    const safeQty = Math.max(1, parseInt(nextQty, 10) || 1);
+    selectedQtyMap.set(key, safeQty);
+    if (inputEl) {
+        inputEl.value = String(safeQty);
+    } else {
+        const targetInput = document.querySelector(`[data-qty-input="${CSS.escape(key)}"]`);
+        if (targetInput) targetInput.value = String(safeQty);
+    }
+    return safeQty;
+}
+
+function changeCardQty(productId, delta) {
+    const current = getSelectedProductQty(productId);
+    setSelectedProductQty(productId, current + delta);
+}
+
+function addProductWithSelectedQty(productId, customQty = null) {
+    const prod = (typeof products !== "undefined" ? products : []).find(
+        p => String(p.id) === String(productId)
+    );
+    if (!prod) return;
+
+    const isOut = Boolean(prod.outOfStock) || Number(prod.stock) === 0;
+    if (isOut) {
+        alert("هذا المنتج غير متوفر حالياً.");
+        return;
+    }
+
+    const qtyToAdd = customQty !== null
+        ? Math.max(1, parseInt(customQty, 10) || 1)
+        : getSelectedProductQty(productId);
+
+    if (typeof addToCart === "function") {
+        addToCart(prod.id, qtyToAdd);
+    } else if (typeof cart !== "undefined" && Array.isArray(cart)) {
+        const existing = cart.find(item => String(item.id) === String(prod.id));
+        if (existing) {
+            existing.qty = (Number(existing.qty) || 1) + qtyToAdd;
+        } else {
+            cart.push({ ...prod, qty: qtyToAdd });
+        }
+        if (typeof renderCart === "function") renderCart();
+        if (typeof saveCart === "function") saveCart();
+    }
+
+    setSelectedProductQty(productId, 1);
+}
 </script>
 </body>
 </html>
