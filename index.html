@@ -3,31 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="theme-color" content="#f97316">
+    <meta name="theme-color" content="#004e9a">
     <meta name="description" content="جاهز READY - متجر متكامل في بلطيم للأقسام والفروع والمنتجات والطلب الخاص وكابتن جاهز">
     <title>جاهز READY | المتجر الرسمي في بلطيم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-page: #f8fafc;
+            --bg-page: #f4f6f9;
             --bg-surface: #ffffff;
             --bg-muted: #f1f5f9;
             --text-main: #0f172a;
             --text-sub: #475569;
             --text-muted: #64748b;
-            --brand-primary: #f97316;
-            --brand-primary-dark: #ea580c;
+            --brand-primary: #004e9a;
+            --brand-primary-dark: #003366;
+            --brand-accent-orange: #f97316;
+            --brand-accent-orange-dark: #ea580c;
+            --brand-red: #e31837;
             --brand-secondary: #0f172a;
             --brand-accent: #0284c7;
             --success: #10b981;
             --danger: #ef4444;
             --warning: #f59e0b;
             --border-color: #e2e8f0;
-            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-            --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+            --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.15);
             --radius-sm: 8px;
             --radius-md: 14px;
             --radius-lg: 20px;
@@ -75,18 +78,18 @@
         .site-header {
             position: sticky;
             top: 0;
-            z-index: 900;
-            background: rgba(255, 255, 255, 0.96);
+            z-index: 950;
+            background: rgba(255, 255, 255, 0.98);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-color);
             box-shadow: var(--shadow-sm);
         }
 
         .top-promo-bar {
-            background: linear-gradient(90deg, #ea580c 0%, #f97316 50%, #fb923c 100%);
+            background: linear-gradient(90deg, #003366 0%, #004e9a 65%, #0284c7 100%);
             color: #ffffff;
             padding: 8px 16px;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -103,10 +106,11 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         .promo-pill-btn {
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.18);
             color: #ffffff;
             border: 1px solid rgba(255, 255, 255, 0.45);
             padding: 3px 10px;
@@ -123,13 +127,13 @@
         }
 
         .header-main {
-            max-width: 1280px;
+            max-width: 1340px;
             margin: 0 auto;
             padding: 12px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
+            gap: 12px;
             flex-wrap: wrap;
         }
 
@@ -143,20 +147,20 @@
             width: 46px;
             height: 46px;
             border-radius: 14px;
-            background: linear-gradient(135deg, #f97316, #ea580c);
+            background: linear-gradient(135deg, #004e9a, #003366);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.35rem;
-            font-weight: 800;
-            box-shadow: 0 6px 16px rgba(249, 115, 22, 0.32);
+            font-weight: 900;
+            box-shadow: 0 6px 16px rgba(0, 78, 154, 0.28);
         }
 
         .brand-titles h1 {
             font-size: 1.25rem;
-            font-weight: 800;
-            color: var(--brand-secondary);
+            font-weight: 900;
+            color: var(--brand-primary-dark);
             line-height: 1.2;
         }
 
@@ -166,10 +170,58 @@
             font-weight: 600;
         }
 
+        .header-speed-shortcuts {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .header-speed-chip {
+            border: 1.5px solid var(--border-color);
+            background: #ffffff;
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition-fast);
+        }
+
+        .header-speed-chip .chip-badge {
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.68rem;
+            padding: 1px 6px;
+            border-radius: var(--radius-full);
+        }
+
+        .header-speed-chip.active[data-speed-chip="instant_45"] {
+            border-color: var(--brand-red);
+            background: #fff1f2;
+            color: var(--brand-red);
+        }
+
+        .header-speed-chip.active[data-speed-chip="fast_120"] {
+            border-color: var(--brand-primary);
+            background: #eff6ff;
+            color: var(--brand-primary-dark);
+        }
+
+        .header-speed-chip.active[data-speed-chip="scheduled"] {
+            border-color: var(--brand-accent-orange-dark);
+            background: #fff7ed;
+            color: var(--brand-accent-orange-dark);
+        }
+
         .header-controls {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
@@ -202,12 +254,12 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 8px 14px;
+            padding: 8px 13px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-color);
             background: var(--bg-surface);
             color: var(--text-main);
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 700;
             cursor: pointer;
             transition: var(--transition-fast);
@@ -216,7 +268,7 @@
         .btn-icon-action:hover {
             border-color: var(--brand-primary);
             color: var(--brand-primary-dark);
-            background: #fff7ed;
+            background: #eff6ff;
         }
 
         .btn-whatsapp-header {
@@ -228,7 +280,7 @@
             border: none;
             background: #16a34a;
             color: #ffffff;
-            font-size: 0.84rem;
+            font-size: 0.83rem;
             font-weight: 800;
             cursor: pointer;
         }
@@ -237,40 +289,84 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 9px 16px;
+            padding: 9px 15px;
             border-radius: var(--radius-sm);
             border: none;
-            background: linear-gradient(135deg, #f97316, #ea580c);
+            background: linear-gradient(135deg, #004e9a, #003366);
             color: #ffffff;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
+            box-shadow: 0 6px 16px rgba(0, 78, 154, 0.25);
             transition: var(--transition-fast);
         }
 
         .btn-cart-trigger:hover {
             transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(249, 115, 22, 0.38);
+            box-shadow: 0 8px 20px rgba(0, 78, 154, 0.35);
         }
 
         .cart-count-pill {
-            background: #ffffff;
-            color: var(--brand-primary-dark);
+            background: var(--brand-red);
+            color: #ffffff;
             padding: 1px 8px;
             border-radius: var(--radius-full);
             font-size: 0.8rem;
             font-weight: 800;
         }
 
+        .carrefour-quick-bar {
+            background: #ffffff;
+            border-top: 1px solid #f1f5f9;
+            padding: 8px 18px;
+        }
+
+        .carrefour-quick-inner {
+            max-width: 1340px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-cat-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+
+        .quick-cat-chip {
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            color: var(--text-main);
+            border-radius: var(--radius-full);
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition-fast);
+        }
+
+        .quick-cat-chip:hover,
+        .quick-cat-chip.active {
+            background: var(--brand-primary);
+            color: #ffffff;
+            border-color: var(--brand-primary);
+        }
+
         .page-container {
-            max-width: 1280px;
+            max-width: 1340px;
             margin: 0 auto;
             padding: 20px 18px 80px;
         }
 
         .hero-banner {
-            background: linear-gradient(125deg, #0f172a 0%, #1e293b 60%, #9a3412 100%);
+            background: linear-gradient(125deg, #003366 0%, #004e9a 62%, #0284c7 100%);
             color: #ffffff;
             border-radius: var(--radius-lg);
             padding: 24px 26px;
@@ -284,14 +380,14 @@
         }
 
         .hero-content {
-            max-width: 720px;
+            max-width: 740px;
         }
 
         .hero-tag {
             display: inline-block;
-            background: rgba(249, 115, 22, 0.22);
-            color: #fdba74;
-            border: 1px solid rgba(251, 146, 60, 0.4);
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
             padding: 4px 12px;
             border-radius: var(--radius-full);
             font-size: 0.78rem;
@@ -301,7 +397,7 @@
 
         .hero-title {
             font-size: 1.5rem;
-            font-weight: 800;
+            font-weight: 900;
             margin-bottom: 6px;
         }
 
@@ -317,23 +413,23 @@
         }
 
         .stat-card {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             border-radius: var(--radius-md);
             padding: 12px 16px;
-            min-width: 115px;
+            min-width: 112px;
             text-align: center;
         }
 
         .stat-value {
             font-size: 1.3rem;
-            font-weight: 800;
-            color: #fb923c;
+            font-weight: 900;
+            color: #ffffff;
         }
 
         .stat-label {
             font-size: 0.78rem;
-            color: #cbd5e1;
+            color: #dbeafe;
             font-weight: 600;
         }
 
@@ -359,7 +455,7 @@
         .service-card-title {
             font-size: 1.05rem;
             font-weight: 800;
-            color: var(--brand-secondary);
+            color: var(--brand-primary-dark);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -371,9 +467,9 @@
             font-weight: 800;
             padding: 3px 10px;
             border-radius: var(--radius-full);
-            background: #fff7ed;
-            color: var(--brand-primary-dark);
-            border: 1px solid #fed7aa;
+            background: #eff6ff;
+            color: var(--brand-primary);
+            border: 1px solid #bfdbfe;
         }
 
         .service-desc {
@@ -443,7 +539,7 @@
         }
 
         .zone-mode-btn.active {
-            background: #fff7ed;
+            background: #eff6ff;
             border-color: var(--brand-primary);
             color: var(--brand-primary-dark);
         }
@@ -545,7 +641,7 @@
             outline: none;
             border-color: var(--brand-primary);
             background: #ffffff;
-            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.12);
+            box-shadow: 0 0 0 4px rgba(0, 78, 154, 0.12);
         }
 
         .search-icon-leading {
@@ -612,7 +708,7 @@
             background: var(--brand-primary);
             color: #ffffff;
             border-color: var(--brand-primary);
-            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+            box-shadow: 0 4px 12px rgba(0, 78, 154, 0.25);
         }
 
         .section-block {
@@ -683,7 +779,7 @@
         }
 
         .accordion-header-btn:hover {
-            background: #fffaf5;
+            background: #f8fafc;
         }
 
         .accordion-title-group {
@@ -696,9 +792,9 @@
             width: 36px;
             height: 36px;
             border-radius: 10px;
-            background: #fff7ed;
+            background: #eff6ff;
             color: var(--brand-primary-dark);
-            border: 1px solid #fed7aa;
+            border: 1px solid #bfdbfe;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -735,7 +831,7 @@
 
         .category-accordion.open .accordion-chevron {
             transform: rotate(180deg);
-            color: var(--brand-primary-dark);
+            color: var(--brand-primary);
         }
 
         .accordion-body {
@@ -853,14 +949,46 @@
 
         .product-price {
             font-size: 1.08rem;
-            font-weight: 800;
-            color: var(--brand-primary-dark);
+            font-weight: 900;
+            color: var(--brand-red);
         }
 
         .product-stock-note {
             font-size: 0.75rem;
             color: var(--text-muted);
             font-weight: 600;
+        }
+
+        .card-qty-stepper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-sm);
+            padding: 4px 6px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+        }
+
+        .card-qty-stepper button {
+            width: 26px;
+            height: 26px;
+            border: none;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: var(--text-main);
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .card-qty-stepper input {
+            width: 44px;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.86rem;
+            outline: none;
         }
 
         .product-footer {
@@ -872,7 +1000,7 @@
             padding: 9px 12px;
             border-radius: var(--radius-sm);
             border: none;
-            background: var(--brand-secondary);
+            background: var(--brand-primary);
             color: #ffffff;
             font-size: 0.86rem;
             font-weight: 700;
@@ -885,7 +1013,7 @@
         }
 
         .btn-add-cart:hover:not(:disabled) {
-            background: var(--brand-primary);
+            background: var(--brand-primary-dark);
         }
 
         .btn-add-cart:disabled {
@@ -931,7 +1059,7 @@
 
         .drawer-header {
             padding: 16px 20px;
-            background: var(--brand-secondary);
+            background: var(--brand-primary-dark);
             color: #ffffff;
             display: flex;
             align-items: center;
@@ -1146,6 +1274,101 @@
             color: #ffffff;
         }
 
+        .delivery-speed-box {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 12px;
+            padding: 14px;
+            margin: 12px 0;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .delivery-speed-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #9a3412;
+            margin-bottom: 10px;
+        }
+
+        .delivery-speed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 8px;
+        }
+
+        .delivery-speed-card {
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            transition: 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .delivery-speed-card:hover {
+            border-color: #fb923c;
+        }
+
+        .delivery-speed-card.active {
+            border-color: #f97316;
+            background: #fffaf5;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.14);
+        }
+
+        .delivery-speed-card input[type="radio"] {
+            display: none;
+        }
+
+        .speed-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .speed-desc {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .speed-extra-fee {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ea580c;
+        }
+
+        .scheduled-delivery-fields {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #fdba74;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+        }
+
+        .scheduled-delivery-fields.visible {
+            display: grid;
+        }
+
+        .scheduled-delivery-fields label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #7c2d12;
+            margin-bottom: 4px;
+        }
+
+        .scheduled-delivery-fields input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 13px;
+        }
+
         @media (max-width: 640px) {
             .hero-banner {
                 padding: 18px;
@@ -1162,107 +1385,13 @@
                 height: 122px;
             }
         }
-        .delivery-speed-box {
-    background: #fff7ed;
-    border: 1px solid #fed7aa;
-    border-radius: 12px;
-    padding: 14px;
-    margin: 12px 0;
-    direction: rtl;
-    text-align: right;
-}
-
-.delivery-speed-title {
-    font-size: 14px;
-    font-weight: 800;
-    color: #9a3412;
-    margin-bottom: 10px;
-}
-
-.delivery-speed-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 8px;
-}
-
-.delivery-speed-card {
-    border: 2px solid #e2e8f0;
-    background: #ffffff;
-    border-radius: 10px;
-    padding: 10px;
-    cursor: pointer;
-    transition: 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.delivery-speed-card:hover {
-    border-color: #fb923c;
-}
-
-.delivery-speed-card.active {
-    border-color: #f97316;
-    background: #fffaf5;
-    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.14);
-}
-
-.delivery-speed-card input[type="radio"] {
-    display: none;
-}
-
-.speed-name {
-    font-size: 13px;
-    font-weight: 800;
-    color: #0f172a;
-}
-
-.speed-desc {
-    font-size: 11px;
-    color: #64748b;
-}
-
-.speed-extra-fee {
-    font-size: 11px;
-    font-weight: 800;
-    color: #ea580c;
-}
-
-.scheduled-delivery-fields {
-    display: none;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px dashed #fdba74;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 8px;
-}
-
-.scheduled-delivery-fields.visible {
-    display: grid;
-}
-
-.scheduled-delivery-fields label {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    color: #7c2d12;
-    margin-bottom: 4px;
-}
-
-.scheduled-delivery-fields input {
-    width: 100%;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid #cbd5e1;
-    font-size: 13px;
-}
     </style>
 </head>
 <body>
 
 <header class="site-header">
     <div class="top-promo-bar">
-        <span class="top-promo-text">⚡ جاهز READY بلطيم — توصيل داخل بلطيم (20 ج.م) وخارج بلطيم + واتساب: 01042377974</span>
+        <span class="top-promo-text">⚡ جاهز READY بلطيم — توصيل فوري 45 دقيقة • توصيل سريع 120 دقيقة • توصيل بموعد | واتساب: 01042377974</span>
         <div class="top-promo-actions">
             <button type="button" class="promo-pill-btn" onclick="expandAllAccordions(true)">فتح كل الأقسام</button>
             <button type="button" class="promo-pill-btn" onclick="expandAllAccordions(false)">طي الأقسام</button>
@@ -1276,6 +1405,20 @@
                 <h1>جاهز Store — READY</h1>
                 <p>بلطيم • توصيل داخل وخارج بلطيم</p>
             </div>
+        </div>
+
+        <div class="header-speed-shortcuts" aria-label="اختصار سرعة التوصيل">
+            <button type="button" class="header-speed-chip active" data-speed-chip="instant_45" onclick="selectDeliverySpeedOption('instant_45'); openCartDrawer();">
+                <span>⚡ توصيل فوري</span>
+                <span class="chip-badge">45 دقيقة</span>
+            </button>
+            <button type="button" class="header-speed-chip" data-speed-chip="fast_120" onclick="selectDeliverySpeedOption('fast_120'); openCartDrawer();">
+                <span>🚀 توصيل سريع</span>
+                <span class="chip-badge">120 دقيقة</span>
+            </button>
+            <button type="button" class="header-speed-chip" data-speed-chip="scheduled" onclick="selectDeliverySpeedOption('scheduled'); openCartDrawer();">
+                <span>📅 توصيل بموعد</span>
+            </button>
         </div>
 
         <div class="header-controls">
@@ -1293,6 +1436,17 @@
             </button>
         </div>
     </div>
+
+    <div class="carrefour-quick-bar">
+        <div class="carrefour-quick-inner">
+            <div id="quickNavCategories" class="quick-cat-links">
+                <button type="button" class="quick-cat-chip active" onclick="selectCategoryFilter('ALL')">☰ جميع الأقسام</button>
+            </div>
+            <span id="activeSpeedHeaderStatus" style="font-size:0.78rem; font-weight:800; color:var(--brand-primary-dark);">
+                ⏱️ توصيل فوري 45 دقيقة
+            </span>
+        </div>
+    </div>
 </header>
 
 <main class="page-container">
@@ -1301,7 +1455,7 @@
             <span class="hero-tag">جاهز READY • بلطيم</span>
             <h2 class="hero-title">أهلاً بك في متجر جاهز READY</h2>
             <p class="hero-subtitle">
-                فول وطعمية، سمكة مشوية، مخبوزات جاهز Store، عطارة جاهز Store، إلكترونيات جاهز Store، و«اطلب اللي تحتاجه» مع متابعة كابتن جاهز وتوصيل داخل بلطيم وخارج بلطيم.
+                فول وطعمية، سمكة مشوية، مخبوزات جاهز Store، عطارة جاهز Store، إلكترونيات جاهز Store، و«اطلب اللي تحتاجه» مع متابعة كابتن جاهز وتوصيل فوري 45 دقيقة، سريع 120 دقيقة، أو بموعد داخل وخارج بلطيم.
             </p>
         </div>
         <div class="hero-stats">
@@ -1380,7 +1534,7 @@
                 <select id="outsideAreaWidgetSelect" class="outside-area-select" onchange="selectOutsideArea(this.value)"></select>
             </div>
 
-            <div id="selectedZoneSummary" style="font-size:0.82rem; font-weight:700; color:#ea580c; background:#fff7ed; padding:8px 10px; border-radius:8px; border:1px solid #fed7aa;">
+            <div id="selectedZoneSummary" style="font-size:0.82rem; font-weight:700; color:var(--brand-primary-dark); background:#eff6ff; padding:8px 10px; border-radius:8px; border:1px solid #bfdbfe;">
                 التوصيل المحدد حالياً: داخل بلطيم — 20 جنيه
             </div>
         </div>
@@ -1474,6 +1628,48 @@
                 <p style="text-align:center; color:#64748b; padding:18px;">السلة فارغة حالياً.</p>
             </div>
 
+            <div class="delivery-speed-box" id="deliverySpeedSelectorBox">
+                <div class="delivery-speed-title">⏱️ اختر نوع وسرعة التوصيل</div>
+
+                <div class="delivery-speed-grid">
+                    <label class="delivery-speed-card active" data-speed="instant_45" onclick="selectDeliverySpeedOption('instant_45')">
+                        <input type="radio" name="deliverySpeedOption" value="instant_45" checked>
+                        <span class="speed-name">⚡ توصيل فوري 45 دقيقة</span>
+                        <span class="speed-desc">أولوية قصوى وتجهيز مباشر</span>
+                        <span class="speed-extra-fee" id="feeLabel_instant_45">متاح الآن</span>
+                    </label>
+
+                    <label class="delivery-speed-card" data-speed="fast_120" onclick="selectDeliverySpeedOption('fast_120')">
+                        <input type="radio" name="deliverySpeedOption" value="fast_120">
+                        <span class="speed-name">🚀 توصيل سريع 120 دقيقة</span>
+                        <span class="speed-desc">توصيل خلال ساعتين</span>
+                        <span class="speed-extra-fee" id="feeLabel_fast_120">متاح الآن</span>
+                    </label>
+
+                    <label class="delivery-speed-card" data-speed="scheduled" onclick="selectDeliverySpeedOption('scheduled')">
+                        <input type="radio" name="deliverySpeedOption" value="scheduled">
+                        <span class="speed-name">📅 توصيل بموعد</span>
+                        <span class="speed-desc">حدد اليوم والساعة المناسبة</span>
+                        <span class="speed-extra-fee" id="feeLabel_scheduled">حسب الموعد</span>
+                    </label>
+                </div>
+
+                <div class="scheduled-delivery-fields" id="scheduledDeliveryFields">
+                    <div>
+                        <label for="scheduledDeliveryDate">تاريخ التوصيل المطلوب *</label>
+                        <input type="date" id="scheduledDeliveryDate" onchange="updateDeliverySpeedSummary()">
+                    </div>
+                    <div>
+                        <label for="scheduledDeliveryTime">الساعة المفضلة للتوصيل *</label>
+                        <input type="time" id="scheduledDeliveryTime" onchange="updateDeliverySpeedSummary()">
+                    </div>
+                </div>
+
+                <div id="deliverySpeedSummaryNote" style="margin-top:8px; font-size:12px; font-weight:700; color:#9a3412;">
+                    الاختيار الحالي: توصيل فوري 45 دقيقة
+                </div>
+            </div>
+
             <div class="cart-summary-box">
                 <div style="display:flex; justify-content:space-between;">
                     <span>قيمة المنتجات / الطلب الخاص:</span>
@@ -1483,6 +1679,10 @@
                     <span>التوصيل (<span id="summaryZoneLabel">داخل بلطيم</span>):</span>
                     <span id="cartDeliveryFeeAmount">20 جنيه</span>
                 </div>
+                <div style="display:flex; justify-content:space-between; color:#004e9a; font-weight:800;">
+                    <span>سرعة التوصيل:</span>
+                    <span id="summarySpeedLabel">توصيل فوري 45 دقيقة</span>
+                </div>
                 <div class="cart-summary-total">
                     <span>الإجمالي المستحق:</span>
                     <span id="cartTotalAmount">20 جنيه</span>
@@ -1491,7 +1691,7 @@
 
             <form id="orderCheckoutForm" class="checkout-form-box" onsubmit="submitCustomerOrder(event)">
                 <div class="form-field">
-                    <label for="deliveryTypeSelect">نوع التوصيل *</label>
+                    <label for="deliveryTypeSelect">نطاق التوصيل *</label>
                     <select id="deliveryTypeSelect" onchange="setDeliveryMode(this.value)">
                         <option value="INSIDE">داخل بلطيم (20 جنيه)</option>
                         <option value="OUTSIDE">خارج بلطيم</option>
@@ -1551,6 +1751,155 @@
 </footer>
 
 <script>
+const STORE_SYNC_CHANNEL_NAME = "gahiz_store_live_sync";
+const STORE_CACHE_KEY = "gahiz_lightning_cache";
+const STORE_OFFERS_KEY = "gahiz_offers_v1";
+const STORE_ADS_KEY = "gahiz_ads_v1";
+const STORE_CATEGORIES_KEY = "gahiz_categories_v1";
+const STORE_BRANCHES_KEY = "gahiz_branches_v1";
+
+const storeSyncChannel = typeof BroadcastChannel !== "undefined"
+    ? new BroadcastChannel(STORE_SYNC_CHANNEL_NAME)
+    : null;
+
+const selectedQtyMap = new Map();
+
+function getSelectedProductQty(productId) {
+    const key = String(productId);
+    const val = selectedQtyMap.get(key);
+    return Number.isFinite(val) && val >= 1 ? val : 1;
+}
+
+function setSelectedProductQty(productId, nextQty, inputEl = null) {
+    const key = String(productId);
+    const safeQty = Math.max(1, parseInt(nextQty, 10) || 1);
+    selectedQtyMap.set(key, safeQty);
+    if (inputEl) {
+        inputEl.value = String(safeQty);
+    } else {
+        const targetInput = document.querySelector(`[data-qty-input="${CSS.escape(key)}"]`);
+        if (targetInput) targetInput.value = String(safeQty);
+    }
+    return safeQty;
+}
+
+function changeCardQty(productId, delta) {
+    const current = getSelectedProductQty(productId);
+    setSelectedProductQty(productId, current + delta);
+}
+
+const DELIVERY_SPEED_OPTIONS = {
+    instant_45: {
+        code: "instant_45",
+        label: "توصيل فوري 45 دقيقة",
+        extraFee: 0
+    },
+    fast_120: {
+        code: "fast_120",
+        label: "توصيل سريع 120 دقيقة",
+        extraFee: 0
+    },
+    scheduled: {
+        code: "scheduled",
+        label: "توصيل بموعد",
+        extraFee: 0
+    }
+};
+
+let currentDeliverySpeedCode = "instant_45";
+
+function getSelectedDeliverySpeedPayload() {
+    const opt = DELIVERY_SPEED_OPTIONS[currentDeliverySpeedCode] || DELIVERY_SPEED_OPTIONS.instant_45;
+    const schedDate = (document.getElementById("scheduledDeliveryDate")?.value || "").trim();
+    const schedTime = (document.getElementById("scheduledDeliveryTime")?.value || "").trim();
+
+    let displayText = opt.label;
+    if (opt.code === "scheduled") {
+        const whenParts = [schedDate, schedTime].filter(Boolean).join(" الساعة ");
+        displayText = whenParts ? `${opt.label} (${whenParts})` : opt.label;
+    }
+
+    return {
+        deliverySpeedCode: opt.code,
+        deliverySpeedLabel: displayText,
+        deliverySpeedExtraFee: Number(opt.extraFee) || 0,
+        scheduledDate: opt.code === "scheduled" ? schedDate : "",
+        scheduledTime: opt.code === "scheduled" ? schedTime : ""
+    };
+}
+
+function validateDeliverySpeedSelection() {
+    if (currentDeliverySpeedCode === "scheduled") {
+        const schedDate = (document.getElementById("scheduledDeliveryDate")?.value || "").trim();
+        const schedTime = (document.getElementById("scheduledDeliveryTime")?.value || "").trim();
+        if (!schedDate || !schedTime) {
+            alert("يرجى تحديد تاريخ وساعة التوصيل عند اختيار (توصيل بموعد).");
+            return false;
+        }
+    }
+    return true;
+}
+
+function updateDeliverySpeedSummary() {
+    const info = getSelectedDeliverySpeedPayload();
+    const summaryEl = document.getElementById("deliverySpeedSummaryNote");
+    const cartSpeedLbl = document.getElementById("summarySpeedLabel");
+    const headerSpeedLbl = document.getElementById("activeSpeedHeaderStatus");
+
+    if (summaryEl) {
+        summaryEl.textContent = `الاختيار الحالي: ${info.deliverySpeedLabel}`;
+    }
+    if (cartSpeedLbl) {
+        cartSpeedLbl.textContent = info.deliverySpeedLabel;
+    }
+    if (headerSpeedLbl) {
+        headerSpeedLbl.textContent = `⏱️ ${info.deliverySpeedLabel}`;
+    }
+    if (typeof window.recalculateCartTotals === "function") {
+        window.recalculateCartTotals();
+    }
+}
+
+function selectDeliverySpeedOption(code) {
+    if (!DELIVERY_SPEED_OPTIONS[code]) return;
+    currentDeliverySpeedCode = code;
+
+    document.querySelectorAll(".delivery-speed-card").forEach(card => {
+        const isMatch = card.getAttribute("data-speed") === code;
+        card.classList.toggle("active", isMatch);
+        const radio = card.querySelector('input[type="radio"]');
+        if (radio) radio.checked = isMatch;
+    });
+
+    document.querySelectorAll(".header-speed-chip").forEach(chip => {
+        chip.classList.toggle("active", chip.getAttribute("data-speed-chip") === code);
+    });
+
+    const schedBox = document.getElementById("scheduledDeliveryFields");
+    if (schedBox) {
+        schedBox.classList.toggle("visible", code === "scheduled");
+    }
+
+    updateDeliverySpeedSummary();
+}
+
+function initDeliverySpeedDefaults() {
+    const dateInput = document.getElementById("scheduledDeliveryDate");
+    const timeInput = document.getElementById("scheduledDeliveryTime");
+    if (dateInput && !dateInput.value) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        dateInput.min = `${yyyy}-${mm}-${dd}`;
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+    if (timeInput && !timeInput.value) {
+        timeInput.value = "18:00";
+    }
+    updateDeliverySpeedSummary();
+}
+
 (function () {
     const API_URL = "https://api.npoint.io/d2a95067aede55eb6302";
     const CACHE_KEY = "gahiz_lightning_cache";
@@ -1950,7 +2299,7 @@
 
     function renderCategoryTabs(products) {
         const tabsBar = document.getElementById("categoryTabsBar");
-        if (!tabsBar) return;
+        const quickBar = document.getElementById("quickNavCategories");
 
         const categories = [];
         const seen = new Set();
@@ -1965,34 +2314,46 @@
             selectedCategory = "ALL";
         }
 
-        let html = `
-            <button
-                type="button"
-                class="category-tab-btn ${selectedCategory === "ALL" ? "active" : ""}"
-                data-category="ALL"
-                onclick="selectCategoryFilter('ALL')"
-            >
-                الكل (${products.length})
-            </button>
-        `;
-
-        categories.forEach(cat => {
-            const count = products.filter(p => p.category === cat).length;
-            const activeClass = selectedCategory === cat ? "active" : "";
-            const safeAttr = escapeHtml(cat);
-            html += `
+        if (tabsBar) {
+            let html = `
                 <button
                     type="button"
-                    class="category-tab-btn ${activeClass}"
-                    data-category="${safeAttr}"
-                    onclick="selectCategoryFilterByIndex(decodeURIComponent('${encodeURIComponent(cat)}'))"
+                    class="category-tab-btn ${selectedCategory === "ALL" ? "active" : ""}"
+                    data-category="ALL"
+                    onclick="selectCategoryFilter('ALL')"
                 >
-                    ${safeAttr} (${count})
+                    الكل (${products.length})
                 </button>
             `;
-        });
 
-        tabsBar.innerHTML = html;
+            categories.forEach(cat => {
+                const count = products.filter(p => p.category === cat).length;
+                const activeClass = selectedCategory === cat ? "active" : "";
+                const safeAttr = escapeHtml(cat);
+                html += `
+                    <button
+                        type="button"
+                        class="category-tab-btn ${activeClass}"
+                        data-category="${safeAttr}"
+                        onclick="selectCategoryFilterByIndex(decodeURIComponent('${encodeURIComponent(cat)}'))"
+                    >
+                        ${safeAttr} (${count})
+                    </button>
+                `;
+            });
+
+            tabsBar.innerHTML = html;
+        }
+
+        if (quickBar) {
+            let quickHtml = `<button type="button" class="quick-cat-chip ${selectedCategory === "ALL" ? "active" : ""}" onclick="selectCategoryFilter('ALL')">☰ جميع الأقسام</button>`;
+            categories.forEach(cat => {
+                const safeAttr = escapeHtml(cat);
+                const actCls = selectedCategory === cat ? "active" : "";
+                quickHtml += `<button type="button" class="quick-cat-chip ${actCls}" onclick="selectCategoryFilterByIndex(decodeURIComponent('${encodeURIComponent(cat)}'))">${safeAttr}</button>`;
+            });
+            quickBar.innerHTML = quickHtml;
+        }
     }
 
     function escapeHtml(str) {
@@ -2012,12 +2373,13 @@
 
     function buildProductCardHtml(product) {
         const isAvail = Boolean(product._isAvailable);
+        const safeId = escapeHtml(product.id);
+        const jsId = escapeJsSingleQuote(product.id);
         const safeName = escapeHtml(product.name);
         const branchText = product.branch ? ` • ${product.branch}` : "";
         const safeCat = escapeHtml(`${product.category}${branchText}`);
         const safeImg = escapeHtml(product.image);
-        const jsName = escapeJsSingleQuote(product.name);
-        const jsCat = escapeJsSingleQuote(product.category);
+        const qtyVal = getSelectedProductQty(product.id);
 
         const statusBadgeHtml = isAvail
             ? `<span class="availability-tag available">✅ متوفر</span>`
@@ -2046,11 +2408,16 @@
                     </div>
                 </div>
                 <div class="product-footer">
+                    <div class="card-qty-stepper">
+                        <button type="button" onclick="changeCardQty('${jsId}', -1)" ${isAvail ? "" : "disabled"}>-</button>
+                        <input type="number" min="1" value="${qtyVal}" data-qty-input="${safeId}" onchange="setSelectedProductQty('${jsId}', this.value, this)" ${isAvail ? "" : "disabled"}>
+                        <button type="button" onclick="changeCardQty('${jsId}', 1)" ${isAvail ? "" : "disabled"}>+</button>
+                    </div>
                     <button
                         type="button"
                         class="btn-add-cart"
                         ${isAvail ? "" : "disabled"}
-                        onclick="addToCart('${jsName}', ${product.price}, '${jsCat}')"
+                        onclick="addProductWithSelectedQty('${jsId}')"
                     >
                         ${isAvail ? "🛒 أضف إلى السلة" : "غير متوفر حالياً"}
                     </button>
@@ -2320,25 +2687,40 @@
         renderCartDrawer();
     }
 
-    window.addToCart = function addToCart(name, price, category) {
+    window.addToCart = function addToCart(name, price, category, qtyToAdd = 1) {
         const cleanName = String(name || "").trim();
         const unitPrice = Number(price) || 0;
+        const safeQty = Math.max(1, parseInt(qtyToAdd, 10) || 1);
         if (!cleanName) return;
 
         const existing = cartItems.find(item => item.name === cleanName && item.category !== "طلب خاص");
         if (existing) {
-            existing.qty += 1;
+            existing.qty = (Number(existing.qty) || 1) + safeQty;
         } else {
             cartItems.push({
                 name: cleanName,
                 price: unitPrice,
                 category: category || "عام",
-                qty: 1
+                qty: safeQty
             });
         }
 
         saveCartToStorage();
-        showToast(`تمت إضافة "${cleanName}" إلى السلة 🛒`);
+        showToast(`تمت إضافة "${cleanName}" (×${safeQty}) إلى السلة 🛒`);
+    };
+
+    window.addProductWithSelectedQty = function addProductWithSelectedQty(productId, customQty = null) {
+        const prod = window.allProducts.find(p => String(p.id) === String(productId));
+        if (!prod) return;
+        if (!prod._isAvailable) {
+            alert("هذا المنتج غير متوفر حالياً.");
+            return;
+        }
+        const qty = customQty !== null
+            ? Math.max(1, parseInt(customQty, 10) || 1)
+            : getSelectedProductQty(productId);
+        window.addToCart(prod.name, prod.price, prod.category, qty);
+        setSelectedProductQty(productId, 1);
     };
 
     window.changeCartItemQty = function changeCartItemQty(index, delta) {
@@ -2359,24 +2741,33 @@
         saveCartToStorage();
     };
 
-    function renderCartDrawer() {
-        const countPill = document.getElementById("cartCountPill");
-        const listEl = document.getElementById("cartItemsList");
+    window.recalculateCartTotals = function recalculateCartTotals() {
         const subtotalEl = document.getElementById("cartSubtotalAmount");
         const zoneLblEl = document.getElementById("summaryZoneLabel");
         const deliveryFeeEl = document.getElementById("cartDeliveryFeeAmount");
+        const speedLblEl = document.getElementById("summarySpeedLabel");
         const totalEl = document.getElementById("cartTotalAmount");
 
-        const totalQty = cartItems.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
         const subtotalPrice = cartItems.reduce((acc, item) => acc + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
-        const deliveryFee = getDeliveryFee();
+        const speedInfo = getSelectedDeliverySpeedPayload();
+        const deliveryFee = getDeliveryFee() + (Number(speedInfo.deliverySpeedExtraFee) || 0);
         const grandTotal = subtotalPrice + deliveryFee;
 
-        if (countPill) countPill.textContent = String(totalQty);
         if (subtotalEl) subtotalEl.textContent = `${subtotalPrice} جنيه`;
         if (zoneLblEl) zoneLblEl.textContent = getDeliveryLabel();
         if (deliveryFeeEl) deliveryFeeEl.textContent = `${deliveryFee} جنيه`;
+        if (speedLblEl) speedLblEl.textContent = speedInfo.deliverySpeedLabel;
         if (totalEl) totalEl.textContent = `${grandTotal} جنيه`;
+    };
+
+    function renderCartDrawer() {
+        const countPill = document.getElementById("cartCountPill");
+        const listEl = document.getElementById("cartItemsList");
+
+        const totalQty = cartItems.reduce((acc, item) => acc + (Number(item.qty) || 1), 0);
+        if (countPill) countPill.textContent = String(totalQty);
+
+        window.recalculateCartTotals();
 
         if (!listEl) return;
 
@@ -2420,6 +2811,7 @@
             `العميل: ${orderObj.customerName || "غير محدد"}`,
             `الهاتف: ${orderObj.customerPhone || "غير محدد"}`,
             `نطاق التوصيل: ${orderObj.deliveryZone || getDeliveryLabel()} (${orderObj.deliveryFee ?? getDeliveryFee()} ج.م)`,
+            `⏱️ نوع التوصيل: ${orderObj.deliverySpeedLabel || getSelectedDeliverySpeedPayload().deliverySpeedLabel}`,
             orderObj.customerAddress ? `العنوان: ${orderObj.customerAddress}` : "",
             `الدفع: ${orderObj.paymentMethod || "الدفع عند الاستلام"}`,
             `\n*الأصناف:*\n${itemsLines}`,
@@ -2435,6 +2827,8 @@
     };
 
     window.sendCurrentOrderToWhatsApp = function sendCurrentOrderToWhatsApp() {
+        if (!validateDeliverySpeedSelection()) return;
+
         const customerName = (document.getElementById("customerNameInput")?.value || "").trim();
         const customerPhone = (document.getElementById("customerPhoneInput")?.value || "").trim();
         const customerAddress = (document.getElementById("customerAddressInput")?.value || "").trim();
@@ -2443,8 +2837,9 @@
         const rawNotes = (document.getElementById("orderNotesInput")?.value || "").trim();
         const notes = [rawNotes, specialDraft ? `طلب خاص: ${specialDraft}` : ""].filter(Boolean).join(" | ");
 
+        const speedInfo = getSelectedDeliverySpeedPayload();
         const subtotal = cartItems.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
-        const deliveryFee = getDeliveryFee();
+        const deliveryFee = getDeliveryFee() + (Number(speedInfo.deliverySpeedExtraFee) || 0);
 
         const draftOrder = {
             customerName,
@@ -2452,6 +2847,10 @@
             customerAddress,
             deliveryZone: getDeliveryLabel(),
             deliveryFee,
+            deliverySpeedCode: speedInfo.deliverySpeedCode,
+            deliverySpeedLabel: speedInfo.deliverySpeedLabel,
+            scheduledDate: speedInfo.scheduledDate,
+            scheduledTime: speedInfo.scheduledTime,
             paymentMethod,
             notes,
             total: subtotal + deliveryFee,
@@ -2467,6 +2866,8 @@
     };
 
     window.openCartDrawer = function openCartDrawer() {
+        initDeliverySpeedDefaults();
+        window.recalculateCartTotals();
         const backdrop = document.getElementById("cartDrawerBackdrop");
         if (backdrop) backdrop.classList.add("open");
     };
@@ -2484,6 +2885,8 @@
 
     window.submitCustomerOrder = async function submitCustomerOrder(event) {
         event.preventDefault();
+        if (!validateDeliverySpeedSelection()) return;
+
         const specialDraft = (document.getElementById("specialRequestText")?.value || "").trim();
         const notesField = document.getElementById("orderNotesInput");
         const rawNotes = (notesField?.value || "").trim();
@@ -2504,7 +2907,8 @@
         }
 
         const deliveryZone = getDeliveryLabel();
-        const deliveryFee = getDeliveryFee();
+        const speedInfo = getSelectedDeliverySpeedPayload();
+        const deliveryFee = getDeliveryFee() + (Number(speedInfo.deliverySpeedExtraFee) || 0);
 
         const combinedNotes = [
             rawNotes,
@@ -2532,6 +2936,10 @@
             customerAddress,
             deliveryZone,
             deliveryFee,
+            deliverySpeedCode: speedInfo.deliverySpeedCode,
+            deliverySpeedLabel: speedInfo.deliverySpeedLabel,
+            scheduledDate: speedInfo.scheduledDate,
+            scheduledTime: speedInfo.scheduledTime,
             paymentMethod,
             notes: combinedNotes,
             captainRating,
@@ -2610,9 +3018,10 @@
             if (specialEl) specialEl.value = "";
             const formEl = document.getElementById("orderCheckoutForm");
             if (formEl) formEl.reset();
+            selectDeliverySpeedOption("instant_45");
             syncDeliveryUi();
             window.closeCartDrawer();
-            alert(`✅ تم إرسال طلبك (${deliveryZone} - توصيل ${deliveryFee} ج.م) بنجاح! رقم الطلب: ${newOrder.orderId}`);
+            alert(`✅ تم إرسال طلبك (${deliveryZone} • ${speedInfo.deliverySpeedLabel} - توصيل ${deliveryFee} ج.م) بنجاح! رقم الطلب: ${newOrder.orderId}`);
         } catch (_) {
             if (syncChannel) {
                 try {
@@ -2623,6 +3032,7 @@
             saveCartToStorage();
             const formEl = document.getElementById("orderCheckoutForm");
             if (formEl) formEl.reset();
+            selectDeliverySpeedOption("instant_45");
             syncDeliveryUi();
             window.closeCartDrawer();
             alert("✅ تم حفظ طلبك محلياً وسيتم مزامنته، كما يمكنك متابعته في لوحة الإدارة.");
@@ -2660,6 +3070,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
         populateOutsideAreaDropdowns();
+        initDeliverySpeedDefaults();
         try {
             const savedDel = JSON.parse(localStorage.getItem(DELIVERY_STATE_KEY) || "{}");
             if (savedDel.mode === "INSIDE" || savedDel.mode === "OUTSIDE") {
@@ -2691,16 +3102,6 @@
         }
     }, 25000);
 })();
-const STORE_SYNC_CHANNEL_NAME = "gahiz_store_live_sync";
-const STORE_CACHE_KEY = "gahiz_lightning_cache";
-const STORE_OFFERS_KEY = "gahiz_offers_v1";
-const STORE_ADS_KEY = "gahiz_ads_v1";
-const STORE_CATEGORIES_KEY = "gahiz_categories_v1";
-const STORE_BRANCHES_KEY = "gahiz_branches_v1";
-
-const storeSyncChannel = typeof BroadcastChannel !== "undefined"
-    ? new BroadcastChannel(STORE_SYNC_CHANNEL_NAME)
-    : null;
 
 function readStoreSyncPayload() {
     let cached = {};
@@ -2772,36 +3173,10 @@ function readStoreSyncPayload() {
 }
 
 function applyIncomingAdminUpdatesToStore() {
-    const { prods, cats, branches, offers, ads } = readStoreSyncPayload();
-
-    if (Array.isArray(prods) && typeof products !== "undefined") {
-        products = prods;
+    const { prods } = readStoreSyncPayload();
+    if (Array.isArray(prods) && typeof window.renderAccordionStore === "function") {
+        window.renderAccordionStore(prods);
     }
-    if (Array.isArray(cats) && typeof categories !== "undefined") {
-        categories = cats;
-    }
-    if (Array.isArray(branches) && typeof branchesList !== "undefined") {
-        branchesList = branches;
-    }
-    if (Array.isArray(offers) && typeof offersList !== "undefined") {
-        offersList = offers;
-    }
-    if (Array.isArray(ads) && typeof adsList !== "undefined") {
-        adsList = ads;
-    }
-
-    // استدعاء دوال العرض المتوفرة في صفحة العملاء تلقائياً
-    if (typeof renderCategories === "function") renderCategories();
-    if (typeof renderCategoryTabs === "function") renderCategoryTabs();
-    if (typeof renderBranches === "function") renderBranches();
-    if (typeof renderBranchFilter === "function") renderBranchFilter();
-    if (typeof renderProducts === "function") renderProducts();
-    if (typeof renderStoreProducts === "function") renderStoreProducts();
-    if (typeof renderOffers === "function") renderOffers();
-    if (typeof renderOffersScreen === "function") renderOffersScreen();
-    if (typeof renderAds === "function") renderAds();
-    if (typeof renderBannerAds === "function") renderBannerAds();
-    if (typeof renderTickerAds === "function") renderTickerAds();
 }
 
 let storeSyncDebounceTimer = null;
@@ -2844,168 +3219,6 @@ window.addEventListener("storage", (ev) => {
     if (watchedKeys.includes(ev.key)) {
         scheduleStoreLiveRefresh();
     }
-});
-
-window.addEventListener("DOMContentLoaded", () => {
-    scheduleStoreLiveRefresh();
-});
-const selectedQtyMap = new Map();
-
-function getSelectedProductQty(productId) {
-    const key = String(productId);
-    const val = selectedQtyMap.get(key);
-    return Number.isFinite(val) && val >= 1 ? val : 1;
-}
-
-function setSelectedProductQty(productId, nextQty, inputEl = null) {
-    const key = String(productId);
-    const safeQty = Math.max(1, parseInt(nextQty, 10) || 1);
-    selectedQtyMap.set(key, safeQty);
-    if (inputEl) {
-        inputEl.value = String(safeQty);
-    } else {
-        const targetInput = document.querySelector(`[data-qty-input="${CSS.escape(key)}"]`);
-        if (targetInput) targetInput.value = String(safeQty);
-    }
-    return safeQty;
-}
-
-function changeCardQty(productId, delta) {
-    const current = getSelectedProductQty(productId);
-    setSelectedProductQty(productId, current + delta);
-}
-
-function addProductWithSelectedQty(productId, customQty = null) {
-    const prod = (typeof products !== "undefined" ? products : []).find(
-        p => String(p.id) === String(productId)
-    );
-    if (!prod) return;
-
-    const isOut = Boolean(prod.outOfStock) || Number(prod.stock) === 0;
-    if (isOut) {
-        alert("هذا المنتج غير متوفر حالياً.");
-        return;
-    }
-
-    const qtyToAdd = customQty !== null
-        ? Math.max(1, parseInt(customQty, 10) || 1)
-        : getSelectedProductQty(productId);
-
-    if (typeof addToCart === "function") {
-        addToCart(prod.id, qtyToAdd);
-    } else if (typeof cart !== "undefined" && Array.isArray(cart)) {
-        const existing = cart.find(item => String(item.id) === String(prod.id));
-        if (existing) {
-            existing.qty = (Number(existing.qty) || 1) + qtyToAdd;
-        } else {
-            cart.push({ ...prod, qty: qtyToAdd });
-        }
-        if (typeof renderCart === "function") renderCart();
-        if (typeof saveCart === "function") saveCart();
-    }
-
-    setSelectedProductQty(productId, 1);
-}
-const DELIVERY_SPEED_OPTIONS = {
-    instant_45: {
-        code: "instant_45",
-        label: "توصيل فوري 45 دقيقة",
-        extraFee: 0 // يمكنك تعديل الرسوم الإضافية هنا إن رغبت (مثلاً 10)
-    },
-    fast_120: {
-        code: "fast_120",
-        label: "توصيل سريع 120 دقيقة",
-        extraFee: 0
-    },
-    scheduled: {
-        code: "scheduled",
-        label: "توصيل بموعد",
-        extraFee: 0
-    }
-};
-
-let currentDeliverySpeedCode = "instant_45";
-
-function initDeliverySpeedDefaults() {
-    const dateInput = document.getElementById("scheduledDeliveryDate");
-    const timeInput = document.getElementById("scheduledDeliveryTime");
-    if (dateInput && !dateInput.value) {
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, "0");
-        const dd = String(today.getDate()).padStart(2, "0");
-        dateInput.min = `${yyyy}-${mm}-${dd}`;
-        dateInput.value = `${yyyy}-${mm}-${dd}`;
-    }
-    if (timeInput && !timeInput.value) {
-        timeInput.value = "18:00";
-    }
-    updateDeliverySpeedSummary();
-}
-
-function selectDeliverySpeedOption(code) {
-    if (!DELIVERY_SPEED_OPTIONS[code]) return;
-    currentDeliverySpeedCode = code;
-
-    document.querySelectorAll(".delivery-speed-card").forEach(card => {
-        const isMatch = card.getAttribute("data-speed") === code;
-        card.classList.toggle("active", isMatch);
-        const radio = card.querySelector('input[type="radio"]');
-        if (radio) radio.checked = isMatch;
-    });
-
-    const schedBox = document.getElementById("scheduledDeliveryFields");
-    if (schedBox) {
-        schedBox.classList.toggle("visible", code === "scheduled");
-    }
-
-    updateDeliverySpeedSummary();
-
-    if (typeof updateCartTotal === "function") updateCartTotal();
-    if (typeof renderCart === "function") renderCart();
-}
-
-function getSelectedDeliverySpeedPayload() {
-    const opt = DELIVERY_SPEED_OPTIONS[currentDeliverySpeedCode] || DELIVERY_SPEED_OPTIONS.instant_45;
-    const schedDate = (document.getElementById("scheduledDeliveryDate")?.value || "").trim();
-    const schedTime = (document.getElementById("scheduledDeliveryTime")?.value || "").trim();
-
-    let displayText = opt.label;
-    if (opt.code === "scheduled") {
-        const whenParts = [schedDate, schedTime].filter(Boolean).join(" الساعة ");
-        displayText = whenParts ? `${opt.label} (${whenParts})` : opt.label;
-    }
-
-    return {
-        deliverySpeedCode: opt.code,
-        deliverySpeedLabel: displayText,
-        deliverySpeedExtraFee: Number(opt.extraFee) || 0,
-        scheduledDate: opt.code === "scheduled" ? schedDate : "",
-        scheduledTime: opt.code === "scheduled" ? schedTime : ""
-    };
-}
-
-function validateDeliverySpeedSelection() {
-    if (currentDeliverySpeedCode === "scheduled") {
-        const schedDate = (document.getElementById("scheduledDeliveryDate")?.value || "").trim();
-        const schedTime = (document.getElementById("scheduledDeliveryTime")?.value || "").trim();
-        if (!schedDate || !schedTime) {
-            alert("يرجى تحديد تاريخ وساعة التوصيل عند اختيار (توصيل بموعد).");
-            return false;
-        }
-    }
-    return true;
-}
-
-function updateDeliverySpeedSummary() {
-    const summaryEl = document.getElementById("deliverySpeedSummaryNote");
-    if (!summaryEl) return;
-    const info = getSelectedDeliverySpeedPayload();
-    summaryEl.textContent = `الاختيار الحالي: ${info.deliverySpeedLabel}`;
-}
-
-window.addEventListener("DOMContentLoaded", () => {
-    initDeliverySpeedDefaults();
 });
 </script>
 </body>
