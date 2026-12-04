@@ -106,6 +106,43 @@
             font-weight: 700;
         }
 
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .analytics-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--bg-soft);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .analytics-card h4 {
+            color: var(--accent-blue);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .analytics-list {
+            list-style: none;
+            font-size: 13px;
+        }
+
+        .analytics-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .analytics-list li:last-child {
+            border-bottom: none;
+        }
+
         .nav-tabs {
             display: flex;
             gap: 8px;
@@ -330,7 +367,8 @@
             border-top: 1px solid #1e293b;
         }
 
-        .order-controls-bar select {
+        .order-controls-bar select,
+        .order-controls-bar input {
             width: auto;
             min-width: 165px;
             margin-bottom: 0;
@@ -558,12 +596,36 @@
         <button type="button" class="nav-tab-btn active" data-tab="orders" onclick="switchAdminTab('orders')">📥 الطلبات والمراحل</button>
         <button type="button" class="nav-tab-btn" data-tab="products" onclick="switchAdminTab('products')">📦 الأقسام والفروع والمنتجات</button>
         <button type="button" class="nav-tab-btn" data-tab="offers" onclick="switchAdminTab('offers')">🎁 شاشة العروض</button>
+        <button type="button" class="nav-tab-btn" data-tab="promos" onclick="switchAdminTab('promos')">🎟️ الكوبونات والباقات</button>
         <button type="button" class="nav-tab-btn" data-tab="ads" onclick="switchAdminTab('ads')">📢 الإعلانات</button>
         <button type="button" class="nav-tab-btn" data-tab="captains" onclick="switchAdminTab('captains')">🛵 كباتن التوصيل والتتبع</button>
         <button type="button" class="nav-tab-btn" data-tab="settings" onclick="switchAdminTab('settings')">⚡ إعدادات المزامنة وواتساب</button>
     </div>
 
     <div id="tab-orders" class="tab-panel active">
+        <div class="analytics-grid" id="orderAnalyticsGrid">
+            <div class="analytics-card">
+                <h4>📍 أكثر المناطق طلباً</h4>
+                <ul class="analytics-list" id="topZonesAnalyticsList">
+                    <li><span>لا توجد بيانات بعد</span><span>0</span></li>
+                </ul>
+            </div>
+            <div class="analytics-card">
+                <h4>🔥 أكثر الأصناف مبيعاً</h4>
+                <ul class="analytics-list" id="topItemsAnalyticsList">
+                    <li><span>لا توجد بيانات بعد</span><span>0</span></li>
+                </ul>
+            </div>
+            <div class="analytics-card">
+                <h4>⚡ المبيعات حسب سرعة التوصيل</h4>
+                <ul class="analytics-list" id="speedAnalyticsList">
+                    <li><span>توصيل فوري 45 دقيقة</span><span>0 ج.م</span></li>
+                    <li><span>توصيل سريع 120 دقيقة</span><span>0 ج.م</span></li>
+                    <li><span>توصيل بموعد</span><span>0 ج.م</span></li>
+                </ul>
+            </div>
+        </div>
+
         <div class="orders-header">
             <h3 class="section-title" style="margin:0;">📥 الطلبات الواردة ومؤقتات المراحل</h3>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -784,6 +846,114 @@
         </div>
     </div>
 
+    <div id="tab-promos" class="tab-panel">
+        <div class="section-box">
+            <h3 class="section-title">🎟️ إضافة أو تعديل كود خصم</h3>
+            <input type="hidden" id="couponEditCode">
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="couponCodeInput">كود الخصم *</label>
+                    <input type="text" id="couponCodeInput" placeholder="مثال: GAHIZ10 أو BALTIM20">
+                </div>
+                <div>
+                    <label class="field-label" for="couponTypeSelect">نوع الخصم</label>
+                    <select id="couponTypeSelect">
+                        <option value="percent">نسبة مئوية (%)</option>
+                        <option value="fixed">مبلغ ثابت (ج.م)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="couponValueInput">قيمة الخصم *</label>
+                    <input type="number" id="couponValueInput" step="0.01" min="0" placeholder="10">
+                </div>
+            </div>
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="couponMinOrderInput">الحد الأدنى للطلب (ج.م)</label>
+                    <input type="number" id="couponMinOrderInput" step="0.01" min="0" placeholder="0">
+                </div>
+                <div>
+                    <label class="field-label" for="couponActiveSelect">الحالة</label>
+                    <select id="couponActiveSelect">
+                        <option value="true">نشط</option>
+                        <option value="false">متوقف</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="couponNoteInput">ملاحظة الكوبون</label>
+                    <input type="text" id="couponNoteInput" placeholder="مثال: خصم ترحيبي لعملاء بلطيم">
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn" style="flex:1;" onclick="saveCouponItem()">💾 حفظ كود الخصم</button>
+                <button type="button" class="btn-sm btn-slate" style="padding:10px 16px;" onclick="resetCouponForm()">تفريغ الحقول</button>
+            </div>
+        </div>
+
+        <h3 class="section-title">📋 أكواد الخصم المسجلة</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الكود</th>
+                        <th>النوع</th>
+                        <th>القيمة</th>
+                        <th>الحد الأدنى</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="adminCouponsTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="section-box">
+            <h3 class="section-title">📦 إضافة أو تعديل باقة جاهز</h3>
+            <input type="hidden" id="bundleEditId">
+            <div class="form-grid-3">
+                <div>
+                    <label class="field-label" for="bundleNameInput">اسم الباقة *</label>
+                    <input type="text" id="bundleNameInput" placeholder="مثال: باقة الأسرة اليومية">
+                </div>
+                <div>
+                    <label class="field-label" for="bundlePriceInput">سعر الباقة (ج.م) *</label>
+                    <input type="number" id="bundlePriceInput" step="0.01" min="0" placeholder="120">
+                </div>
+                <div>
+                    <label class="field-label" for="bundleActiveSelect">الحالة</label>
+                    <select id="bundleActiveSelect">
+                        <option value="true">نشطة</option>
+                        <option value="false">متوقفة</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="field-label" for="bundleDescInput">محتويات ومزايا الباقة</label>
+                <input type="text" id="bundleDescInput" placeholder="مثال: يشمل توصيل سريع + أصناف مختارة من المخبوزات والفطار">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn" style="flex:1;" onclick="saveBundleItem()">💾 حفظ الباقة</button>
+                <button type="button" class="btn-sm btn-slate" style="padding:10px 16px;" onclick="resetBundleForm()">تفريغ الحقول</button>
+            </div>
+        </div>
+
+        <h3 class="section-title">🎁 الباقات المتاحة</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الباقة</th>
+                        <th>التفاصيل</th>
+                        <th>السعر</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="adminBundlesTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
     <div id="tab-ads" class="tab-panel">
         <div class="section-box">
             <h3 class="section-title">📢 إضافة أو تعديل إعلان ترويجي</h3>
@@ -953,6 +1123,8 @@
     const CAPTAINS_STORAGE_KEY = "gahiz_captains_v1";
     const OFFERS_STORAGE_KEY = "gahiz_offers_v1";
     const ADS_STORAGE_KEY = "gahiz_ads_v1";
+    const COUPONS_STORAGE_KEY = "gahiz_coupons_v1";
+    const BUNDLES_STORAGE_KEY = "gahiz_bundles_v1";
     const CATEGORIES_STORAGE_KEY = "gahiz_categories_v1";
     const BRANCHES_STORAGE_KEY = "gahiz_branches_v1";
     const ADMIN_SETTINGS_KEY = "gahiz_admin_settings_v1";
@@ -1046,6 +1218,27 @@
         }
     ];
 
+    const DEFAULT_COUPONS = [
+        {
+            code: "GAHIZ10",
+            type: "percent",
+            value: 10,
+            minOrder: 50,
+            active: true,
+            note: "خصم 10% على الطلبات فوق 50 ج.م"
+        }
+    ];
+
+    const DEFAULT_BUNDLES = [
+        {
+            id: "bnd_1",
+            name: "باقة إفطار وفطار بلطيم",
+            description: "مخبوزات طازجة + فول وطعمية + توصيل سريع",
+            price: 75,
+            active: true
+        }
+    ];
+
     const adminChannel = typeof BroadcastChannel !== "undefined"
         ? new BroadcastChannel(ADMIN_CHANNEL_NAME)
         : null;
@@ -1055,6 +1248,8 @@
     let branchesList = [];
     let offersList = [];
     let adsList = [];
+    let couponsList = [];
+    let bundlesList = [];
     let ordersList = [];
     let captainsList = [];
     let cloudSnapshot = {};
@@ -1132,6 +1327,11 @@
         });
         if (tabName === "products") {
             refreshCategoryAndBranchUI();
+        } else if (tabName === "orders") {
+            renderOrderAnalytics();
+        } else if (tabName === "promos") {
+            renderAdminCoupons();
+            renderAdminBundles();
         }
     }
 
@@ -1245,6 +1445,69 @@
         if (offersEl) offersEl.textContent = String(activeOffersCount);
         if (adsEl) adsEl.textContent = String(activeAdsCount);
         if (capsEl) capsEl.textContent = String(captainsList.length);
+    }
+
+    function renderOrderAnalytics() {
+        const zonesListEl = document.getElementById("topZonesAnalyticsList");
+        const itemsListEl = document.getElementById("topItemsAnalyticsList");
+        const speedListEl = document.getElementById("speedAnalyticsList");
+        if (!zonesListEl || !itemsListEl || !speedListEl) return;
+
+        const zoneCounts = {};
+        const itemCounts = {};
+        const speedTotals = {
+            "45": 0,
+            "120": 0,
+            "scheduled": 0
+        };
+
+        ordersList.forEach(order => {
+            const zoneLabel = String(order.deliveryZone || order.customerAddress || "بلطيم").trim() || "بلطيم";
+            zoneCounts[zoneLabel] = (zoneCounts[zoneLabel] || 0) + 1;
+
+            const totalOrder = Number(order.total) || 0;
+            const speedMode = String(order.deliverySpeed || order.deliveryMode || "").toLowerCase();
+            const zoneText = zoneLabel.toLowerCase();
+            if (speedMode.includes("45") || zoneText.includes("45") || zoneText.includes("فوري")) {
+                speedTotals["45"] += totalOrder;
+            } else if (speedMode.includes("120") || speedMode.includes("موعد") || speedMode.includes("sched") || zoneText.includes("موعد")) {
+                if (speedMode.includes("موعد") || speedMode.includes("sched") || zoneText.includes("موعد")) {
+                    speedTotals["scheduled"] += totalOrder;
+                } else {
+                    speedTotals["120"] += totalOrder;
+                }
+            } else {
+                speedTotals["120"] += totalOrder;
+            }
+
+            if (Array.isArray(order.items)) {
+                order.items.forEach(item => {
+                    const itemName = String(item.name || "صنف").trim() || "صنف";
+                    const qty = Number(item.qty) > 0 ? Number(item.qty) : 1;
+                    itemCounts[itemName] = (itemCounts[itemName] || 0) + qty;
+                });
+            }
+        });
+
+        const topZones = Object.entries(zoneCounts)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 4);
+        zonesListEl.innerHTML = topZones.length > 0
+            ? topZones.map(([z, cnt]) => `<li><span>${escapeHtml(z)}</span><strong style="color:#fb923c;">${cnt} طلب</strong></li>`).join("")
+            : `<li><span>لا توجد بيانات بعد</span><span>0</span></li>`;
+
+        const topItems = Object.entries(itemCounts)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 4);
+        itemsListEl.innerHTML = topItems.length > 0
+            ? topItems.map(([name, cnt]) => `<li><span>${escapeHtml(name)}</span><strong style="color:#34d399;">×${cnt}</strong></li>`).join("")
+            : `<li><span>لا توجد بيانات بعد</span><span>0</span></li>`;
+
+        speedListEl.innerHTML = `
+            <li><span>توصيل فوري 45 دقيقة</span><strong style="color:#38bdf8;">${speedTotals["45"]} ج.م</strong></li>
+            <li><span>توصيل سريع 120 دقيقة</span><strong style="color:#fbbf24;">${speedTotals["120"]} ج.م</strong></li>
+            <li><span>توصيل بموعد</span><strong style="color:#a78bfa;">${speedTotals["scheduled"]} ج.م</strong></li>
+        `;
     }
 
     function getAllCategories() {
@@ -1474,29 +1737,49 @@
         return base;
     }
 
+    function mergeCouponsWithDefaults(currentCoupons) {
+        const base = Array.isArray(currentCoupons) ? [...currentCoupons] : [];
+        if (base.length === 0) return DEFAULT_COUPONS.map(c => ({ ...c }));
+        return base;
+    }
+
+    function mergeBundlesWithDefaults(currentBundles) {
+        const base = Array.isArray(currentBundles) ? [...currentBundles] : [];
+        if (base.length === 0) return DEFAULT_BUNDLES.map(b => ({ ...b }));
+        return base;
+    }
+
     async function restoreDefaultCatalogAndSync() {
         products = mergeCatalogWithDefaults(products);
         offersList = mergeOffersWithDefaults(offersList);
         adsList = mergeAdsWithDefaults(adsList);
+        couponsList = mergeCouponsWithDefaults(couponsList);
+        bundlesList = mergeBundlesWithDefaults(bundlesList);
 
         localStorage.setItem("storeProducts", JSON.stringify(products));
         localStorage.setItem(OFFERS_STORAGE_KEY, JSON.stringify(offersList));
         localStorage.setItem(ADS_STORAGE_KEY, JSON.stringify(adsList));
+        localStorage.setItem(COUPONS_STORAGE_KEY, JSON.stringify(couponsList));
+        localStorage.setItem(BUNDLES_STORAGE_KEY, JSON.stringify(bundlesList));
 
         refreshCategoryAndBranchUI();
         renderAdminProducts();
         renderAdminOffers();
         renderAdminAds();
+        renderAdminCoupons();
+        renderAdminBundles();
 
         const synced = await pushSnapshotToCloud({
             products,
             categories: categoriesList,
             branches: branchesList,
             offers: offersList,
-            ads: adsList
+            ads: adsList,
+            coupons: couponsList,
+            bundles: bundlesList
         });
         alert(synced
-            ? "✅ تم استعادة المنتجات والعروض والإعلانات ومزامنتها بنجاح."
+            ? "✅ تم استعادة المنتجات والعروض والباقات والكوبونات والإعلانات ومزامنتها بنجاح."
             : "⚠️ تم استعادة البيانات محلياً."
         );
     }
@@ -1968,6 +2251,234 @@
         updateAdminKpis();
     }
 
+    function loadCouponsFromStorage() {
+        try {
+            const raw = localStorage.getItem(COUPONS_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    couponsList = parsed;
+                    return;
+                }
+            }
+        } catch (_) {}
+        if (Array.isArray(cloudSnapshot.coupons)) {
+            couponsList = cloudSnapshot.coupons;
+        } else {
+            couponsList = DEFAULT_COUPONS.map(c => ({ ...c }));
+        }
+    }
+
+    async function saveCouponsState(syncCloud = true) {
+        try {
+            localStorage.setItem(COUPONS_STORAGE_KEY, JSON.stringify(couponsList));
+        } catch (_) {}
+        renderAdminCoupons();
+        if (syncCloud) {
+            await pushSnapshotToCloud({ coupons: couponsList });
+        }
+    }
+
+    function resetCouponForm() {
+        document.getElementById("couponEditCode").value = "";
+        document.getElementById("couponCodeInput").value = "";
+        document.getElementById("couponTypeSelect").value = "percent";
+        document.getElementById("couponValueInput").value = "";
+        document.getElementById("couponMinOrderInput").value = "";
+        document.getElementById("couponActiveSelect").value = "true";
+        document.getElementById("couponNoteInput").value = "";
+    }
+
+    async function saveCouponItem() {
+        const editCode = (document.getElementById("couponEditCode")?.value || "").trim().toUpperCase();
+        const code = (document.getElementById("couponCodeInput")?.value || "").trim().toUpperCase();
+        const type = document.getElementById("couponTypeSelect")?.value === "fixed" ? "fixed" : "percent";
+        const value = parseFloat(document.getElementById("couponValueInput")?.value);
+        const minOrderRaw = parseFloat(document.getElementById("couponMinOrderInput")?.value);
+        const minOrder = Number.isFinite(minOrderRaw) && minOrderRaw > 0 ? minOrderRaw : 0;
+        const active = document.getElementById("couponActiveSelect")?.value !== "false";
+        const note = (document.getElementById("couponNoteInput")?.value || "").trim();
+
+        if (!code || isNaN(value) || value <= 0) {
+            alert("أدخل كود الخصم وقيمة صحيحة أكبر من صفر.");
+            return;
+        }
+
+        const record = { code, type, value, minOrder, active, note };
+        const existingIdx = couponsList.findIndex(c => String(c.code || "").toUpperCase() === (editCode || code));
+        if (existingIdx !== -1) {
+            couponsList[existingIdx] = record;
+        } else {
+            couponsList.unshift(record);
+        }
+
+        resetCouponForm();
+        await saveCouponsState(true);
+        alert("✅ تم حفظ كود الخصم ومزامنته.");
+    }
+
+    function editCouponItem(code) {
+        const item = couponsList.find(c => String(c.code || "").toUpperCase() === String(code || "").toUpperCase());
+        if (!item) return;
+        document.getElementById("couponEditCode").value = item.code;
+        document.getElementById("couponCodeInput").value = item.code;
+        document.getElementById("couponTypeSelect").value = item.type === "fixed" ? "fixed" : "percent";
+        document.getElementById("couponValueInput").value = item.value ?? 0;
+        document.getElementById("couponMinOrderInput").value = item.minOrder ?? 0;
+        document.getElementById("couponActiveSelect").value = item.active === false ? "false" : "true";
+        document.getElementById("couponNoteInput").value = item.note || "";
+    }
+
+    async function toggleCouponActive(code) {
+        const item = couponsList.find(c => String(c.code || "").toUpperCase() === String(code || "").toUpperCase());
+        if (!item) return;
+        item.active = item.active === false ? true : false;
+        await saveCouponsState(true);
+    }
+
+    async function deleteCouponItem(code) {
+        if (!confirm("هل تريد حذف كود الخصم؟")) return;
+        couponsList = couponsList.filter(c => String(c.code || "").toUpperCase() !== String(code || "").toUpperCase());
+        await saveCouponsState(true);
+    }
+
+    function renderAdminCoupons() {
+        const tbody = document.getElementById("adminCouponsTableBody");
+        if (!tbody) return;
+        if (couponsList.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="color:#94a3b8;">لا توجد أكواد خصم مسجلة حالياً.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = couponsList.map(c => {
+            const isActive = c.active !== false;
+            const valLabel = c.type === "fixed" ? `${c.value} ج.م` : `${c.value}%`;
+            return `
+                <tr>
+                    <td><b>${escapeHtml(c.code)}</b>${c.note ? `<br><span style="font-size:11px; color:#94a3b8;">${escapeHtml(c.note)}</span>` : ""}</td>
+                    <td>${c.type === "fixed" ? "مبلغ ثابت" : "نسبة مئوية"}</td>
+                    <td style="color:#fbbf24; font-weight:800;">${escapeHtml(valLabel)}</td>
+                    <td>${c.minOrder || 0} ج.م</td>
+                    <td style="color:${isActive ? "#34d399" : "#f87171"}; font-weight:800;">${isActive ? "✅ نشط" : "⏸️ متوقف"}</td>
+                    <td>
+                        <button type="button" class="btn-sm btn-amber" onclick="editCouponItem('${escapeHtml(c.code)}')">تعديل</button>
+                        <button type="button" class="btn-sm btn-blue" onclick="toggleCouponActive('${escapeHtml(c.code)}')">${isActive ? "إيقاف" : "تفعيل"}</button>
+                        <button type="button" class="btn-sm btn-red" onclick="deleteCouponItem('${escapeHtml(c.code)}')">حذف</button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    function loadBundlesFromStorage() {
+        try {
+            const raw = localStorage.getItem(BUNDLES_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    bundlesList = parsed;
+                    return;
+                }
+            }
+        } catch (_) {}
+        if (Array.isArray(cloudSnapshot.bundles)) {
+            bundlesList = cloudSnapshot.bundles;
+        } else {
+            bundlesList = DEFAULT_BUNDLES.map(b => ({ ...b }));
+        }
+    }
+
+    async function saveBundlesState(syncCloud = true) {
+        try {
+            localStorage.setItem(BUNDLES_STORAGE_KEY, JSON.stringify(bundlesList));
+        } catch (_) {}
+        renderAdminBundles();
+        if (syncCloud) {
+            await pushSnapshotToCloud({ bundles: bundlesList });
+        }
+    }
+
+    function resetBundleForm() {
+        document.getElementById("bundleEditId").value = "";
+        document.getElementById("bundleNameInput").value = "";
+        document.getElementById("bundlePriceInput").value = "";
+        document.getElementById("bundleActiveSelect").value = "true";
+        document.getElementById("bundleDescInput").value = "";
+    }
+
+    async function saveBundleItem() {
+        const editId = (document.getElementById("bundleEditId")?.value || "").trim();
+        const name = (document.getElementById("bundleNameInput")?.value || "").trim();
+        const price = parseFloat(document.getElementById("bundlePriceInput")?.value);
+        const active = document.getElementById("bundleActiveSelect")?.value !== "false";
+        const description = (document.getElementById("bundleDescInput")?.value || "").trim();
+
+        if (!name || isNaN(price)) {
+            alert("أدخل اسم الباقة وسعرها.");
+            return;
+        }
+
+        if (editId) {
+            const idx = bundlesList.findIndex(b => String(b.id) === editId);
+            if (idx !== -1) {
+                bundlesList[idx] = { ...bundlesList[idx], name, price, active, description };
+            }
+        } else {
+            bundlesList.unshift({ id: "bnd_" + Date.now(), name, price, active, description });
+        }
+
+        resetBundleForm();
+        await saveBundlesState(true);
+        alert("✅ تم حفظ الباقة ومزامنتها.");
+    }
+
+    function editBundleItem(id) {
+        const item = bundlesList.find(b => String(b.id) === String(id));
+        if (!item) return;
+        document.getElementById("bundleEditId").value = item.id;
+        document.getElementById("bundleNameInput").value = item.name || "";
+        document.getElementById("bundlePriceInput").value = item.price ?? 0;
+        document.getElementById("bundleActiveSelect").value = item.active === false ? "false" : "true";
+        document.getElementById("bundleDescInput").value = item.description || "";
+    }
+
+    async function toggleBundleActive(id) {
+        const item = bundlesList.find(b => String(b.id) === String(id));
+        if (!item) return;
+        item.active = item.active === false ? true : false;
+        await saveBundlesState(true);
+    }
+
+    async function deleteBundleItem(id) {
+        if (!confirm("هل تريد حذف هذه الباقة؟")) return;
+        bundlesList = bundlesList.filter(b => String(b.id) !== String(id));
+        await saveBundlesState(true);
+    }
+
+    function renderAdminBundles() {
+        const tbody = document.getElementById("adminBundlesTableBody");
+        if (!tbody) return;
+        if (bundlesList.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="color:#94a3b8;">لا توجد باقات مسجلة حالياً.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = bundlesList.map(b => {
+            const isActive = b.active !== false;
+            return `
+                <tr>
+                    <td><b>${escapeHtml(b.name)}</b></td>
+                    <td style="text-align:right;">${escapeHtml(b.description || "-")}</td>
+                    <td style="color:#34d399; font-weight:800;">${b.price} ج.م</td>
+                    <td style="color:${isActive ? "#34d399" : "#f87171"}; font-weight:800;">${isActive ? "✅ نشطة" : "⏸️ متوقفة"}</td>
+                    <td>
+                        <button type="button" class="btn-sm btn-amber" onclick="editBundleItem('${escapeHtml(b.id)}')">تعديل</button>
+                        <button type="button" class="btn-sm btn-blue" onclick="toggleBundleActive('${escapeHtml(b.id)}')">${isActive ? "إيقاف" : "تفعيل"}</button>
+                        <button type="button" class="btn-sm btn-red" onclick="deleteBundleItem('${escapeHtml(b.id)}')">حذف</button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
     function loadAdsFromStorage() {
         try {
             const raw = localStorage.getItem(ADS_STORAGE_KEY);
@@ -2271,22 +2782,45 @@
     }
 
     async function saveOrdersState(syncCloud = true) {
+        const stamp = Date.now();
         try {
             localStorage.setItem("ready_orders", JSON.stringify(ordersList));
+            localStorage.setItem("gahiz_orders_sync_pulse", String(stamp));
+        } catch (_) {}
+        try {
+            if (adminChannel) {
+                adminChannel.postMessage({ type: "ORDER_STATUS_UPDATED", orders: ordersList, at: stamp });
+            }
         } catch (_) {}
         renderAdminOrders();
         updateAdminKpis();
         if (syncCloud) {
-            await pushSnapshotToCloud({ sales: ordersList, orders: ordersList });
+            await pushSnapshotToCloud({ sales: ordersList, orders: ordersList, ordersUpdatedAt: stamp });
         }
     }
 
     async function updateOrderStage(orderIndex, nextStatus) {
         const order = ordersList[orderIndex];
         if (!order) return;
+        const noteInput = document.getElementById(`orderTrackingNote_${orderIndex}`);
+        const customNote = noteInput ? noteInput.value.trim() : "";
         order.status = nextStatus;
         order.stageStartedAt = new Date().toISOString();
+        order.updatedAt = new Date().toISOString();
+        if (customNote) {
+            order.trackingNote = customNote;
+        }
         await saveOrdersState(true);
+    }
+
+    async function saveOrderTrackingNote(orderIndex) {
+        const order = ordersList[orderIndex];
+        if (!order) return;
+        const noteInput = document.getElementById(`orderTrackingNote_${orderIndex}`);
+        order.trackingNote = noteInput ? noteInput.value.trim() : "";
+        order.updatedAt = new Date().toISOString();
+        await saveOrdersState(true);
+        alert("✅ تم بث رسالة التتبع للعميل في «طلباتي».");
     }
 
     async function assignOrderCaptain(orderIndex, captainId) {
@@ -2296,6 +2830,7 @@
         order.captainId = captainId || "";
         order.captainName = cap ? cap.name : "";
         order.captainPhone = cap ? cap.phone : "";
+        order.updatedAt = new Date().toISOString();
         await saveOrdersState(true);
     }
 
@@ -2318,6 +2853,7 @@
         const message = [
             `📦 *طلب رقم #${order.orderId || order.id || (orderIndex + 1)}*`,
             `الحالة: ${order.status || "جديد"}`,
+            order.trackingNote ? `رسالة التتبع: ${order.trackingNote}` : "",
             `العميل: ${order.customerName || order.name || ""}`,
             `الهاتف: ${order.customerPhone || order.phone || ""}`,
             order.deliveryZone ? `نطاق التوصيل: ${order.deliveryZone} (${order.deliveryFee ?? 0} ج.م)` : "",
@@ -2347,6 +2883,7 @@
         if (visibleOrders.length === 0) {
             container.innerHTML = '<p style="text-align:center; color:#94a3b8; padding: 20px;">لا توجد طلبات مطابقة حالياً</p>';
             updateAdminKpis();
+            renderOrderAnalytics();
             return;
         }
 
@@ -2382,6 +2919,7 @@
                     ${deliveryZone ? `<p style="margin:4px 0; color:#fb923c;"><strong>🚚 نطاق التوصيل:</strong> ${escapeHtml(deliveryZone)} (${order.deliveryFee ?? 0} ج.م)</p>` : ""}
                     ${address ? `<p style="margin:4px 0;"><strong>📍 العنوان:</strong> ${escapeHtml(address)}</p>` : ""}
                     ${order.notes ? `<p style="margin:4px 0; color:#93c5fd;"><strong>✍️ ملاحظات / طلب خاص:</strong> ${escapeHtml(order.notes)}</p>` : ""}
+                    ${order.trackingNote ? `<p style="margin:4px 0; color:#34d399;"><strong>📡 رسالة التتبع للعميل:</strong> ${escapeHtml(order.trackingNote)}</p>` : ""}
                     ${payMethod ? `<p style="margin:4px 0;"><strong>💳 الدفع:</strong> ${escapeHtml(payMethod)}</p>` : ""}
                     ${order.captainName ? `<p style="margin:4px 0; color:#fbbf24;"><strong>🛵 الكابتن المعين:</strong> ${escapeHtml(order.captainName)}</p>` : ""}
                     <p style="margin:4px 0;"><strong>💰 الإجمالي:</strong> ${total} جنيه</p>
@@ -2398,6 +2936,9 @@
                         <select onchange="assignOrderCaptain(${originalIndex}, this.value)">
                             ${captainOptionsHtml}
                         </select>
+
+                        <input type="text" id="orderTrackingNote_${originalIndex}" value="${escapeHtml(order.trackingNote || "")}" placeholder="رسالة تتبع تظهر للعميل..." style="min-width:190px;">
+                        <button type="button" class="btn-sm btn-blue" onclick="saveOrderTrackingNote(${originalIndex})">📡 بث التتبع</button>
 
                         <button type="button" class="btn-sm btn-whatsapp" onclick="sendOrderOnWhatsApp(${originalIndex})">
                             💬 إرسال واتساب
@@ -2416,6 +2957,7 @@
         });
 
         updateAdminKpis();
+        renderOrderAnalytics();
     }
 
     function loadAdminSettings() {
@@ -2483,6 +3025,18 @@
                 renderAdminAds();
             }
 
+            if (Array.isArray(latest.coupons)) {
+                couponsList = mergeCouponsWithDefaults(latest.coupons);
+                localStorage.setItem(COUPONS_STORAGE_KEY, JSON.stringify(couponsList));
+                renderAdminCoupons();
+            }
+
+            if (Array.isArray(latest.bundles)) {
+                bundlesList = mergeBundlesWithDefaults(latest.bundles);
+                localStorage.setItem(BUNDLES_STORAGE_KEY, JSON.stringify(bundlesList));
+                renderAdminBundles();
+            }
+
             if (Array.isArray(latest.captains) && latest.captains.length > 0) {
                 captainsList = latest.captains;
                 localStorage.setItem(CAPTAINS_STORAGE_KEY, JSON.stringify(captainsList));
@@ -2503,6 +3057,8 @@
         refreshCategoryAndBranchUI();
         renderAdminOffers();
         renderAdminAds();
+        renderAdminCoupons();
+        renderAdminBundles();
         await loadAdminOrders(showNotice);
         renderCaptainsGrid();
         updateAdminKpis();
@@ -2517,12 +3073,16 @@
     }
 
     window.addEventListener("storage", (ev) => {
-        if (ev.key === "ready_orders" || ev.key === ADMIN_CACHE_KEY || ev.key === CAPTAINS_STORAGE_KEY || ev.key === OFFERS_STORAGE_KEY || ev.key === ADS_STORAGE_KEY || ev.key === CATEGORIES_STORAGE_KEY || ev.key === BRANCHES_STORAGE_KEY) {
+        if (ev.key === "ready_orders" || ev.key === ADMIN_CACHE_KEY || ev.key === CAPTAINS_STORAGE_KEY || ev.key === OFFERS_STORAGE_KEY || ev.key === ADS_STORAGE_KEY || ev.key === COUPONS_STORAGE_KEY || ev.key === BUNDLES_STORAGE_KEY || ev.key === CATEGORIES_STORAGE_KEY || ev.key === BRANCHES_STORAGE_KEY) {
             refreshCategoryAndBranchUI();
             loadOffersFromStorage();
             loadAdsFromStorage();
+            loadCouponsFromStorage();
+            loadBundlesFromStorage();
             renderAdminOffers();
             renderAdminAds();
+            renderAdminCoupons();
+            renderAdminBundles();
             loadAdminOrders(false);
             loadCaptainsFromStorage();
             renderCaptainsGrid();
@@ -2559,12 +3119,18 @@
         offersList = mergeOffersWithDefaults(offersList);
         loadAdsFromStorage();
         adsList = mergeAdsWithDefaults(adsList);
+        loadCouponsFromStorage();
+        couponsList = mergeCouponsWithDefaults(couponsList);
+        loadBundlesFromStorage();
+        bundlesList = mergeBundlesWithDefaults(bundlesList);
 
         refreshCategoryAndBranchUI();
         loadCaptainsFromStorage();
         renderAdminProducts();
         renderAdminOffers();
         renderAdminAds();
+        renderAdminCoupons();
+        renderAdminBundles();
         renderCaptainsGrid();
         updateAddProfitPreview();
         await loadAdminOrders(false);
