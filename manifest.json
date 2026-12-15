@@ -1,34 +1,27 @@
 {
-  "name": "جاهز Store — READY",
+  "name": "جاهز READY | المتجر الرسمي في بلطيم",
   "short_name": "جاهز READY",
-  "description": "متجر وتوصيل متكامل في بلطيم وضواحيها — أقسام متعددة، عروض، طلب خاص، وكابتن جاهز.",
-  "lang": "ar",
-  "dir": "rtl",
-  "start_url": "/?source=pwa",
+  "description": "فول وطعمية، سمكة مشوية، مخبوزات، عطارة، سوبر ماركت وإلكترونيات مع توصيل داخل وخارج بلطيم.",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f4f6f9",
-  "theme_color": "#004e9a",
-  "categories": ["shopping", "food"],
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
