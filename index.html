@@ -3392,12 +3392,6 @@
         window.addEventListener("focus", () => window.syncStoreFromCloudNow(true));
         window.addEventListener("online", () => window.syncStoreFromCloudNow(true));
 
-        if ("serviceWorker" in navigator) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("sw.js").catch(() => {});
-            });
-        }
-
         document.addEventListener("DOMContentLoaded", () => {
             populateOutsideAreaDropdowns();
             initDeliverySpeedDefaults();
@@ -3420,6 +3414,15 @@
             window.syncStoreFromCloudNow(true);
         });
     })();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((reg) => console.log('READY PWA Registered:', reg.scope))
+        .catch((err) => console.error('READY PWA Error:', err));
+    });
+  }
 </script>
 </body>
 </html>
