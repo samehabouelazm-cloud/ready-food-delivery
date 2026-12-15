@@ -1,46 +1,51 @@
-const CACHE_NAME = "gahiz-store-v2";
-const ASSETS = ["/", "/index.html"];
+const CACHE_NAME = "gahiz-ready-pwa-v1";
+const STATIC_ASSETS = [
+  "/",
+  "/index.html",
+  "/manifest.json"
+];
 
 self.addEventListener("install", (event) => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
       )
-    ).then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
+  if (req.method !== "GET") return;
+
   const url = new URL(req.url);
 
-  if (
-    req.method !== "GET" ||
-    url.hostname.includes("api.npoint.io") ||
-    url.pathname.endsWith("/admin.html")
-  ) {
+  // لا نكش طلبات الـ API السحابية لتفادي عرض بيانات قديمة
+  if (url.hostname.includes("npoint.io")) {
     return;
   }
 
-  event.respondWith(
-    fetch(req, { cache: "no-store" })
-      .then((res) => {
-        if (res && res.ok && url.origin === self.location.origin) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => caches.match(req))
-  );
+  // للطلبات الخاصة بالصفحات والملفات المحلية: شبكة أولاً ثم كاش
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(req)
+        .then((networkRes) => {
+          if (networkRes && networkRes.status === 200 && networkRes.type === "basic") {
+            const copy = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return networkRes;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match("/index.html")))
+    );
+  }
 });
