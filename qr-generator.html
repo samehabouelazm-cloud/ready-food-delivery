@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولّد باركود المنتجات | جاهز READY</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #f4f6f9;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        h1 { font-size: 1.25rem; color: #003366; margin-bottom: 6px; }
+        p { font-size: 0.85rem; color: #64748b; margin-bottom: 18px; }
+        label {
+            display: block;
+            text-align: right;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+        input {
+            width: 100%;
+            padding: 11px 13px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            margin-bottom: 14px;
+            outline: none;
+        }
+        input:focus { border-color: #004e9a; }
+        .btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .btn-primary { background: #004e9a; color: #ffffff; }
+        .btn-primary:hover { background: #003366; }
+        .btn-success { background: #16a34a; color: #ffffff; display: none; }
+        .btn-outline { background: #eff6ff; color: #004e9a; border: 1px solid #bfdbfe; display: none; }
+        #qrBox {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 18px auto 12px;
+            padding: 16px;
+            background: #ffffff;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            min-height: 220px;
+        }
+        .url-preview {
+            font-size: 0.78rem;
+            color: #475569;
+            background: #f1f5f9;
+            padding: 8px 10px;
+            border-radius: 8px;
+            word-break: break-all;
+            margin-bottom: 14px;
+            display: none;
+            direction: ltr;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>مولّد باركود جاهز READY</h1>
+    <p>اكتب اسم المنتج لتوليد باركود يفتحه مباشرة في صفحة العملاء</p>
+
+    <label for="baseUrlInput">رابط المتجر الأساسي</label>
+    <input type="url" id="baseUrlInput" value="https://ready-food-delivery-live.vercel.app/">
+
+    <label for="productQueryInput">اسم المنتج أو كلمة البحث</label>
+    <input type="text" id="productQueryInput" placeholder="مثال: فطير مشلتت أو بلطي مشوي" autofocus>
+
+    <button type="button" class="btn btn-primary" onclick="generateProductQR()">توليد الباركود</button>
+
+    <div id="qrBox">
+        <span style="color:#94a3b8; font-size:0.85rem;">سيظهر الباركود هنا</span>
+    </div>
+
+    <div id="urlPreview" class="url-preview"></div>
+
+    <button type="button" id="downloadBtn" class="btn btn-success" onclick="downloadQR()">تحميل الباركود (PNG)</button>
+    <button type="button" id="copyBtn" class="btn btn-outline" onclick="copyProductUrl()">نسخ رابط المنتج</button>
+</div>
+
+<script>
+    let currentGeneratedUrl = "";
+
+    function generateProductQR() {
+        const base = (document.getElementById("baseUrlInput").value || "").trim().replace(/\/+$/, "");
+        const query = (document.getElementById("productQueryInput").value || "").trim();
+        const qrBox = document.getElementById("qrBox");
+        const urlPreview = document.getElementById("urlPreview");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const copyBtn = document.getElementById("copyBtn");
+
+        if (!query) {
+            alert("يرجى كتابة اسم المنتج أولاً.");
+            return;
+        }
+
+        currentGeneratedUrl = `${base}/?q=${encodeURIComponent(query)}`;
+        qrBox.innerHTML = "";
+
+        new QRCode(qrBox, {
+            text: currentGeneratedUrl,
+            width: 220,
+            height: 220,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        urlPreview.textContent = currentGeneratedUrl;
+        urlPreview.style.display = "block";
+        downloadBtn.style.display = "block";
+        copyBtn.style.display = "block";
+    }
+
+    function downloadQR() {
+        const qrBox = document.getElementById("qrBox");
+        const query = (document.getElementById("productQueryInput").value || "product").trim();
+        const img = qrBox.querySelector("img");
+        const canvas = qrBox.querySelector("canvas");
+
+        let dataUrl = "";
+        if (canvas) {
+            dataUrl = canvas.toDataURL("image/png");
+        } else if (img && img.src) {
+            dataUrl = img.src;
+        }
+
+        if (!dataUrl) {
+            alert("لم يتم العثور على صورة الباركود.");
+            return;
+        }
+
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = `qr-${query.replace(/\s+/g, "-")}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function copyProductUrl() {
+        if (!currentGeneratedUrl) return;
+        navigator.clipboard.writeText(currentGeneratedUrl)
+            .then(() => alert("تم نسخ رابط المنتج بنجاح!"))
+            .catch(() => prompt("انسخ الرابط يدوياً:", currentGeneratedUrl));
+    }
+
+    document.getElementById("productQueryInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") generateProductQR();
+    });
+</script>
+
+</body>
+</html>
