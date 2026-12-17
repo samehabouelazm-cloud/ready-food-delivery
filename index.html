@@ -3393,6 +3393,16 @@
         window.addEventListener("online", () => window.syncStoreFromCloudNow(true));
 
         document.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+const directQuery = (urlParams.get("q") || urlParams.get("product") || "").trim();
+if (directQuery) {
+    const searchEl = document.getElementById("storeSearchInput");
+    if (searchEl) {
+        searchEl.value = directQuery;
+        window.handleSearchOrFilterChange();
+        document.getElementById("storeCatalogSection")?.scrollIntoView({ behavior: "smooth" });
+    }
+}
             populateOutsideAreaDropdowns();
             initDeliverySpeedDefaults();
             loadCustomerProfileDraft();
