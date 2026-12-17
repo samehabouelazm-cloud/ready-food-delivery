@@ -2259,6 +2259,22 @@
         let captainRating = 5;
         let isSyncing = false;
 
+        function applyQrQueryFromUrl(shouldScroll = false) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const directQuery = (urlParams.get("q") || urlParams.get("product") || "").trim();
+            if (!directQuery) return false;
+            const searchEl = document.getElementById("storeSearchInput");
+            if (searchEl) {
+                searchEl.value = directQuery;
+                window.handleSearchOrFilterChange();
+                if (shouldScroll) {
+                    document.getElementById("storeCatalogSection")?.scrollIntoView({ behavior: "smooth" });
+                }
+                return true;
+            }
+            return false;
+        }
+
         function readSnapshotFromCache() {
             try {
                 const raw = localStorage.getItem(CACHE_KEY);
@@ -2888,6 +2904,7 @@
             } else {
                 window.renderAccordionStore(mergeWithDefaultProducts(window.allProducts));
             }
+            applyQrQueryFromUrl(false);
             renderCaptainWidget();
             updateMyOrdersBadgeCount();
         };
@@ -3393,16 +3410,6 @@
         window.addEventListener("online", () => window.syncStoreFromCloudNow(true));
 
         document.addEventListener("DOMContentLoaded", () => {
-            const urlParams = new URLSearchParams(window.location.search);
-const directQuery = (urlParams.get("q") || urlParams.get("product") || "").trim();
-if (directQuery) {
-    const searchEl = document.getElementById("storeSearchInput");
-    if (searchEl) {
-        searchEl.value = directQuery;
-        window.handleSearchOrFilterChange();
-        document.getElementById("storeCatalogSection")?.scrollIntoView({ behavior: "smooth" });
-    }
-}
             populateOutsideAreaDropdowns();
             initDeliverySpeedDefaults();
             loadCustomerProfileDraft();
@@ -3421,6 +3428,7 @@ if (directQuery) {
             syncDeliveryUi();
             loadCartFromStorage();
             window.renderAccordionStore(readProductsFromLocalStorage());
+            applyQrQueryFromUrl(true);
             window.syncStoreFromCloudNow(true);
         });
     })();
