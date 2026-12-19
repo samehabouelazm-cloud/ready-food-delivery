@@ -9,12 +9,31 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="جاهز READY">
     <link rel="apple-touch-icon" href="/icon-192.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#16a34a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="جاهز READY">
+    <link rel="apple-touch-icon" href="/icon-192.png">
     <meta name="description" content="جاهز READY - متجر متكامل في بلطيم للأقسام والفروع والمنتجات والعروض والطلب الخاص وكابتن جاهز">
     <title>جاهز READY | المتجر الرسمي في بلطيم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        .btn-pwa-header { display: none; align-items: center; gap: 5px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--brand-primary); background: #eff6ff; color: var(--brand-primary-dark); font-size: 0.82rem; font-weight: 800; cursor: pointer; transition: var(--transition-fast); }
+        .btn-pwa-header.visible { display: inline-flex; }
+        .btn-pwa-header:hover { background: var(--brand-primary); color: #ffffff; }
+
+        .pwa-install-banner { display: none; position: fixed; bottom: 16px; right: 16px; left: 16px; max-width: 460px; margin: 0 auto; background: linear-gradient(135deg, #003366, #004e9a); color: #ffffff; padding: 12px 14px; border-radius: 14px; box-shadow: 0 12px 28px rgba(0, 51, 102, 0.35); z-index: 1400; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid rgba(255, 255, 255, 0.2); }
+        .pwa-install-banner.show { display: flex; }
+        .pwa-install-info { display: flex; align-items: center; gap: 10px; }
+        .pwa-install-icon { width: 42px; height: 42px; border-radius: 10px; background: #ffffff; color: #004e9a; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.15rem; flex-shrink: 0; }
+        .pwa-install-text strong { display: block; font-size: 0.88rem; }
+        .pwa-install-text span { font-size: 0.74rem; color: #dbeafe; }
+        .pwa-install-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .btn-pwa-install { background: #16a34a; color: #ffffff; border: none; padding: 7px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+        .btn-pwa-close { background: rgba(255, 255, 255, 0.16); color: #ffffff; border: none; width: 28px; height: 28px; border-radius: 50%; font-weight: 800; cursor: pointer; }
         :root {
             --bg-page: #f4f6f9;
             --bg-surface: #ffffff;
@@ -54,7 +73,80 @@
             scroll-behavior: smooth;
             font-size: 16px;
         }
+<div id="pwaInstallBanner" class="pwa-install-banner" role="dialog" aria-label="تثبيت تطبيق جاهز Store">
+    <div class="pwa-install-info">
+        <div class="pwa-install-icon">جـ</div>
+        <div class="pwa-install-text">
+            <strong>ثبّت تطبيق جاهز Store</strong>
+            <span id="pwaInstallSubtext">افتح المتجر بسرعة من الشاشة الرئيسية</span>
+        </div>
+    </div>
+    <div class="pwa-install-actions">
+        <button type="button" id="pwaInstallBtn" class="btn-pwa-install" onclick="triggerPwaInstall()">تثبيت</button>
+        <button type="button" class="btn-pwa-close" onclick="dismissPwaBanner()" aria-label="إغلاق">✕</button>
+    </div>
+</div>
 
+<script>
+    (function () {
+        let deferredInstallPrompt = null;
+        const PWA_DISMISS_KEY = "gahiz_pwa_banner_dismissed";
+        function isAppInstalled() { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
+        function isIosDevice() { return /iphone|ipad|ipod/i.test(window.navigator.userAgent); }
+        function toggleHeaderPwaButton(show, isIos = false) {
+            const btn = document.getElementById("headerPwaInstallBtn");
+            if (!btn) return;
+            if (isAppInstalled() || !show) { btn.classList.remove("visible"); return; }
+            btn.textContent = isIos ? "📲 إضافة للشاشة" : "📲 تثبيت التطبيق";
+            btn.classList.add("visible");
+        }
+        function showPwaBanner(isIos = false) {
+            if (isAppInstalled()) { toggleHeaderPwaButton(false); return; }
+            toggleHeaderPwaButton(true, isIos);
+            if (localStorage.getItem(PWA_DISMISS_KEY) === "1") return;
+            const banner = document.getElementById("pwaInstallBanner");
+            const subtext = document.getElementById("pwaInstallSubtext");
+            const btn = document.getElementById("pwaInstallBtn");
+            if (!banner) return;
+            if (isIos) { if (subtext) subtext.textContent = "اضغط مشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية»"; if (btn) btn.style.display = "none"; }
+            banner.classList.add("show");
+        }
+        window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; showPwaBanner(false); });
+        window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; document.getElementById("pwaInstallBanner")?.classList.remove("show"); toggleHeaderPwaButton(false); });
+        window.triggerPwaInstall = async function () {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === "accepted") { document.getElementById("pwaInstallBanner")?.classList.remove("show"); toggleHeaderPwaButton(false); }
+            deferredInstallPrompt = null;
+        };
+        window.dismissPwaBanner = function () { document.getElementById("pwaInstallBanner")?.classList.remove("show"); localStorage.setItem(PWA_DISMISS_KEY, "1"); };
+        window.handleHeaderPwaClick = function () {
+            if (deferredInstallPrompt) { window.triggerPwaInstall(); return; }
+            if (isIosDevice()) {
+                const banner = document.getElementById("pwaInstallBanner");
+                const subtext = document.getElementById("pwaInstallSubtext");
+                const btn = document.getElementById("pwaInstallBtn");
+                if (subtext) subtext.textContent = "اضغط مشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية»";
+                if (btn) btn.style.display = "none";
+                banner?.classList.add("show");
+            }
+        };
+        window.addEventListener("load", () => {
+            if (isAppInstalled()) { toggleHeaderPwaButton(false); return; }
+            if (isIosDevice()) { toggleHeaderPwaButton(true, true); setTimeout(() => showPwaBanner(true), 3000); }
+        });
+    })();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((reg) => console.log('READY PWA Registered:', reg.scope))
+        .catch((err) => console.error('READY PWA Error:', err));
+    });
+  }
+</script>
         body {
             font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
             background-color: var(--bg-page);
@@ -1645,6 +1737,9 @@
         </div>
 
         <div class="header-controls">
+            <button type="button" id="headerPwaInstallBtn" class="btn-pwa-header" onclick="handleHeaderPwaClick()">
+                📲 تثبيت التطبيق
+            </button>
             <span id="syncStatusBadge" class="sync-badge">● متصل ومزامن</span>
             <button type="button" class="btn-icon-action" onclick="openMyOrdersDrawer()">
                 📋 طلباتي (<span id="myOrdersCountBadge">0</span>)
