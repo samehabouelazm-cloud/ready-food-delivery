@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B2D5C" />
+  <title>كباتن جاهز READY | تطبيق مناديب التوصيل - بلطيم</title>
+
+  <!-- خط Cairo العربي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#0B2D5C',
+              navyDark: '#071E3D',
+              green: '#16A34A',
+              greenDark: '#15803D',
+              orange: '#F97316',
+              orangeDark: '#EA580C',
+              bg: '#F4F7FB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #E5EBF3;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* إخفاء شريط التمرير مع الحفاظ على السلاسة */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* حركة نبض للكابتن على الخريطة */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    /* حركة المسار المتقطع على الخريطة */
+    @keyframes dash-flow {
+      to { stroke-dashoffset: -36; }
+    }
+    .route-animated {
+      animation: dash-flow 1.4s linear infinite;
+    }
+
+    /* حركة ظهور البطاقات */
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-up {
+      animation: slide-up 0.28s ease-out forwards;
+    }
+
+    /* شريط تنبيه مخصص (Toast) */
+    #toast {
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen">
+
+  <!-- إطار الهاتف المتجاوب (Mobile-first PWA Shell) -->
+  <div id="app-shell" class="w-full max-w-md bg-brand-bg min-h-screen flex flex-col relative shadow-2xl overflow-x-hidden pb-20">
+
+    <!-- الهيدر العلوي -->
+    <header class="bg-brand-navy text-white px-4 pt-4 pb-3 sticky top-0 z-30 shadow-md rounded-b-3xl">
+      <div class="flex items-center justify-between gap-2">
+        <!-- شعار كباتن جاهز READY + اسم الكابتن -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center relative shrink-0">
+            <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="5.5" cy="17.5" r="2.5"></circle>
+              <circle cx="18.5" cy="17.5" r="2.5"></circle>
+              <path d="M15 6h-3l-2 6h7l1.5 3.5"></path>
+              <path d="M5.5 17.5L8 12h2"></path>
+              <rect x="3" y="6" width="5" height="5" rx="1" fill="#F97316" stroke="none"></rect>
+            </svg>
+            <span id="header-status-dot" class="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-brand-green border-2 border-brand-navy"></span>
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-extrabold text-base tracking-tight">كباتن جاهز</h1>
+              <span class="bg-brand-orange text-white text-[10px] font-black px-1.5 py-0.5 rounded-md">READY</span>
+            </div>
+            <p class="text-xs text-blue-100 mt-0.5">أهلاً يا <span id="captain-name-display" class="font-bold text-white">أحمد محمد</span></p>
+          </div>
+        </div>
+
+        <!-- ملخص المحفظة + زر الإشعارات -->
+        <div class="flex items-center gap-2">
+          <button onclick="switchTab('wallet')" class="bg-white/10 hover:bg-white/20 active:scale-95 transition px-2.5 py-1.5 rounded-xl border border-white/15 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
+            </svg>
+            <span id="header-wallet" class="text-xs font-extrabold">340 ج.م.</span>
+          </button>
+          <button onclick="showToast('لا توجد تنبيهات جديدة حالياً', 'info')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center relative transition active:scale-95">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+            </svg>
+            <span id="notif-badge" class="w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center absolute -top-1 -right-1">3</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط حالة الاتصال (أونلاين / أوفلاين) -->
+      <div class="mt-3 flex items-center justify-between bg-brand-navyDark/70 px-3 py-2 rounded-2xl border border-white/10">
+        <div class="flex items-center gap-2">
+          <span id="status-indicator" class="w-2.5 h-2.5 rounded-full bg-brand-green shadow-[0_0_8px_#16A34A]"></span>
+          <span id="status-text" class="text-xs font-bold text-green-300">متصل • أونلاين (جاهز لاستقبال الطلبات)</span>
+        </div>
+        <button id="toggle-online-btn" onclick="toggleOnlineStatus()" class="w-12 h-6 bg-brand-green rounded-full p-0.5 transition-colors duration-200 flex items-center justify-end" aria-label="تبديل حالة الاتصال">
+          <span id="toggle-online-knob" class="w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-200"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- المحتوى الرئيسي للشاشات -->
+    <main class="flex-1 px-3.5 pt-3.5 pb-6 space-y-3.5">
+
+      <!-- =========================================================
+           1. الشاشة الرئيسية (الرئيسية)
+           ========================================================= -->
+      <section id="tab-home" class="space-y-3.5 slide-up">
+
+        <!-- خريطة بلطيم التفاعلية (SVG) -->
+        <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-200 relative">
+          <div class="px-3.5 py-2 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-brand-green"></span>
+              <span class="text-xs font-bold text-brand-navy">خريطة الزون المقفول — بلطيم والمصيف</span>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-500">GPS مباشر</span>
+          </div>
+
+          <div class="relative h-56 bg-[#DCEAF7] overflow-hidden select-none">
+            <div id="map-viewport" class="w-full h-full transition-transform duration-300 origin-center" style="transform: scale(1);">
+              <svg id="baltim-map" viewBox="0 0 420 260" class="w-full h-full object-cover">
+                <!-- البحر المتوسط (شمال بلطيم / المصيف) -->
+                <path d="M0,0 L420,0 L420,62 C360,72 300,48 220,60 C150,70 70,50 0,68 Z" fill="#9ED0F6" />
+                <path d="M0,56 C70,40 150,60 220,50 C300,38 360,62 420,52 L420,66 C360,76 300,52 220,64 C150,74 70,54 0,72 Z" fill="#BCE0FA" opacity="0.7" />
+                <text x="210" y="34" text-anchor="middle" fill="#1D5B8A" font-size="11" font-weight="700">البحر المتوسط — مصيف بلطيم</text>
+
+                <!-- اليابسة والمربعات السكنية -->
+                <rect x="0" y="65" width="420" height="195" fill="#EEF3F8" />
+                <rect x="24" y="88" width="76" height="44" rx="6" fill="#E2EAF2" />
+                <rect x="118" y="86" width="84" height="48" rx="6" fill="#E2EAF2" />
+                <rect x="220" y="92" width="90" height="40" rx="6" fill="#E2EAF2" />
+                <rect x="328" y="85" width="70" height="52" rx="6" fill="#E2EAF2" />
+                <rect x="35" y="152" width="92" height="55" rx="6" fill="#E2EAF2" />
+                <rect x="148" y="154" width="110" height="52" rx="6" fill="#E2EAF2" />
+                <rect x="278" y="152" width="115" height="56" rx="6" fill="#E2EAF2" />
+
+                <!-- مناطق خضراء (بساتين وحدائق بلطيم) -->
+                <rect x="26" y="218" width="60" height="28" rx="8" fill="#CBEBD6" />
+                <rect x="310" y="220" width="80" height="26" rx="8" fill="#CBEBD6" />
+
+                <!-- شبكة الشوارع الرئيسية -->
+                <path d="M0,142 L420,142" stroke="#FFFFFF" stroke-width="11" />
+                <path d="M0,142 L420,142" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="6,6" />
+                <text x="80" y="139" fill="#64748B" font-size="8.5" font-weight="700">شارع بورسعيد</text>
+
+                <path d="M0,212 L420,212" stroke="#FFFFFF" stroke-width="8" />
+                <text x="355" y="209" fill="#64748B" font-size="8" font-weight="700">الطريق الدولي</text>
+
+                <path d="M110,65 L110,260" stroke="#FFFFFF" stroke-width="9" />
+                <path d="M214,60 L214,260" stroke="#FFFFFF" stroke-width="9" />
+                <path d="M320,65 L320,260" stroke="#FFFFFF" stroke-width="9" />
+
+                <!-- أسماء المناطق -->
+                <text x="58" y="114" text-anchor="middle" fill="#475569" font-size="9" font-weight="700">الخاشعة</text>
+                <text x="364" y="114" text-anchor="middle" fill="#475569" font-size="9" font-weight="700">البرج</text>
+                <text x="200" y="238" text-anchor="middle" fill="#475569" font-size="9.5" font-weight="800">مركز مدينة بلطيم</text>
+
+                <!-- مسار التوصيل المتحرك -->
+                <path id="map-route-path" d="M110,185 L110,142 L265,142 L265,92 L320,92" fill="none" stroke="#0B2D5C" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10,8" class="route-animated" />
+
+                <!-- نقطة الاستلام (المطعم / المتجر) -->
+                <g transform="translate(110, 185)">
+                  <circle r="11" fill="#F97316" opacity="0.25" class="pulse-ring" />
+                  <circle r="8" fill="#F97316" stroke="#FFFFFF" stroke-width="2" />
+                  <text y="3.5" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="900">م</text>
+                </g>
+                <rect x="44" y="198" width="96" height="17" rx="5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+                <text x="92" y="209.5" text-anchor="middle" fill="#0B2D5C" font-size="8" font-weight="800">نقطة الاستلام (المتجر)</text>
+
+                <!-- نقطة التسليم (العميل) -->
+                <g transform="translate(320, 92)">
+                  <circle r="10" fill="#16A34A" opacity="0.25" class="pulse-ring" />
+                  <circle r="8" fill="#16A34A" stroke="#FFFFFF" stroke-width="2" />
+                  <text y="3.5" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="900">ع</text>
+                </g>
+                <rect x="275" y="66" width="92" height="17" rx="5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+                <text x="321" y="77.5" text-anchor="middle" fill="#15803D" font-size="8" font-weight="800">تسليم: المصيف - ع4</text>
+
+                <!-- موقع الكابتن الحالي -->
+                <g id="captain-marker" transform="translate(185, 142)">
+                  <circle r="14" fill="#0B2D5C" opacity="0.2" class="pulse-ring" />
+                  <circle r="9" fill="#0B2D5C" stroke="#FFFFFF" stroke-width="2.5" />
+                  <circle r="3" fill="#F97316" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- أزرار التحكم بالخريطة -->
+            <div class="absolute left-2.5 top-2.5 flex flex-col gap-1.5">
+              <button onclick="zoomMap(0.2)" class="w-8 h-8 rounded-xl bg-white/95 shadow text-brand-navy font-black text-base flex items-center justify-center active:scale-95" aria-label="تكبير">+</button>
+              <button onclick="zoomMap(-0.2)" class="w-8 h-8 rounded-xl bg-white/95 shadow text-brand-navy font-black text-base flex items-center justify-center active:scale-95" aria-label="تصغير">−</button>
+              <button onclick="resetMap()" class="w-8 h-8 rounded-xl bg-white/95 shadow text-brand-orange flex items-center justify-center active:scale-95" aria-label="توجيه لموقعي">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3M2 12h3m14 0h3M12 8a4 4 0 100 8 4 4 0 000-8z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- شارة المسافة التقديرية -->
+            <div class="absolute right-2.5 bottom-2.5 bg-brand-navy/90 text-white px-2.5 py-1 rounded-xl text-[11px] font-bold shadow flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+              </svg>
+              <span>المسار النشط: <strong id="map-distance-badge">3.2 كم</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- حاوية الطلب الجديد أو الطلب النشط أو حالة الأوفلاين -->
+        <div id="order-action-area"></div>
+
+        <!-- إحصائيات اليوم -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white rounded-2xl p-3 text-center shadow-sm border border-slate-100">
+            <p class="text-[11px] font-semibold text-slate-500">أوردرات اليوم</p>
+            <p id="stat-orders" class="text-xl font-black text-brand-navy mt-0.5">12</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3 text-center shadow-sm border border-slate-100">
+            <p class="text-[11px] font-semibold text-slate-500">أرباح اليوم</p>
+            <p id="stat-earnings" class="text-xl font-black text-brand-green mt-0.5">265 ج.م.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3 text-center shadow-sm border border-slate-100">
+            <p class="text-[11px] font-semibold text-slate-500">ساعات العمل</p>
+            <p id="stat-hours" class="text-xl font-black text-brand-orange mt-0.5">4.5 س</p>
+          </div>
+        </div>
+
+        <!-- بطاقة شريط التقدم نحو البونص الشهري -->
+        <div class="bg-gradient-to-l from-brand-navy to-[#134284] text-white rounded-3xl p-4 shadow-md relative overflow-hidden">
+          <div class="flex items-start justify-between gap-2 relative z-10">
+            <div>
+              <span class="inline-block bg-brand-orange text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full mb-1">بونص الأبطال الشهري</span>
+              <h3 class="font-extrabold text-sm leading-snug">بونص حتى 2000 جنيه وموتوسيكلات وعجل وتليفونات!</h3>
+              <p class="text-xs text-blue-100 mt-1">أكمل <strong id="bonus-remaining" class="text-brand-orange">3</strong> أوردرات إضافية اليوم لفتح مكافأة <strong class="text-white">50 ج.م.</strong></p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6 text-brand-orange" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 00-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="mt-3 relative z-10">
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span>تقدمك اليوم</span>
+              <span id="bonus-progress-text">12 / 15 أوردر</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+              <div id="bonus-progress-bar" class="h-full bg-brand-green rounded-full transition-all duration-500" style="width: 80%;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           2. شاشة الطلبات (الطلبات)
+           ========================================================= -->
+      <section id="tab-orders" class="hidden space-y-3.5 slide-up">
+        <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-100 grid grid-cols-3 gap-1">
+          <button onclick="switchOrdersSubTab('active')" id="orders-sub-active" class="py-2 rounded-xl text-xs font-extrabold bg-brand-navy text-white transition">الطلب النشط</button>
+          <button onclick="switchOrdersSubTab('completed')" id="orders-sub-completed" class="py-2 rounded-xl text-xs font-bold text-slate-600 transition">المكتملة اليوم</button>
+          <button onclick="switchOrdersSubTab('history')" id="orders-sub-history" class="py-2 rounded-xl text-xs font-bold text-slate-600 transition">السجل</button>
+        </div>
+
+        <div id="orders-list-container" class="space-y-3"></div>
+      </section>
+
+      <!-- =========================================================
+           3. شاشة المحفظة (المحفظة)
+           ========================================================= -->
+      <section id="tab-wallet" class="hidden space-y-3.5 slide-up">
+        <!-- بطاقة الرصيد الحالي -->
+        <div class="bg-gradient-to-l from-brand-navy to-[#123D78] text-white rounded-3xl p-5 shadow-md">
+          <p class="text-xs text-blue-100 font-semibold">رصيد المحفظة القابل للسحب</p>
+          <div class="flex items-end justify-between mt-1">
+            <h2 id="wallet-balance-big" class="text-3xl font-black">340.00 <span class="text-sm font-bold text-blue-200">ج.م.</span></h2>
+            <button onclick="openWithdrawModal()" class="bg-brand-green hover:bg-brand-greenDark text-white text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-md transition active:scale-95">
+              سحب الأرباح
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/15 text-center">
+            <div>
+              <p class="text-[11px] text-blue-200">اليوم</p>
+              <p id="wallet-today" class="text-sm font-extrabold mt-0.5">265 ج.م.</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-blue-200">الأسبوع</p>
+              <p id="wallet-week" class="text-sm font-extrabold mt-0.5">1,480 ج.م.</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-blue-200">الشهر</p>
+              <p id="wallet-month" class="text-sm font-extrabold mt-0.5">5,920 ج.م.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- تفصيل العمولات -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+          <h3 class="font-extrabold text-sm text-brand-navy">تفصيل العمولات والتحصيل</h3>
+          <div class="flex items-center justify-between py-2 border-b border-slate-100 text-xs">
+            <span class="text-slate-600 font-semibold">سعر الأوردر الأساسي داخل بلطيم</span>
+            <span class="font-extrabold text-brand-navy">20.00 ج.م.</span>
+          </div>
+          <div class="flex items-center justify-between py-2 border-b border-slate-100 text-xs">
+            <span class="text-slate-600 font-semibold">إجمالي البونص المكتسب اليوم</span>
+            <span id="wallet-bonus-today" class="font-extrabold text-brand-green">+25.00 ج.م.</span>
+          </div>
+          <div class="flex items-center justify-between py-2 text-xs">
+            <span class="text-slate-600 font-semibold">النقدي المحصّل (Cash in hand)</span>
+            <span id="wallet-cash-in-hand" class="font-extrabold text-brand-orange">480.00 ج.م.</span>
+          </div>
+        </div>
+
+        <!-- سجل المعاملات المالية -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <h3 class="font-extrabold text-sm text-brand-navy mb-3">سجل المعاملات المالية</h3>
+          <div id="wallet-transactions" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           4. شاشة الدعم (الدعم)
+           ========================================================= -->
+      <section id="tab-support" class="hidden space-y-3.5 slide-up">
+        <!-- تواصل مباشر واتساب -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-green-100 text-brand-green flex items-center justify-center shrink-0">
+              <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.14-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-sm text-brand-navy">فريق دعم كباتن جاهز READY</h3>
+              <p class="text-xs text-slate-500 mt-0.5">معاك فريق كامل بيساعدك في أي حاجة في الشغل</p>
+            </div>
+          </div>
+          <a href="https://wa.me/201042377974" target="_blank" rel="noopener" class="mt-3 w-full bg-brand-green hover:bg-brand-greenDark text-white font-extrabold text-xs py-3 rounded-2xl flex items-center justify-center gap-2 shadow transition active:scale-95">
+            <span>تواصل مع الدعم عبر واتساب (01042377974)</span>
+          </a>
+        </div>
+
+        <!-- اختيار الشيفتات ويوم الإجازة -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <div>
+            <h3 class="font-extrabold text-sm text-brand-navy">اختيار الشيفتات</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">الشيفتات على حسب اختيارك — اضغط لتفعيل أو إيقاف الشيفت:</p>
+          </div>
+          <div id="shifts-container" class="space-y-2"></div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <label for="day-off-select" class="block text-xs font-extrabold text-brand-navy mb-1.5">يوم الإجازة الأسبوعي</label>
+            <select id="day-off-select" onchange="showToast('تم تحديث يوم الإجازة إلى: ' + this.value, 'success')" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-brand-navy outline-none focus:border-brand-navy">
+              <option>الجمعة</option>
+              <option>السبت</option>
+              <option>الأحد</option>
+              <option>الإثنين</option>
+              <option selected>الثلاثاء</option>
+              <option>الأربعاء</option>
+              <option>الخميس</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- أسئلة شائعة سريعة -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2">
+          <h3 class="font-extrabold text-sm text-brand-navy mb-2">أسئلة شائعة عن العمل والـ GPS</h3>
+          <div class="border border-slate-100 rounded-2xl p-3 bg-slate-50/70">
+            <p class="text-xs font-extrabold text-brand-navy">هل أحتاج أكون عارف شوارع بلطيم؟</p>
+            <p class="text-[11px] text-slate-600 mt-1">لا، نظام الشغل بالكامل على الأبلكيشن وبتمشي على الـ GPS داخل بلطيم والبرج والمصيف والخاشعة.</p>
+          </div>
+          <div class="border border-slate-100 rounded-2xl p-3 bg-slate-50/70">
+            <p class="text-xs font-extrabold text-brand-navy">إيه المقصود بنظام الزون المقفول؟</p>
+            <p class="text-[11px] text-slate-600 mt-1">كل أوردراتك داخل نطاق منطقتك فقط لتوفير الوقت والبنزين وزيادة عدد أوردراتك اليومية.</p>
+          </div>
+          <div class="border border-slate-100 rounded-2xl p-3 bg-slate-50/70">
+            <p class="text-xs font-extrabold text-brand-navy">هل مطلوب رخصة قيادة؟</p>
+            <p class="text-[11px] text-slate-600 mt-1">مطلوب فقط صورة البطاقة الشخصية سارية، ولو معاك موتوسيكل رخصة الموتوسيكل سارية بدون الحاجة لرخصة قيادة.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           5. شاشة الحساب (الحساب)
+           ========================================================= -->
+      <section id="tab-account" class="hidden space-y-3.5 slide-up">
+        <!-- بطاقة بيانات الكابتن -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 flex items-center gap-3">
+          <div class="w-16 h-16 rounded-2xl bg-brand-navy text-white flex items-center justify-center text-2xl font-black shrink-0">
+            أ
+          </div>
+          <div class="flex-1">
+            <h3 class="font-extrabold text-base text-brand-navy">أحمد محمد السيد</h3>
+            <p class="text-xs text-slate-500">كابتن معتمد • منطقة بلطيم</p>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span class="bg-green-100 text-brand-green text-[10px] font-extrabold px-2 py-0.5 rounded-full">نشط</span>
+              <span class="bg-orange-100 text-brand-orangeDark text-[10px] font-extrabold px-2 py-0.5 rounded-full">تقييم 4.9 ★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- نوع المركبة -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+          <h3 class="font-extrabold text-sm text-brand-navy">نوع المركبة</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="selectVehicle('موتوسيكل')" id="veh-moto" class="p-3 rounded-2xl border-2 border-brand-navy bg-blue-50/70 text-brand-navy flex flex-col items-center gap-1 transition">
+              <span class="text-xs font-extrabold">موتوسيكل</span>
+              <span class="text-[10px] text-slate-500">سريع ومسافات أكبر</span>
+            </button>
+            <button onclick="selectVehicle('عجلة')" id="veh-bike" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 flex flex-col items-center gap-1 transition">
+              <span class="text-xs font-extrabold">عجلة</span>
+              <span class="text-[10px] text-slate-500">داخل زون بلطيم</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- حالة الوثائق -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+          <h3 class="font-extrabold text-sm text-brand-navy">حالة الوثائق</h3>
+          <div class="flex items-center justify-between p-2.5 bg-green-50 rounded-2xl border border-green-100">
+            <span class="text-xs font-bold text-slate-700">صورة البطاقة الشخصية</span>
+            <span class="text-[11px] font-extrabold text-brand-green">✓ سارية وموثقة</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 bg-green-50 rounded-2xl border border-green-100">
+            <span class="text-xs font-bold text-slate-700">رخصة الموتوسيكل</span>
+            <span class="text-[11px] font-extrabold text-brand-green">✓ سارية</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-2xl border border-slate-100">
+            <span class="text-xs font-bold text-slate-600">رخصة القيادة</span>
+            <span class="text-[11px] font-bold text-slate-500">غير مطلوبة</span>
+          </div>
+        </div>
+
+        <!-- إعدادات الإشعارات والصوت -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <h3 class="font-extrabold text-sm text-brand-navy">إعدادات التطبيق</h3>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">تنبيهات الطلبات الجديدة</span>
+            <button onclick="toggleSetting(this, 'تنبيهات الطلبات')" class="w-11 h-6 bg-brand-green rounded-full p-0.5 flex items-center justify-end transition">
+              <span class="w-5 h-5 bg-white rounded-full shadow"></span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">الصوت عند وصول طلب جديد</span>
+            <button onclick="toggleSoundSetting(this)" id="sound-toggle-btn" class="w-11 h-6 bg-brand-green rounded-full p-0.5 flex items-center justify-end transition">
+              <span class="w-5 h-5 bg-white rounded-full shadow"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- زر تسجيل الخروج -->
+        <button onclick="showToast('تم تسجيل الخروج بنجاح (وضع العرض التجريبي)', 'info')" class="w-full bg-red-50 hover:bg-red-100 text-red-600 font-extrabold text-xs py-3.5 rounded-2xl border border-red-200 transition active:scale-95">
+          تسجيل الخروج
+        </button>
+      </section>
+
+    </main>
+
+    <!-- شريط التنقل السفلي (5 تبويبات) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around z-40 shadow-[0_-4px_20px_rgba(11,45,92,0.08)]">
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-brand-green font-extrabold transition">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+        <span class="text-[11px]">الرئيسية</span>
+      </button>
+
+      <button onclick="switchTab('orders')" id="nav-orders" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 font-bold transition relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <span class="text-[11px]">الطلبات</span>
+        <span id="nav-active-dot" class="hidden w-2 h-2 rounded-full bg-brand-orange absolute top-1 left-2"></span>
+      </button>
+
+      <button onclick="switchTab('wallet')" id="nav-wallet" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
+        </svg>
+        <span class="text-[11px]">المحفظة</span>
+      </button>
+
+      <button onclick="switchTab('support')" id="nav-support" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <span class="text-[11px]">الدعم</span>
+      </button>
+
+      <button onclick="switchTab('account')" id="nav-account" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+        </svg>
+        <span class="text-[11px]">الحساب</span>
+      </button>
+    </nav>
+
+    <!-- نافذة سحب الأرباح (Modal) -->
+    <div id="withdraw-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center p-3">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3.5 slide-up shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base text-brand-navy">طلب سحب الأرباح</h3>
+          <button onclick="closeWithdrawModal()" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">اختر وسيلة السحب</label>
+          <select id="withdraw-method" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-brand-navy">
+            <option value="فودافون كاش">فودافون كاش</option>
+            <option value="إنستاباي (InstaPay)">إنستاباي (InstaPay)</option>
+            <option value="استلام من المقر - بلطيم">استلام من المقر - بلطيم</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ المطلوب سحبه (ج.م.)</label>
+          <input id="withdraw-amount" type="number" min="50" value="200" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-extrabold text-brand-navy" />
+        </div>
+
+        <button onclick="submitWithdraw()" class="w-full bg-brand-green hover:bg-brand-greenDark text-white font-extrabold text-sm py-3 rounded-2xl shadow transition active:scale-95">
+          تأكيد طلب السحب
+        </button>
+      </div>
+    </div>
+
+    <!-- رسالة إشعار عائمة (Toast) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-brand-navy text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl z-50 opacity-0 pointer-events-none flex items-center gap-2 max-w-[90%] text-center">
+      <span id="toast-msg"></span>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================
+    // الحالة العامة للتطبيق (State)
+    // =========================================================
+    const sampleOrders = [
+      {
+        id: 'RDY-4091',
+        type: 'طعام',
+        pickup: 'مطعم جاهز - شارع بورسعيد',
+        dropoff: 'المصيف، عمارة 4، بلطيم',
+        distance: '3.2 كم',
+        fee: 20,
+        bonus: 5,
+        codAmount: 145,
+        customerPhone: '01012345678',
+        storePhone: '01042377974'
+      },
+      {
+        id: 'RDY-4092',
+        type: 'سوبر ماركت',
+        pickup: 'سوبر ماركت جاهز - ميدان بلطيم',
+        dropoff: 'البرج، بجوار المسجد الكبير',
+        distance: '2.8 كم',
+        fee: 20,
+        bonus: 4,
+        codAmount: 210,
+        customerPhone: '01098765432',
+        storePhone: '01042377974'
+      },
+      {
+        id: 'RDY-4093',
+        type: 'صيدلية',
+        pickup: 'صيدلية الشفاء - وسط بلطيم',
+        dropoff: 'الخاشعة، شارع المدرسة',
+        distance: '4.1 كم',
+        fee: 20,
+        bonus: 7,
+        codAmount: 95,
+        customerPhone: '01055667788',
+        storePhone: '01042377974'
+      },
+      {
+        id: 'RDY-4094',
+        type: 'عطارة',
+        pickup: 'عطارة جاهز - السوق العمومي',
+        dropoff: 'بلطيم، تقسيم المعلمين',
+        distance: '1.9 كم',
+        fee: 20,
+        bonus: 3,
+        codAmount: 120,
+        customerPhone: '01022334455',
+        storePhone: '01042377974'
+      }
+    ];
+
+    const state = {
+      isOnline: true,
+      soundEnabled: true,
+      ordersToday: 12,
+      earningsToday: 265,
+      bonusToday: 25,
+      walletBalance: 340,
+      cashInHand: 480,
+      hoursWorked: 4.5,
+      bonusTarget: 15,
+      mapZoom: 1,
+      orderIndex: 0,
+      incomingOrder: null,
+      activeOrder: null,
+      activeStep: 0, // 0: في الطريق للاستلام، 1: تم الاستلام، 2: في الطريق للعميل، 3: تم التسليم
+      timerSeconds: 30,
+      timerInterval: null,
+      ordersSubTab: 'active',
+      completedOrders: [
+        { id: 'RDY-4088', type: 'طعام', pickup: 'مطعم أبو علي - بلطيم', dropoff: 'المصيف، شارع الكورنيش', fee: 20, bonus: 5, time: '04:15 م' },
+        { id: 'RDY-4085', type: 'سوبر ماركت', pickup: 'ماركت النور - بلطيم', dropoff: 'البرج، عمارة 2', fee: 20, bonus: 0, time: '03:40 م' }
+      ],
+      transactions: [
+        { title: 'أوردر #RDY-4088 + بونص', time: 'اليوم • 04:15 م', amount: '+25 ج.م.', positive: true },
+        { title: 'أوردر #RDY-4085', time: 'اليوم • 03:40 م', amount: '+20 ج.م.', positive: true },
+        { title: 'سحب عبر فودافون كاش', time: 'أمس • 09:00 م', amount: '-250 ج.م.', positive: false }
+      ],
+      shifts: [
+        { name: 'شيفت صباحي', time: '09:00 ص - 03:00 م', active: true },
+        { name: 'شيفت مسائي', time: '03:00 م - 09:00 م', active: true },
+        { name: 'شيفت سهر', time: '09:00 م - 02:00 ص', active: false }
+      ]
+    };
+
+    const stepLabels = [
+      'في الطريق للاستلام',
+      'تم الاستلام من المتجر',
+      'في الطريق للعميل',
+      'تم التسليم بنجاح'
+    ];
+
+    // =========================================================
+    // أدوات المساعدة (Toast & Sound)
+    // =========================================================
+    let toastTimeout = null;
+    function showToast(msg, type = 'info') {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = msg;
+      toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl z-50 transition-all duration-300 flex items-center gap-2 max-w-[90%] text-center ';
+      if (type === 'success') {
+        toast.className += 'bg-brand-green text-white opacity-100';
+      } else if (type === 'warn') {
+        toast.className += 'bg-brand-orange text-white opacity-100';
+      } else {
+        toast.className += 'bg-brand-navy text-white opacity-100';
+      }
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2600);
+    }
+
+    function updateAllStatsUI() {
+      document.getElementById('header-wallet').textContent = `${state.walletBalance} ج.م.`;
+      document.getElementById('stat-orders').textContent = state.ordersToday;
+      document.getElementById('stat-earnings').textContent = `${state.earningsToday} ج.م.`;
+      document.getElementById('stat-hours').textContent = `${state.hoursWorked} س`;
+
+      document.getElementById('wallet-balance-big').innerHTML = `${state.walletBalance.toFixed(2)} <span class="text-sm font-bold text-blue-200">ج.م.</span>`;
+      document.getElementById('wallet-today').textContent = `${state.earningsToday} ج.م.`;
+      document.getElementById('wallet-bonus-today').textContent = `+${state.bonusToday.toFixed(2)} ج.م.`;
+      document.getElementById('wallet-cash-in-hand').textContent = `${state.cashInHand.toFixed(2)} ج.م.`;
+
+      // شريط التقدم نحو البونص
+      const remaining = Math.max(0, state.bonusTarget - state.ordersToday);
+      document.getElementById('bonus-remaining').textContent = remaining;
+      document.getElementById('bonus-progress-text').textContent = `${state.ordersToday} / ${state.bonusTarget} أوردر`;
+      const pct = Math.min(100, Math.round((state.ordersToday / state.bonusTarget) * 100));
+      document.getElementById('bonus-progress-bar').style.width = `${pct}%`;
+
+      // نقطة الطلب النشط في الشريط السفلي
+      const dot = document.getElementById('nav-active-dot');
+      if (state.activeOrder) dot.classList.remove('hidden');
+      else dot.classList.add('hidden');
+    }
+
+    // =========================================================
+    // التنقل بين التبويبات الرئيسية (5 تبويبات)
+    // =========================================================
+    function switchTab(tabName) {
+      const tabs = ['home', 'orders', 'wallet', 'support', 'account'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${t}`);
+        navBtn.classList.remove('text-brand-green', 'font-extrabold');
+        navBtn.classList.add('text-slate-500', 'font-bold');
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      activeBtn.classList.add('text-brand-green', 'font-extrabold');
+      activeBtn.classList.remove('text-slate-500', 'font-bold');
+
+      if (tabName === 'orders') renderOrdersTab();
+      if (tabName === 'wallet') renderTransactions();
+      if (tabName === 'support') renderShifts();
+    }
+
+    // =========================================================
+    // حالة الاتصال (أونلاين / أوفلاين)
+    // =========================================================
+    function toggleOnlineStatus() {
+      state.isOnline = !state.isOnline;
+      const btn = document.getElementById('toggle-online-btn');
+      const text = document.getElementById('status-text');
+      const ind = document.getElementById('status-indicator');
+      const dot = document.getElementById('header-status-dot');
+
+      if (state.isOnline) {
+        btn.classList.remove('bg-slate-400', 'justify-start');
+        btn.classList.add('bg-brand-green', 'justify-end');
+        text.textContent = 'متصل • أونلاين (جاهز لاستقبال الطلبات)';
+        text.className = 'text-xs font-bold text-green-300';
+        ind.className = 'w-2.5 h-2.5 rounded-full bg-brand-green shadow-[0_0_8px_#16A34A]';
+        dot.className = 'absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-brand-green border-2 border-brand-navy';
+        showToast('أنت الآن أونلاين وجاهز لاستقبال الطلبات', 'success');
+        if (!state.activeOrder) loadNextIncomingOrder();
+      } else {
+        btn.classList.remove('bg-brand-green', 'justify-end');
+        btn.classList.add('bg-slate-400', 'justify-start');
+        text.textContent = 'غير متصل • أوفلاين';
+        text.className = 'text-xs font-bold text-slate-300';
+        ind.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+        dot.className = 'absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-slate-400 border-2 border-brand-navy';
+        clearInterval(state.timerInterval);
+        showToast('تم تحويل حالتك إلى أوفلاين', 'warn');
+        renderOrderActionArea();
+      }
+    }
+
+    // =========================================================
+    // التحكم في الخريطة
+    // =========================================================
+    function zoomMap(delta) {
+      state.mapZoom = Math.min(1.8, Math.max(0.85, state.mapZoom + delta));
+      document.getElementById('map-viewport').style.transform = `scale(${state.mapZoom})`;
+    }
+    function resetMap() {
+      state.mapZoom = 1;
+      document.getElementById('map-viewport').style.transform = `scale(1)`;
+      showToast('تم توجيه الخريطة لموقعك الحالي في بلطيم', 'info');
+    }
+
+    // =========================================================
+    // دورة حياة الطلبات (طلب جديد -> قبول -> خطوات التنفيذ)
+    // =========================================================
+    function loadNextIncomingOrder() {
+      clearInterval(state.timerInterval);
+      if (!state.isOnline || state.activeOrder) {
+        renderOrderActionArea();
+        return;
+      }
+      state.incomingOrder = { ...sampleOrders[state.orderIndex % sampleOrders.length] };
+      state.orderIndex++;
+      state.timerSeconds = 30;
+      document.getElementById('map-distance-badge').textContent = state.incomingOrder.distance;
+      renderOrderActionArea();
+
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds--;
+        const timerEl = document.getElementById('order-countdown');
+        const barEl = document.getElementById('order-countdown-bar');
+        if (timerEl) timerEl.textContent = state.timerSeconds;
+        if (barEl) barEl.style.width = `${(state.timerSeconds / 30) * 100}%`;
+
+        if (state.timerSeconds <= 0) {
+          clearInterval(state.timerInterval);
+          loadNextIncomingOrder();
+        }
+      }, 1000);
+    }
+
+    function acceptIncomingOrder() {
+      clearInterval(state.timerInterval);
+      state.activeOrder = state.incomingOrder;
+      state.incomingOrder = null;
+      state.activeStep = 0;
+      showToast(`تم قبول الطلب #${state.activeOrder.id}! توجه إلى نقطة الاستلام`, 'success');
+      updateAllStatsUI();
+      renderOrderActionArea();
+    }
+
+    function rejectIncomingOrder() {
+      clearInterval(state.timerInterval);
+      showToast('تم رفض الطلب، جاري البحث عن طلب آخر...', 'warn');
+      loadNextIncomingOrder();
+    }
+
+    function advanceOrderStep() {
+      if (!state.activeOrder) return;
+      state.activeStep++;
+      if (state.activeStep >= 3) {
+        const ord = state.activeOrder;
+        const earned = ord.fee + ord.bonus;
+        state.ordersToday++;
+        state.earningsToday += earned;
+        state.bonusToday += ord.bonus;
+        state.walletBalance += earned;
+        state.cashInHand += ord.codAmount;
+
+        state.completedOrders.unshift({
+          id: ord.id,
+          type: ord.type,
+          pickup: ord.pickup,
+          dropoff: ord.dropoff,
+          fee: ord.fee,
+          bonus: ord.bonus,
+          time: 'الآن'
+        });
+
+        state.transactions.unshift({
+          title: `أوردر #${ord.id} + بونص`,
+          time: 'اليوم • الآن',
+          amount: `+${earned} ج.م.`,
+          positive: true
+        });
+
+        showToast(`تم التسليم بنجاح! تمت إضافة ${earned} ج.م. لمحفظتك`, 'success');
+        state.activeOrder = null;
+        state.activeStep = 0;
+        updateAllStatsUI();
+        setTimeout(() => loadNextIncomingOrder(), 900);
+      } else {
+        showToast(`تم تحديث الحالة: ${stepLabels[state.activeStep]}`, 'info');
+        renderOrderActionArea();
+      }
+    }
+
+    function renderOrderActionArea() {
+      const container = document.getElementById('order-action-area');
+
+      // حالة أوفلاين
+      if (!state.isOnline && !state.activeOrder) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636a9 9 0 010 12.728m-2.829-2.829a5 5 0 010-7.07m-4.243 2.122L3 3m18 18l-8.293-8.293" />
+              </svg>
+            </div>
+            <h3 class="font-extrabold text-sm text-brand-navy">أنت حالياً غير متصل (أوفلاين)</h3>
+            <p class="text-xs text-slate-500">قم بتفعيل زر "متصل • أونلاين" في الأعلى لبدء استقبال طلبات بلطيم.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // حالة وجود طلب نشط قيد التنفيذ
+      if (state.activeOrder) {
+        const ord = state.activeOrder;
+        const nextBtnText = state.activeStep === 0 ? 'تأكيد الاستلام من المتجر'
+          : state.activeStep === 1 ? 'بدء التوجه إلى العميل'
+          : 'تأكيد التسليم وإضافة الأرباح';
+
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-4 shadow-md border-2 border-brand-navy space-y-3 slide-up">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="bg-brand-orange text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">طلب نشط</span>
+                <span class="text-xs font-extrabold text-brand-navy">#${ord.id} • ${ord.type}</span>
+              </div>
+              <span class="text-xs font-black text-brand-green">+${ord.fee + ord.bonus} ج.م.</span>
+            </div>
+
+            <!-- شريط خطوات التوصيل -->
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              ${[0, 1, 2].map(idx => `
+                <div class="p-1.5 rounded-xl border text-[10px] font-bold ${state.activeStep >= idx ? 'bg-green-50 border-brand-green text-brand-green' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                  ${idx + 1}. ${stepLabels[idx]}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="space-y-1.5 text-xs bg-slate-50 p-3 rounded-2xl border border-slate-100">
+              <p><strong class="text-brand-orange">الاستلام:</strong> ${ord.pickup}</p>
+              <p><strong class="text-brand-green">التسليم:</strong> ${ord.dropoff}</p>
+              <p><strong class="text-brand-navy">التحصيل كاش:</strong> ${ord.codAmount} ج.م.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <a href="tel:${ord.customerPhone}" class="bg-slate-100 hover:bg-slate-200 text-brand-navy text-xs font-extrabold py-2.5 rounded-xl text-center transition">اتصال بالعميل</a>
+              <a href="https://wa.me/20${ord.customerPhone.slice(1)}" target="_blank" rel="noopener" class="bg-green-50 hover:bg-green-100 text-brand-green text-xs font-extrabold py-2.5 rounded-xl text-center border border-green-200 transition">واتساب العميل</a>
+            </div>
+
+            <button onclick="advanceOrderStep()" class="w-full bg-brand-navy hover:bg-brand-navyDark text-white font-extrabold text-sm py-3 rounded-2xl shadow transition active:scale-95">
+              ${nextBtnText}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // حالة وجود طلب جديد متاح
+      if (state.incomingOrder) {
+        const ord = state.incomingOrder;
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-4 shadow-md border border-slate-200 space-y-3 slide-up">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-black text-base text-brand-navy flex items-center gap-1.5">
+                  طلب جديد متاح!
+                  <span class="text-brand-orange">⚡</span>
+                </h3>
+                <p class="text-[11px] font-semibold text-slate-500">نوع الطلب: <strong class="text-brand-navy">${ord.type}</strong> • #${ord.id}</p>
+              </div>
+              <div class="w-12 h-12 rounded-full border-4 border-brand-green bg-green-50 flex flex-col items-center justify-center shrink-0">
+                <span id="order-countdown" class="text-sm font-black text-brand-navy leading-none">${state.timerSeconds}</span>
+                <span class="text-[8px] font-bold text-slate-500">ثانية</span>
+              </div>
+            </div>
+
+            <!-- شريط التقدم للعداد -->
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="order-countdown-bar" class="h-full bg-brand-navy rounded-full transition-all duration-1000 linear" style="width: ${(state.timerSeconds / 30) * 100}%;"></div>
+            </div>
+
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-orange shrink-0"></span>
+                <span class="font-bold text-slate-800">${ord.pickup}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-green shrink-0"></span>
+                <span class="font-bold text-slate-800">${ord.dropoff}</span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+                <span class="text-slate-600 font-semibold">المسافة: <strong class="text-brand-navy">${ord.distance}</strong></span>
+                <span class="text-slate-600 font-semibold">كاش عند الاستلام: <strong class="text-brand-navy">${ord.codAmount} ج.م.</strong></span>
+              </div>
+              <div class="bg-green-50 border border-green-200 rounded-xl px-3 py-2 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">أرباحك من الطلب</span>
+                <span class="text-sm font-black text-brand-green">${ord.fee} ج.م. + بونص ${ord.bonus} ج.م.</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="acceptIncomingOrder()" class="col-span-2 bg-brand-green hover:bg-brand-greenDark text-white font-extrabold text-sm py-3 rounded-2xl shadow-md transition active:scale-95">
+                قبول الطلب
+              </button>
+              <button onclick="rejectIncomingOrder()" class="col-span-1 bg-white hover:bg-red-50 text-red-600 border-2 border-red-200 font-extrabold text-sm py-3 rounded-2xl transition active:scale-95">
+                رفض
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================
+    // شاشة الطلبات (التبويبات الفرعية)
+    // =========================================================
+    function switchOrdersSubTab(sub) {
+      state.ordersSubTab = sub;
+      ['active', 'completed', 'history'].forEach(k => {
+        const b = document.getElementById(`orders-sub-${k}`);
+        b.className = k === sub
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-brand-navy text-white transition'
+          : 'py-2 rounded-xl text-xs font-bold text-slate-600 transition';
+      });
+      renderOrdersTab();
+    }
+
+    function renderOrdersTab() {
+      const container = document.getElementById('orders-list-container');
+      if (state.ordersSubTab === 'active') {
+        if (!state.activeOrder) {
+          container.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center text-xs font-bold text-slate-500 border border-slate-100">لا يوجد طلب نشط حالياً. اقبل طلباً من الشاشة الرئيسية ليظهر هنا.</div>`;
+        } else {
+          const o = state.activeOrder;
+          container.innerHTML = `
+            <div class="bg-white rounded-3xl p-4 shadow-sm border border-brand-navy space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-extrabold text-brand-navy">#${o.id} • ${o.type}</span>
+                <span class="bg-orange-100 text-brand-orangeDark text-[10px] font-extrabold px-2 py-0.5 rounded-full">${stepLabels[state.activeStep]}</span>
+              </div>
+              <p class="text-xs text-slate-700"><strong>من:</strong> ${o.pickup}</p>
+              <p class="text-xs text-slate-700"><strong>إلى:</strong> ${o.dropoff}</p>
+              <div class="flex gap-2 pt-2">
+                <a href="tel:${o.customerPhone}" class="flex-1 bg-brand-navy text-white text-center py-2 rounded-xl text-xs font-bold">اتصال بالعميل</a>
+                <a href="https://wa.me/20${o.customerPhone.slice(1)}" target="_blank" rel="noopener" class="flex-1 bg-brand-green text-white text-center py-2 rounded-xl text-xs font-bold">واتساب</a>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        const list = state.ordersSubTab === 'completed' ? state.completedOrders : [
+          ...state.completedOrders,
+          { id: 'RDY-4012', type: 'صيدلية', pickup: 'صيدلية بلطيم', dropoff: 'الخاشعة، عمارة 7', fee: 20, bonus: 4, time: 'أمس • 08:20 م' }
+        ];
+        container.innerHTML = list.map(o => `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-brand-navy">#${o.id}</span>
+                <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold">${o.type}</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-1">${o.dropoff}</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">${o.time}</p>
+            </div>
+            <div class="text-left">
+              <p class="text-sm font-black text-brand-green">+${o.fee + o.bonus} ج.م.</p>
+              <span class="text-[10px] font-bold text-green-600">مكتمل ✓</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================
+    // شاشة المحفظة والسحب
+    // =========================================================
+    function renderTransactions() {
+      const container = document.getElementById('wallet-transactions');
+      container.innerHTML = state.transactions.map(t => `
+        <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+          <div>
+            <p class="text-xs font-bold text-brand-navy">${t.title}</p>
+            <p class="text-[10px] text-slate-400">${t.time}</p>
+          </div>
+          <span class="text-xs font-black ${t.positive ? 'text-brand-green' : 'text-red-500'}">${t.amount}</span>
+        </div>
+      `).join('');
+    }
+
+    function openWithdrawModal() {
+      document.getElementById('withdraw-modal').classList.remove('hidden');
+    }
+    function closeWithdrawModal() {
+      document.getElementById('withdraw-modal').classList.add('hidden');
+    }
+    function submitWithdraw() {
+      const amount = parseFloat(document.getElementById('withdraw-amount').value || 0);
+      const method = document.getElementById('withdraw-method').value;
+      if (isNaN(amount) || amount < 50) {
+        showToast('أقل مبلغ للسحب هو 50 ج.م.', 'warn');
+        return;
+      }
+      if (amount > state.walletBalance) {
+        showToast('الرصيد المتاح غير كافٍ لإتمام السحب', 'warn');
+        return;
+      }
+      state.walletBalance -= amount;
+      state.transactions.unshift({
+        title: `طلب سحب (${method})`,
+        time: 'اليوم • الآن',
+        amount: `-${amount} ج.م.`,
+        positive: false
+      });
+      closeWithdrawModal();
+      updateAllStatsUI();
+      renderTransactions();
+      showToast(`تم إرسال طلب سحب ${amount} ج.م. عبر ${method}`, 'success');
+    }
+
+    // =========================================================
+    // شاشة الدعم والشيفتات
+    // =========================================================
+    function renderShifts() {
+      const container = document.getElementById('shifts-container');
+      container.innerHTML = state.shifts.map((s, idx) => `
+        <button onclick="toggleShift(${idx})" class="w-full p-3 rounded-2xl border-2 flex items-center justify-between transition ${s.active ? 'border-brand-green bg-green-50' : 'border-slate-200 bg-slate-50'}">
+          <div class="text-right">
+            <p class="text-xs font-extrabold ${s.active ? 'text-brand-navy' : 'text-slate-500'}">${s.name}</p>
+            <p class="text-[11px] text-slate-500">${s.time}</p>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl ${s.active ? 'bg-brand-green text-white' : 'bg-slate-200 text-slate-600'}">
+            ${s.active ? 'مفعّل' : 'غير مفعّل'}
+          </span>
+        </button>
+      `).join('');
+    }
+    function toggleShift(idx) {
+      state.shifts[idx].active = !state.shifts[idx].active;
+      renderShifts();
+      showToast(`تم تحديث ${state.shifts[idx].name}`, 'success');
+    }
+
+    // =========================================================
+    // شاشة الحساب والإعدادات
+    // =========================================================
+    function selectVehicle(v) {
+      const moto = document.getElementById('veh-moto');
+      const bike = document.getElementById('veh-bike');
+      if (v === 'موتوسيكل') {
+        moto.className = 'p-3 rounded-2xl border-2 border-brand-navy bg-blue-50/70 text-brand-navy flex flex-col items-center gap-1 transition';
+        bike.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 flex flex-col items-center gap-1 transition';
+      } else {
+        bike.className = 'p-3 rounded-2xl border-2 border-brand-navy bg-blue-50/70 text-brand-navy flex flex-col items-center gap-1 transition';
+        moto.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 flex flex-col items-center gap-1 transition';
+      }
+      showToast(`تم اختيار المركبة: ${v}`, 'success');
+    }
+
+    function toggleSetting(btn, name) {
+      const isOn = btn.classList.contains('bg-brand-green');
+      btn.classList.toggle('bg-brand-green', !isOn);
+      btn.classList.toggle('justify-end', !isOn);
+      btn.classList.toggle('bg-slate-300', isOn);
+      btn.classList.toggle('justify-start', isOn);
+      showToast(`${isOn ? 'إيقاف' : 'تفعيل'} ${name}`, 'info');
+    }
+
+    function toggleSoundSetting(btn) {
+      state.soundEnabled = !state.soundEnabled;
+      toggleSetting(btn, 'صوت الطلب الجديد');
+    }
+
+    // =========================================================
+    // تهيئة التطبيق عند التحميل
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAllStatsUI();
+      renderTransactions();
+      renderShifts();
+      loadNextIncomingOrder();
+    });
+  </script>
+</body>
+</html>
