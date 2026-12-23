@@ -1196,35 +1196,76 @@ const db = getFirestore(app);
     <h2 style="margin: 0 0 6px; color: #0B2D5C; font-size: 22px; font-weight: 800;">
       كباتن جاهز READY
     </h2>
-    <p style="margin: 0 0 18px; color: #64748b; font-size: 13px;">
+    <p id="captainLoginSubtitle" style="margin: 0 0 18px; color: #64748b; font-size: 13px;">
       أدخل اسمك ورقم موبايلك المسجل في الإدارة
     </p>
 
-    <label for="captainNameInput" style="display: block; text-align: right; font-size: 13px; font-weight: 700; color: #0B2D5C; margin-bottom: 6px;">
-      اسم الكابتن
-    </label>
-    <input id="captainNameInput" type="text" placeholder="مثال: محمود حسن" autocomplete="name" style="
-      width: 100%; padding: 12px; border-radius: 12px;
-      border: 1.5px solid #cbd5e1; font-size: 14px;
-      margin-bottom: 14px; box-sizing: border-box; outline: none;
-    ">
+    <!-- الخطوة 1: الاسم ورقم الموبايل -->
+    <div id="captainStepDetails">
+      <label for="captainNameInput" style="display: block; text-align: right; font-size: 13px; font-weight: 700; color: #0B2D5C; margin-bottom: 6px;">
+        اسم الكابتن
+      </label>
+      <input id="captainNameInput" type="text" placeholder="مثال: عبده البيلي" autocomplete="name" style="
+        width: 100%; padding: 12px; border-radius: 12px;
+        border: 1.5px solid #cbd5e1; font-size: 14px;
+        margin-bottom: 14px; box-sizing: border-box; outline: none;
+      ">
 
-    <label for="captainPhoneInput" style="display: block; text-align: right; font-size: 13px; font-weight: 700; color: #0B2D5C; margin-bottom: 6px;">
-      رقم الموبايل
-    </label>
-    <input id="captainPhoneInput" type="tel" inputmode="numeric" placeholder="010xxxxxxxx" autocomplete="tel" style="
-      width: 100%; padding: 12px; border-radius: 12px;
-      border: 1.5px solid #cbd5e1; font-size: 14px;
-      margin-bottom: 16px; box-sizing: border-box; outline: none;
-    ">
+      <label for="captainPhoneInput" style="display: block; text-align: right; font-size: 13px; font-weight: 700; color: #0B2D5C; margin-bottom: 6px;">
+        رقم الموبايل
+      </label>
+      <input id="captainPhoneInput" type="tel" inputmode="numeric" placeholder="010xxxxxxxx" autocomplete="tel" style="
+        width: 100%; padding: 12px; border-radius: 12px;
+        border: 1.5px solid #cbd5e1; font-size: 14px;
+        margin-bottom: 16px; box-sizing: border-box; outline: none;
+      ">
 
-    <button id="captainLoginBtn" type="button" style="
-      width: 100%; padding: 13px; border: none; border-radius: 12px;
-      background: #16A34A; color: #fff; font-size: 15px; font-weight: 700;
-      cursor: pointer;
-    ">
-      دخول وبدء العمل
-    </button>
+      <button id="captainRequestOtpBtn" type="button" style="
+        width: 100%; padding: 13px; border: none; border-radius: 12px;
+        background: #16A34A; color: #fff; font-size: 15px; font-weight: 700;
+        cursor: pointer;
+      ">
+        إرسال رمز التحقق
+      </button>
+    </div>
+
+    <!-- الخطوة 2: إظهار الرمز وتأكيده -->
+    <div id="captainStepOtp" style="display: none;">
+      <div style="
+        background: #f1f5f9; border: 1.5px dashed #0B2D5C;
+        border-radius: 14px; padding: 12px; margin-bottom: 14px;
+      ">
+        <div style="font-size: 12px; color: #475569; margin-bottom: 4px;">رمز التحقق الخاص بك</div>
+        <div id="captainGeneratedOtp" style="
+          font-size: 26px; font-weight: 800; letter-spacing: 6px; color: #0B2D5C;
+        ">------</div>
+      </div>
+
+      <label for="captainOtpInput" style="display: block; text-align: right; font-size: 13px; font-weight: 700; color: #0B2D5C; margin-bottom: 6px;">
+        أدخل الرمز الظاهر لتأكيد الدخول
+      </label>
+      <input id="captainOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="000000" style="
+        width: 100%; padding: 12px; border-radius: 12px;
+        border: 1.5px solid #cbd5e1; font-size: 18px; text-align: center;
+        letter-spacing: 6px; margin-bottom: 12px; box-sizing: border-box; outline: none;
+      ">
+
+      <button id="captainVerifyOtpBtn" type="button" style="
+        width: 100%; padding: 13px; border: none; border-radius: 12px;
+        background: #16A34A; color: #fff; font-size: 15px; font-weight: 700;
+        cursor: pointer; margin-bottom: 8px;
+      ">
+        دخول وبدء العمل
+      </button>
+
+      <button id="captainBackBtn" type="button" style="
+        width: 100%; padding: 9px; border: none; border-radius: 10px;
+        background: transparent; color: #475569; font-size: 13px; font-weight: 600;
+        cursor: pointer;
+      ">
+        تعديل الاسم أو رقم الموبايل
+      </button>
+    </div>
 
     <p id="captainLoginError" style="
       margin: 10px 0 0; color: #dc2626; font-size: 12px; display: none;
