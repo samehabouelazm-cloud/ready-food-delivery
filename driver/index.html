@@ -1285,11 +1285,13 @@ const db = getFirestore(app);
   } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
-    // ضع نفس إعدادات Firebase الخاصة بـ ReadyStore هنا
+    // ضع إعدادات مشروع ReadyStore الحقيقية هنا
   };
 
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  const hasValidConfig = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+  const db = hasValidConfig
+    ? getFirestore(getApps().length ? getApps()[0] : initializeApp(firebaseConfig))
+    : null;
 
   function normalizePhone(raw) {
     let digits = (raw || "").replace(/\D/g, "");
@@ -1302,58 +1304,44 @@ const db = getFirestore(app);
     return (raw || "").trim().replace(/\s+/g, " ").replace(/أ|إ|آ/g, "ا").toLowerCase();
   }
 
-  function generateOtp() {
-    return String(Math.floor(100000 + Math.random() * 900000));
-  }
-
-  async function findDriverByPhone(normalizedPhone, rawPhone) {
-    const fields = ["phone", "mobile", "phoneNumber"];
-    const variants = Array.from(new Set([normalizedPhone, `0${normalizedPhone}`.replace(/^00/, "0"), rawPhone.trim()].filter(Boolean)));
-
-    for (const field of fields) {
-      for (const val of variants) {
-        const snap = await getDocs(query(collection(db, "drivers"), where(field, "==", val)));
-        if (!snap.empty) return snap.docs;
-      }
-    }
-    return [];
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
+  function initCaptainAuth() {
     const modal = document.getElementById("captainLoginModal");
     const stepDetails = document.getElementById("captainStepDetails");
     const stepOtp = document.getElementById("captainStepOtp");
     const subtitle = document.getElementById("captainLoginSubtitle");
-
     const nameInput = document.getElementById("captainNameInput");
     const phoneInput = document.getElementById("captainPhoneInput");
     const otpInput = document.getElementById("captainOtpInput");
     const otpDisplay = document.getElementById("captainGeneratedOtp");
-
     const requestBtn = document.getElementById("captainRequestOtpBtn");
     const verifyBtn = document.getElementById("captainVerifyOtpBtn");
     const backBtn = document.getElementById("captainBackBtn");
     const errorEl = document.getElementById("captainLoginError");
 
+    if (!modal || !requestBtn || requestBtn.dataset.bound === "1") return;
+    requestBtn.dataset.bound = "1";
+
+    const saved = localStorage.getItem("jahez_active_captain");
+    if (saved) {
+      window.ACTIVE_CAPTAIN = JSON.parse(saved);
+      modal.style.display = "none";
+      return;
+    }
+
     let pendingCaptain = null;
     let pendingOtp = null;
     let otpExpiresAt = 0;
 
-    const saved = localStorage.getItem("jahez_active_captain");
-    if (saved && modal) {
-      window.ACTIVE_CAPTAIN = JSON.parse(saved);
-      modal.style.display = "none";
-    }
-
     const showError = (msg) => {
+      if (!errorEl) return;
       errorEl.textContent = msg;
       errorEl.style.display = "block";
     };
 
-    requestBtn?.addEventListener("click", async () => {
-      const enteredName = (nameInput.value || "").trim();
-      const normalizedPhone = normalizePhone(phoneInput.value);
-      errorEl.style.display = "none";
+    requestBtn.addEventListener("click", async () => {
+      const enteredName = (nameInput?.value || "").trim();
+      const normalizedPhone = normalizePhone(phoneInput?.value || "");
+      if (errorEl) errorEl.style.display = "none";
 
       if (!enteredName || normalizedPhone.length < 10) {
         showError("أدخل الاسم ورقم الموبايل بشكل صحيح.");
@@ -1364,42 +1352,59 @@ const db = getFirestore(app);
       requestBtn.textContent = "جاري التحقق...";
 
       try {
-        const docs = await findDriverByPhone(normalizedPhone, phoneInput.value);
-        const matchedDoc = docs.find((d) => {
-          const data = d.data();
-          const docName = normalizeName(data.name || data.fullName || data.driverName || "");
-          const isActive = data.active !== false && data.status !== "suspended";
-          return isActive && docName === normalizeName(enteredName);
-        });
+        let matchedCaptain = { id: "local-" + normalizedPhone, name: enteredName, phone: normalizedPhone };
 
-        if (!matchedDoc) {
-          showError("هذا الاسم أو رقم الموبايل غير مسجل ككابتن في الإدارة.");
-          return;
+        if (db) {
+          const fields = ["phone", "mobile", "phoneNumber"];
+          const variants = Array.from(new Set([normalizedPhone, `0${normalizedPhone}`, (phoneInput.value || "").trim()].filter(Boolean)));
+          let foundDoc = null;
+
+          for (const field of fields) {
+            for (const val of variants) {
+              const snap = await getDocs(query(collection(db, "drivers"), where(field, "==", val)));
+              foundDoc = snap.docs.find((d) => {
+                const data = d.data();
+                const docName = normalizeName(data.name || data.fullName || data.driverName || "");
+                const active = data.active !== false && data.status !== "suspended";
+                return active && (!docName || docName === normalizeName(enteredName));
+              });
+              if (foundDoc) break;
+            }
+            if (foundDoc) break;
+          }
+
+          if (!foundDoc) {
+            showError("الاسم أو رقم الموبايل غير مسجل ككابتن في الإدارة.");
+            return;
+          }
+          matchedCaptain = { id: foundDoc.id, ...foundDoc.data() };
         }
 
-        pendingCaptain = { id: matchedDoc.id, ...matchedDoc.data() };
-        pendingOtp = generateOtp();
+        pendingCaptain = matchedCaptain;
+        pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
         otpExpiresAt = Date.now() + 5 * 60 * 1000;
 
-        await addDoc(collection(db, "driver_verifications"), {
-          driverId: matchedDoc.id,
-          name: enteredName,
-          phone: normalizedPhone,
-          otp: pendingOtp,
-          status: "pending",
-          createdAt: serverTimestamp()
-        }).catch(() => {});
+        if (db) {
+          await addDoc(collection(db, "driver_verifications"), {
+            driverId: matchedCaptain.id,
+            name: enteredName,
+            phone: normalizedPhone,
+            otp: pendingOtp,
+            status: "pending",
+            createdAt: serverTimestamp()
+          }).catch((e) => console.warn("OTP log skipped:", e));
+        }
 
-        otpDisplay.textContent = pendingOtp;
-        otpInput.value = "";
-        subtitle.textContent = "تم توليد رمز التحقق لرقم " + normalizedPhone;
-        stepDetails.style.display = "none";
-        stepOtp.style.display = "block";
+        if (otpDisplay) otpDisplay.textContent = pendingOtp;
+        if (otpInput) otpInput.value = "";
+        if (subtitle) subtitle.textContent = "تم توليد رمز التحقق لرقم " + normalizedPhone;
+        if (stepDetails) stepDetails.style.display = "none";
+        if (stepOtp) stepOtp.style.display = "block";
       } catch (err) {
-        console.error("Captain OTP request error:", err);
+        console.error("Captain OTP error:", err);
         showError(err?.code === "permission-denied"
-          ? "صلاحيات Firestore تمنع قراءة بيانات الكباتن (permission-denied)."
-          : "تعذر التحقق من الإدارة حالياً، حاول مرة أخرى.");
+          ? "صلاحيات Firestore تمنع القراءة (permission-denied)."
+          : "حدث خطأ أثناء التحقق: " + (err?.message || "راجع الكونسول"));
       } finally {
         requestBtn.disabled = false;
         requestBtn.textContent = "إرسال رمز التحقق";
@@ -1407,21 +1412,10 @@ const db = getFirestore(app);
     });
 
     verifyBtn?.addEventListener("click", () => {
-      errorEl.style.display = "none";
-      const code = (otpInput.value || "").trim();
-
-      if (!pendingCaptain || !pendingOtp) {
-        showError("اطلب رمز التحقق أولاً.");
-        return;
-      }
-      if (Date.now() > otpExpiresAt) {
-        showError("انتهت صلاحية الرمز، ارجع وأعد إرساله.");
-        return;
-      }
-      if (code !== pendingOtp) {
-        showError("رمز التحقق غير مطابق للرمز الظاهر.");
-        return;
-      }
+      const code = (otpInput?.value || "").trim();
+      if (!pendingCaptain || !pendingOtp) return showError("اطلب رمز التحقق أولاً.");
+      if (Date.now() > otpExpiresAt) return showError("انتهت صلاحية الرمز، ارجع وأعد إرساله.");
+      if (code !== pendingOtp) return showError("رمز التحقق غير مطابق.");
 
       localStorage.setItem("jahez_active_captain", JSON.stringify(pendingCaptain));
       window.ACTIVE_CAPTAIN = pendingCaptain;
@@ -1431,10 +1425,16 @@ const db = getFirestore(app);
     backBtn?.addEventListener("click", () => {
       pendingCaptain = null;
       pendingOtp = null;
-      errorEl.style.display = "none";
-      stepOtp.style.display = "none";
-      stepDetails.style.display = "block";
-      subtitle.textContent = "أدخل اسمك ورقم موبايلك المسجل في الإدارة";
+      if (errorEl) errorEl.style.display = "none";
+      if (stepOtp) stepOtp.style.display = "none";
+      if (stepDetails) stepDetails.style.display = "block";
+      if (subtitle) subtitle.textContent = "أدخل اسمك ورقم موبايلك المسجل في الإدارة";
     });
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCaptainAuth);
+  } else {
+    initCaptainAuth();
+  }
 </script>
