@@ -1166,6 +1166,26 @@
     });
   </script>
   <script>
+    // مثال قراءة الكباتن من Firestore داخل driver/index.html
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  // ضع نفس إعدادات Firebase الموجودة في صفحة الإدارة هنا
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// تحديث قائمة الكباتن لحظياً بمجرد إضافتهم من الإدارة
+onSnapshot(collection(db, "drivers"), (snapshot) => {
+  const driversList = [];
+  snapshot.forEach((doc) => {
+    driversList.push({ id: doc.id, ...doc.data() });
+  });
+  console.log("الكباتن المربوطون:", driversList);
+  // هنا نحدث واجهة اختيار/دخول الكابتن في التطبيق
+});
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/driver/sw.js', { scope: '/driver/' })
