@@ -1,27 +1,27 @@
 {
-  "name": "جاهز READY | المتجر الرسمي في بلطيم",
-  "short_name": "جاهز READY",
-  "description": "فول وطعمية، سمكة مشوية، مخبوزات، عطارة، سوبر ماركت وإلكترونيات مع توصيل داخل وخارج بلطيم.",
-  "start_url": "/",
-  "scope": "/",
+  "name": "كباتن جاهز READY | التوصيل في بلطيم",
+  "short_name": "كباتن جاهز",
+  "description": "تطبيق مناديب وكباتن التوصيل في بلطيم والمصيف والبرج والخاشعة",
+  "start_url": "/driver/",
+  "scope": "/driver/",
   "display": "standalone",
   "orientation": "portrait",
+  "background_color": "#0B2D5C",
+  "theme_color": "#0B2D5C",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#ffffff",
-  "theme_color": "#16a34a",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/driver/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/driver/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
-    ]
-    }
+  ]
+}
