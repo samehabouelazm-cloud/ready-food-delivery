@@ -1196,6 +1196,7 @@ onSnapshot(collection(db, "drivers"), (snapshot) => {
 </script>
 </body>
 <!-- شاشة تسجيل دخول الكابتن -->
+<!-- شاشة تسجيل دخول الكابتن بالاسم ورقم الموبايل -->
 <div id="captainLoginModal" style="
   position: fixed; inset: 0; z-index: 9999;
   background: rgba(11, 45, 92, 0.96);
@@ -1211,24 +1212,22 @@ onSnapshot(collection(db, "drivers"), (snapshot) => {
       كباتن جاهز READY
     </h2>
     <p style="margin: 0 0 18px; color: #64748b; font-size: 13px;">
-      اختر اسمك من القائمة لتسجيل الدخول
+      أدخل اسمك ورقم موبايلك المسجل في الإدارة
     </p>
 
-    <label for="captainSelect" style="display: block; text-align: right; font-size: 13px; font-weight: 700; color: #0B2D5C; margin-bottom: 6px;">
+    <label for="captainNameInput" style="display: block; text-align: right; font-size: 13px; font-weight: 700; color: #0B2D5C; margin-bottom: 6px;">
       اسم الكابتن
     </label>
-    <select id="captainSelect" style="
+    <input id="captainNameInput" type="text" placeholder="مثال: محمود حسن" autocomplete="name" style="
       width: 100%; padding: 12px; border-radius: 12px;
       border: 1.5px solid #cbd5e1; font-size: 14px;
-      margin-bottom: 14px; background: #f8fafc; outline: none;
+      margin-bottom: 14px; box-sizing: border-box; outline: none;
     ">
-      <option value="">جاري تحميل قائمة الكباتن...</option>
-    </select>
 
-    <label for="captainPass" style="display: block; text-align: right; font-size: 13px; font-weight: 700; color: #0B2D5C; margin-bottom: 6px;">
-      رقم الهاتف أو كود الدخول (اختياري)
+    <label for="captainPhoneInput" style="display: block; text-align: right; font-size: 13px; font-weight: 700; color: #0B2D5C; margin-bottom: 6px;">
+      رقم الموبايل
     </label>
-    <input id="captainPass" type="text" placeholder="مثال: 010xxxxxxxx" style="
+    <input id="captainPhoneInput" type="tel" inputmode="numeric" placeholder="010xxxxxxxx" autocomplete="tel" style="
       width: 100%; padding: 12px; border-radius: 12px;
       border: 1.5px solid #cbd5e1; font-size: 14px;
       margin-bottom: 16px; box-sizing: border-box; outline: none;
@@ -1247,4 +1246,3 @@ onSnapshot(collection(db, "drivers"), (snapshot) => {
     "></p>
   </div>
 </div>
-</html>
