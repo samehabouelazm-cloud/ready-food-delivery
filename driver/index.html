@@ -1178,21 +1178,6 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 // تحديث قائمة الكباتن لحظياً بمجرد إضافتهم من الإدارة
-onSnapshot(collection(db, "drivers"), (snapshot) => {
-  const driversList = [];
-  snapshot.forEach((doc) => {
-    driversList.push({ id: doc.id, ...doc.data() });
-  });
-  console.log("الكباتن المربوطون:", driversList);
-  // هنا نحدث واجهة اختيار/دخول الكابتن في التطبيق
-});
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/driver/sw.js', { scope: '/driver/' })
-        .then((reg) => console.log('Captain SW registered:', reg.scope))
-        .catch((err) => console.error('Captain SW error:', err));
-    });
-  }
 </script>
 </body>
 <!-- شاشة تسجيل دخول الكابتن -->
