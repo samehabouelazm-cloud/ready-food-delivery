@@ -1165,5 +1165,14 @@
       loadNextIncomingOrder();
     });
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/driver/sw.js', { scope: '/driver/' })
+        .then((reg) => console.log('Captain SW registered:', reg.scope))
+        .catch((err) => console.error('Captain SW error:', err));
+    });
+  }
+</script>
 </body>
 </html>
