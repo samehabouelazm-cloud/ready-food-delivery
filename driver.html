@@ -154,15 +154,14 @@
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     // ضع إعدادات مشروع Firebase الحقيقية هنا (أو اتركها فارغة للوضع المحلي المؤقت)
-    const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
-    };
-
+const FIREBASE_CONFIG = {
+  apiKey: "ضع_القيمة_هنا",
+  authDomain: "ضع_القيمة_هنا",
+  projectId: "ضع_القيمة_هنا",
+  storageBucket: "ضع_القيمة_هنا",
+  messagingSenderId: "ضع_القيمة_هنا",
+  appId: "ضع_القيمة_هنا"
+};
     const HAS_FIREBASE_CONFIG = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
     const db = HAS_FIREBASE_CONFIG
       ? getFirestore(getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG))
