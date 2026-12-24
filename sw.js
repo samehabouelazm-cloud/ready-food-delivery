@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jahez-captain-v2';
+const CACHE_NAME = 'jahez-captain-v3';
 const ASSETS_TO_CACHE = [
   '/driver/',
   '/driver/index.html',
@@ -26,8 +26,28 @@ self.addEventListener('activate', (event) => {
   );
   self.clients.claim();
 });
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  const isHtmlOrScript =
+    event.request.mode === 'navigate' ||
+    event.request.destination === 'document' ||
+    event.request.destination === 'script';
+
+  if (isHtmlOrScript) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       return (
