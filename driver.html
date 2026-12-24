@@ -324,49 +324,70 @@ const FIREBASE_CONFIG = {
       });
     }
 
-    function startOrdersListener() {
-      if (unsubscribeOrders) {
-        unsubscribeOrders();
-        unsubscribeOrders = null;
-      }
+function setSyncStatus(text) {
+  const syncIndicator = document.getElementById("syncIndicator");
+  if (syncIndicator) syncIndicator.textContent = text;
+}
 
-      updateOnlineUI();
+function startOrdersListener() {
+  if (unsubscribeOrders) {
+    unsubscribeOrders();
+    unsubscribeOrders = null;
+  }
 
-      if (!db || !window.ACTIVE_CAPTAIN || !window.CAPTAIN_ONLINE) {
-        renderOrders([]);
-        return;
-      }
+  updateOnlineUI();
 
-      const q = query(
-        collection(db, "orders"),
-        where("status", "in", ["pending_driver", "assigned", "preparing"])
-      );
+  if (!window.ACTIVE_CAPTAIN) {
+    setSyncStatus("في انتظار تسجيل الدخول");
+    renderOrders([]);
+    return;
+  }
 
-      unsubscribeOrders = onSnapshot(
-        q,
-        (snap) => {
-          const capId = String(window.ACTIVE_CAPTAIN.id || "");
-          const capPhone = getCaptainPhone(window.ACTIVE_CAPTAIN);
+  if (!window.CAPTAIN_ONLINE) {
+    setSyncStatus("وضع أوفلاين");
+    renderOrders([]);
+    return;
+  }
 
-          const realOrders = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .filter((o) => {
-              if (o.isDemo === true || o.mock === true) return false;
-              const assignedId = String(o.driverId || o.captainId || "");
-              const assignedPhone = normalizePhone(o.driverPhone || "");
-              if (!assignedId && !assignedPhone) return true;
-              return assignedId === capId || (capPhone && assignedPhone === capPhone);
-            });
+  if (!db) {
+    setSyncStatus("غير مربوط بـ Firebase");
+    renderOrders([]);
+    return;
+  }
 
-          renderOrders(realOrders);
-        },
-        (err) => {
-          console.error("Orders snapshot error:", err);
-          renderOrders([]);
-        }
-      );
+  setSyncStatus("جاري الاتصال...");
+
+  const q = query(
+    collection(db, "orders"),
+    where("status", "in", ["pending_driver", "assigned", "preparing"])
+  );
+
+  unsubscribeOrders = onSnapshot(
+    q,
+    (snap) => {
+      setSyncStatus("مزامنة مباشرة");
+      const capId = String(window.ACTIVE_CAPTAIN.id || "");
+      const capPhone = getCaptainPhone(window.ACTIVE_CAPTAIN);
+
+      const realOrders = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((o) => {
+          if (o.isDemo === true || o.mock === true) return false;
+          const assignedId = String(o.driverId || o.captainId || "");
+          const assignedPhone = normalizePhone(o.driverPhone || "");
+          if (!assignedId && !assignedPhone) return true;
+          return assignedId === capId || (capPhone && assignedPhone === capPhone);
+        });
+
+      renderOrders(realOrders);
+    },
+    (err) => {
+      console.error("Orders snapshot error:", err);
+      setSyncStatus(err?.code === "permission-denied" ? "خطأ صلاحيات Firestore" : "تعذر المزامنة");
+      renderOrders([]);
     }
-
+  );
+}
     async function findRegisteredDriver(enteredName, normalizedPhone, rawPhone) {
       if (!db) {
         return {
