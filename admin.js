@@ -41,7 +41,13 @@ let latestOrdersCache = [];
 let activePickerOrderId = null;
 let pickerMenuEl = null;
 
-function escapeHtml(value = "") {
+function getDriversCollection() {
+  if (Array.isArray(window.DRIVERS_LIST)) return window.DRIVERS_LIST;
+  if (Array.isArray(window.drivers)) return window.drivers;
+  return [];
+}
+
+function escapeAdminHtml(value = "") {
   return String(value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -49,106 +55,102 @@ function escapeHtml(value = "") {
     .replace(/"/g, "&quot;");
 }
 
-function getDriverLabel(driver) {
+function formatDriverOption(driver) {
   const name = driver?.name || driver?.fullName || driver?.driverName || "كابتن بدون اسم";
   const count = typeof driver?.activeOrdersCount === "number" ? ` (${driver.activeOrdersCount})` : "";
   const status = driver?.statusText ? ` - ${driver.statusText}` : driver?.isOnline ? " (متاح)" : "";
   return `${name}${count}${status}`.trim();
 }
 
-function closeDriverPickerMenu({ rerenderIfPending = true } = {}) {
+function closeDriverPickerMenu({ flushCache = true } = {}) {
   activePickerOrderId = null;
   if (pickerMenuEl) {
     pickerMenuEl.remove();
     pickerMenuEl = null;
   }
-  if (rerenderIfPending && latestOrdersCache.length) {
+  if (flushCache && latestOrdersCache.length) {
     renderOrders(latestOrdersCache, { force: true });
   }
 }
 
-function positionPickerMenu(inputEl, menuEl) {
+function positionDriverPickerMenu(inputEl, menuEl) {
   const rect = inputEl.getBoundingClientRect();
-  const menuHeight = Math.min(260, menuEl.scrollHeight || 260);
-  const spaceBelow = window.innerHeight - rect.bottom;
-  const openAbove = spaceBelow < menuHeight + 12 && rect.top > menuHeight + 12;
+  const width = Math.max(rect.width, 280);
+  const height = Math.min(260, menuEl.scrollHeight || 260);
+  const openAbove = (window.innerHeight - rect.bottom) < height + 12 && rect.top > height + 12;
 
-  menuEl.style.width = `${Math.max(rect.width, 280)}px`;
-  menuEl.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 280) - 8))}px`;
-  menuEl.style.top = openAbove ? `${Math.max(8, rect.top - menuHeight - 6)}px` : `${rect.bottom + 6}px`;
+  menuEl.style.width = `${width}px`;
+  menuEl.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
+  menuEl.style.top = openAbove ? `${Math.max(8, rect.top - height - 6)}px` : `${rect.bottom + 6}px`;
 }
 
-function openDriverPickerMenu(orderId, inputEl, drivers = []) {
-  closeDriverPickerMenu({ rerenderIfPending: false });
-  activePickerOrderId = orderId;
+function openDriverPickerMenu(orderId, inputEl) {
+  closeDriverPickerMenu({ flushCache: false });
+  activePickerOrderId = String(orderId);
 
   const menu = document.createElement("div");
   menu.className = "driver-picker-menu";
   menu.setAttribute("role", "listbox");
-
-  // منع أي حدث hover أو blur من إغلاق القائمة أثناء تحريك الماوس فوق الأسماء
   menu.addEventListener("mousedown", (e) => e.preventDefault());
 
-  const queryText = (inputEl.value || "").trim().toLowerCase();
-  const filtered = (Array.isArray(drivers) ? drivers : []).filter((d) => {
-    if (!queryText) return true;
-    const hay = `${d.name || ""} ${d.fullName || ""} ${d.phone || ""} ${d.statusText || ""}`.toLowerCase();
-    return hay.includes(queryText);
+  const query = (inputEl.value || "").trim().toLowerCase();
+  const drivers = getDriversCollection().filter((d) => {
+    if (!query) return true;
+    const haystack = `${d.name || ""} ${d.fullName || ""} ${d.phone || ""} ${d.statusText || ""}`.toLowerCase();
+    return haystack.includes(query);
   });
 
-  if (!filtered.length) {
-    menu.innerHTML = `<div class="driver-picker-item" style="cursor:default;opacity:.75;">لا يوجد كابتن مطابق للبحث</div>`;
+  if (!drivers.length) {
+    menu.innerHTML = `<div class="driver-picker-item" style="cursor:default;opacity:.75;">لا يوجد كابتن مطابق</div>`;
   } else {
-    filtered.forEach((driver) => {
+    drivers.forEach((driver) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "driver-picker-item";
-      btn.textContent = getDriverLabel(driver);
-
+      btn.textContent = formatDriverOption(driver);
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
-        const driverId = driver.id ?? driver.driverId ?? "";
-        inputEl.value = driver.name || driver.fullName || "";
+        const driverId = String(driver.id ?? driver.driverId ?? "");
+        const driverName = driver.name || driver.fullName || "";
+        inputEl.value = driverName;
         inputEl.dataset.selectedDriverId = driverId;
-
-        closeDriverPickerMenu({ rerenderIfPending: false });
+        closeDriverPickerMenu({ flushCache: false });
 
         if (typeof window.assignDriverToOrder === "function") {
           await window.assignDriverToOrder(orderId, driverId, driver);
         }
         renderOrders(latestOrdersCache, { force: true });
       });
-
       menu.appendChild(btn);
     });
   }
 
   document.body.appendChild(menu);
   pickerMenuEl = menu;
-  positionPickerMenu(inputEl, menu);
+  positionDriverPickerMenu(inputEl, menu);
+}
+
+function updateOrderStageTimers(orders = []) {
+  orders.forEach((order) => {
+    const orderId = String(order.id ?? order.orderId ?? "");
+    const el = document.querySelector(`[data-order-timer="${CSS.escape(orderId)}"]`);
+    if (el && order.stageElapsedText) {
+      el.textContent = order.stageElapsedText;
+    }
+  });
 }
 
 function renderOrders(orders = [], { force = false } = {}) {
   latestOrdersCache = Array.isArray(orders) ? orders : [];
-
-  // لا تعِد بناء البطاقات أثناء فتح قائمة البحث حتى لا تختفي عند تحريك الماوس
-  if (!force && activePickerOrderId) {
-    return;
-  }
+  if (!force && activePickerOrderId) return;
 
   const container =
     document.getElementById("ordersContainer") ||
     document.getElementById("incomingOrdersList") ||
     document.querySelector("[data-orders-container]");
-
   if (!container) return;
 
-  const drivers = Array.isArray(window.DRIVERS_LIST)
-    ? window.DRIVERS_LIST
-    : Array.isArray(window.drivers)
-      ? window.drivers
-      : [];
-
+  const drivers = getDriversCollection();
   if (!latestOrdersCache.length) {
     container.innerHTML = `<div class="p-6 text-center text-slate-400">لا توجد طلبات حالياً.</div>`;
     return;
@@ -157,43 +159,27 @@ function renderOrders(orders = [], { force = false } = {}) {
   container.innerHTML = latestOrdersCache
     .map((order) => {
       const orderId = String(order.id ?? order.orderId ?? "");
-      const code = escapeHtml(order.orderCode || order.code || orderId);
-      const customerName = escapeHtml(order.customerName || order.customer?.name || "عميل");
-      const customerPhone = escapeHtml(order.customerPhone || order.phone || "");
-      const area = escapeHtml(order.area || order.deliveryZone || "داخل بلطيم");
-      const address = escapeHtml(order.address || "");
-      const total = Number(order.total ?? order.amount ?? 0);
-      const status = escapeHtml(order.status || "new");
-      const assignedDriver = drivers.find(
+      const assigned = drivers.find(
         (d) => String(d.id ?? d.driverId) === String(order.driverId ?? order.captainId ?? "")
       );
-      const selectedName = escapeHtml(assignedDriver?.name || order.driverName || "");
-      const selectedId = escapeHtml(order.driverId || order.captainId || "");
+      const selectedName = escapeAdminHtml(assigned?.name || order.driverName || "");
+      const selectedId = escapeAdminHtml(order.driverId || order.captainId || "");
 
       return `
-        <div class="order-card rounded-2xl border border-slate-700 bg-slate-900/90 p-4 mb-3 text-slate-100" data-order-id="${escapeHtml(orderId)}">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div class="font-bold text-sky-300">طلب رقم #${code}</div>
-            <span class="px-2.5 py-1 rounded-full text-xs bg-emerald-900/60 text-emerald-300">${status}</span>
+        <div class="order-card rounded-2xl border border-slate-700 bg-slate-900/90 p-4 mb-3 text-slate-100" data-order-id="${escapeAdminHtml(orderId)}">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="font-bold text-sky-300">طلب رقم #${escapeAdminHtml(order.orderCode || order.code || orderId)}</div>
+            <span class="text-xs text-amber-300" data-order-timer="${escapeAdminHtml(orderId)}">${escapeAdminHtml(order.stageElapsedText || "")}</span>
           </div>
-
-          <div class="text-sm space-y-1 text-slate-300 mb-3">
-            <div>العميل: <strong class="text-white">${customerName}</strong> — ${customerPhone}</div>
-            <div>نطاق التوصيل: ${area} | العنوان: ${address}</div>
-            <div>الإجمالي: <strong class="text-amber-300">${total} جنيه</strong></div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="driver-picker" data-driver-picker="${escapeHtml(orderId)}">
-              <input
-                type="text"
-                class="driver-search-input w-full rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"
-                placeholder="ابحث باسم الكابتن أو رقمه..."
-                value="${selectedName}"
-                data-selected-driver-id="${selectedId}"
-                autocomplete="off"
-              />
-            </div>
+          <div class="driver-picker" data-driver-picker="${escapeAdminHtml(orderId)}">
+            <input
+              type="text"
+              class="driver-search-input w-full rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-sm text-white"
+              placeholder="ابحث باسم الكابتن أو رقمه..."
+              value="${selectedName}"
+              data-selected-driver-id="${selectedId}"
+              autocomplete="off"
+            />
           </div>
         </div>
       `;
@@ -204,37 +190,36 @@ function renderOrders(orders = [], { force = false } = {}) {
     const orderId = card.dataset.orderId;
     const input = card.querySelector(".driver-search-input");
     if (!orderId || !input) return;
-
-    const showList = () => openDriverPickerMenu(orderId, input, drivers);
-
-    input.addEventListener("focus", showList);
+    const open = () => openDriverPickerMenu(orderId, input);
+    input.addEventListener("focus", open);
     input.addEventListener("click", (e) => {
       e.stopPropagation();
-      showList();
+      open();
     });
-    input.addEventListener("input", showList);
+    input.addEventListener("input", open);
   });
 }
 
-// إغلاق القائمة فقط عند النقر خارجها أو الضغط على Escape
+window.renderOrders = renderOrders;
+window.updateOrderStageTimers = updateOrderStageTimers;
+
 document.addEventListener("click", (e) => {
   if (!activePickerOrderId) return;
-  const clickedInsidePicker = e.target.closest?.(".driver-picker");
-  const clickedInsideMenu = e.target.closest?.(".driver-picker-menu");
-  if (!clickedInsidePicker && !clickedInsideMenu) {
-    closeDriverPickerMenu({ rerenderIfPending: true });
+  if (!e.target.closest?.(".driver-picker") && !e.target.closest?.(".driver-picker-menu")) {
+    closeDriverPickerMenu({ flushCache: true });
   }
 });
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && activePickerOrderId) {
-    closeDriverPickerMenu({ rerenderIfPending: true });
+    closeDriverPickerMenu({ flushCache: true });
   }
 });
 
 window.addEventListener("scroll", () => {
   if (!activePickerOrderId || !pickerMenuEl) return;
-  const input = document.querySelector(`.order-card[data-order-id="${CSS.escape(activePickerOrderId)}"] .driver-search-input`);
-  if (input) positionPickerMenu(input, pickerMenuEl);
+  const input = document.querySelector(
+    `.order-card[data-order-id="${CSS.escape(activePickerOrderId)}"] .driver-search-input`
+  );
+  if (input) positionDriverPickerMenu(input, pickerMenuEl);
 }, true);
-window.renderOrders = renderOrders;
