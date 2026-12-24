@@ -237,3 +237,4 @@ window.addEventListener("scroll", () => {
   const input = document.querySelector(`.order-card[data-order-id="${CSS.escape(activePickerOrderId)}"] .driver-search-input`);
   if (input) positionPickerMenu(input, pickerMenuEl);
 }, true);
+window.renderOrders = renderOrders;
