@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jahez-captain-v1';
+const CACHE_NAME = 'jahez-captain-v2';
 const ASSETS_TO_CACHE = [
   '/driver/',
   '/driver/index.html',
@@ -26,7 +26,6 @@ self.addEventListener('activate', (event) => {
   );
   self.clients.claim();
 });
-
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
