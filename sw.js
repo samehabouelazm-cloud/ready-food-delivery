@@ -40,3 +40,4 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+const CACHE_VERSION = "ready-store-v4"; // ارفع الرقم عن النسخة السابقة
