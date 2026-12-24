@@ -1,472 +1,580 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تطبيق الكابتن - جاهز</title>
-    <style>
-        body { font-family: Tahoma, sans-serif; background: #0f172a; color: #fff; padding: 20px; direction: rtl; }
-        .container { max-width: 600px; margin: 0 auto; background: #1e293b; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        h1, h2 { color: #f59e0b; text-align: center; }
-        .section { background: #0f172a; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #334155; }
-        select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #334155; background: #1e293b; color: #fff; box-sizing: border-box; }
-        button { cursor: pointer; font-weight: bold; border: none; border-radius: 5px; padding: 12px 15px; background: #22c55e; color: #fff; width: 100%; font-size: 15px; }
-        .map-btn { background: #3b82f6; display: block; text-align: center; padding: 10px; text-decoration: none; border-radius: 5px; color: #fff; font-weight: bold; margin-top: 10px; }
-        .order-card { background: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 2px solid #f59e0b; animation: alertPulse 1s infinite alternate; }
-        @keyframes alertPulse {
-            0% { transform: scale(1); box-shadow: 0 0 5px rgba(245, 158, 11, 0.5); }
-            100% { transform: scale(1.01); box-shadow: 0 0 20px rgba(245, 158, 11, 0.9); }
-        }
-        .sound-badge { background: #334155; padding: 10px; border-radius: 6px; text-align: center; margin-bottom: 15px; font-size: 13px; border: 1px solid #475569; display: none; }
-    </style>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBur8SO0RjrJvutWYRy7QdRepUJWtQzQLY",
-            authDomain: "readystore-542e0.firebaseapp.com",
-            projectId: "readystore-542e0",
-            storageBucket: "readystore-542e0.firebasestorage.app",
-            messagingSenderId: "698121296035",
-            appId: "1:698121296035:web:6d237104d976e11120c716",
-            measurementId: "G-56NZSGK3P2"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-
-        let currentDriverName = localStorage.getItem('jahez_logged_driver') || '';
-        let previousAssignedCount = -1;
-        let audioContext = null;
-
-        function checkAutoSound() {
-            if (localStorage.getItem('jahez_sound_enabled') === 'true') {
-                initAudioContext();
-            } else {
-                document.getElementById('soundStatusDiv').style.display = 'block';
-            }
-        }
-
-        function initAudioContext() {
-            try {
-                if (!audioContext) {
-                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioContext.state === 'suspended') {
-                    audioContext.resume();
-                }
-                localStorage.setItem('jahez_sound_enabled', 'true');
-                document.getElementById('soundStatusDiv').style.display = 'none';
-            } catch (e) {
-                console.log("Audio error", e);
-            }
-        }
-
-        window.enableSoundAlerts = function() {
-            initAudioContext();
-            playDriverAlarm();
-            alert("✅ تم حفظ وتفعيل التنبيهات الصوتية للكابتن بنجاح!");
-        }
-
-        // نغمة إنذار قوية ومميزة للكابتن عند إسناد طلب له
-        function playDriverAlarm() {
-            try {
-                if (!audioContext) {
-                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioContext.state === 'suspended') {
-                    audioContext.resume();
-                }
-
-                const now = audioContext.currentTime;
-                // نغمة صفارة إنذار مزدوجة واضحة ومسموعة بوضوح
-                [0, 0.25, 0.5].forEach((delay, index) => {
-                    const osc = audioContext.createOscillator();
-                    const gain = audioContext.createGain();
-                    osc.type = 'square';
-                    osc.frequency.setValueAtTime(700 + (index * 300), now + delay);
-                    
-                    gain.gain.setValueAtTime(0.4, now + delay);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + delay + 0.2);
-
-                    osc.connect(gain);
-                    gain.connect(audioContext.destination);
-
-                    osc.start(now + delay);
-                    osc.stop(now + delay + 0.2);
-                });
-            } catch (e) {
-                console.log("Driver alarm error", e);
-            }
-        }
-
-        function loadDriversDropdown() {
-            const driversRef = ref(db, 'driversList');
-            onValue(driversRef, (snapshot) => {
-                const data = snapshot.val();
-                const select = document.getElementById('driverSelect');
-                select.innerHTML = '<option value="">-- اختر اسمك من القائمة --</option>';
-                if (data) {
-                    Object.keys(data).forEach((key) => {
-                        let d = data[key];
-                        select.innerHTML += `<option value="${d.name}">${d.name}</option>`;
-                    });
-                }
-                if (currentDriverName) { select.value = currentDriverName; }
-            });
-        }
-
-        window.loginDriver = function() {
-            const select = document.getElementById('driverSelect');
-            const name = select.value.trim();
-            if (!name) { alert('الرجاء اختيار اسمك من القائمة!'); return; }
-            
-            currentDriverName = name;
-            localStorage.setItem('jahez_logged_driver', name);
-            initAudioContext();
-
-            document.getElementById('loginSection').style.display = 'none';
-            document.getElementById('driverDashboard').style.display = 'block';
-            document.getElementById('welcomeDriverTitle').innerText = 'أهلاً بك يا كابتن: ' + name;
-            
-            listenToAssignedOrders();
-        }
-
-        function listenToAssignedOrders() {
-            const container = document.getElementById('driverOrdersList');
-            const ordersRef = ref(db, 'adminOrders');
-
-            onValue(ordersRef, (snapshot) => {
-                const data = snapshot.val();
-                if (!data) {
-                    container.innerHTML = '<p style="color: #94a3b8; text-align: center;">لا توجد طلبات مسندة إليك حالياً.</p>';
-                    previousAssignedCount = 0;
-                    return;
-                }
-
-                let html = '';
-                let found = false;
-                let currentAssignedCount = 0;
-
-                Object.keys(data).forEach((orderKey) => {
-                    let order = data[orderKey];
-                    if (order.driver && order.driver.trim() === currentDriverName.trim()) {
-                        found = true;
-                        currentAssignedCount++;
-                        let itemsText = order.items ? order.items.map(i => `${i.name} (x${i.quantity})`).join(', ') : '';
-                        let mapLink = `https://www.google.com/maps/dir/?api=1&destination=${order.lat},${order.lng}`;
-
-                        html += `
-                            <div class="order-card">
-                                <h3 style="color: #f59e0b; margin-top: 0;">🚨 طلب جديد مسند إليك! #${order.id}</h3>
-                                <p><strong>اسم العميل:</strong> ${order.customerName}</p>
-                                <p><strong>العنوان بالتفصيل:</strong> ${order.customerAddress}</p>
-                                <a href="${mapLink}" target="_blank" class="map-btn">🧭 افتح خريطة التوجيه للعميل (Google Maps)</a>
-                                <p style="margin-top: 10px;"><strong>طريقة الدفع:</strong> <span style="color: #38bdf8; font-weight: bold;">${order.paymentMethod}</span></p>
-                                <p><strong>الأصناف:</strong> ${itemsText}</p>
-                                <p style="color: #22c55e; font-weight: bold;">المطلوب تحصيله: ${order.total} جنيه</p>
-                                <p><strong>الحالة:</strong> ${order.status}</p>
-                                <button type="button" style="background: #3b82f6; margin-top: 10px;" onclick="finishOrder('${orderKey}')">تم التوصيل بنجاح ✅</button>
-                            </div>
-                        `;
-                    }
-                });
-
-                // إذا زاد عدد الطلبات المسندة لهذا الكابتن، يصدر إنذار صوتي قوي فوراً!
-                if (previousAssignedCount !== -1 && currentAssignedCount > previousAssignedCount) {
-                    playDriverAlarm();
-                }
-                previousAssignedCount = currentAssignedCount;
-
-                if (!found) {
-                    container.innerHTML = '<p style="color: #94a3b8; text-align: center;">لا توجد طلبات مسندة إليك حالياً.</p>';
-                } else {
-                    container.innerHTML = html;
-                }
-            });
-        }
-
-        window.finishOrder = function(orderKey) {
-            update(ref(db, 'adminOrders/' + orderKey), {
-                status: 'تم توصيل الطلب بنجاح بواسطة ' + currentDriverName
-            });
-            alert('تم تحديث حالة الطلب إلى (تم التوصيل)!');
-        }
-
-        window.onload = function() {
-            loadDriversDropdown();
-            checkAutoSound();
-            if (currentDriverName) {
-                document.getElementById('loginSection').style.display = 'none';
-                document.getElementById('driverDashboard').style.display = 'block';
-                document.getElementById('welcomeDriverTitle').innerText = 'أهلاً بك يا كابتن: ' + currentDriverName;
-                listenToAssignedOrders();
-            }
-        };
-    </script>
-</head>
-<body>
-    <div class="container">
-        <h1>🚴 تطبيق الكابتن - جاهز</h1>
-
-        <div id="loginSection" class="section">
-            <h2>تسجيل دخول الكابتن</h2>
-            <select id="driverSelect"></select>
-            <button type="button" onclick="loginDriver()">دخول إلى التطبيق 🚀</button>
-        </div>
-
-        <div id="driverDashboard" class="section" style="display: none;">
-            <h2 id="welcomeDriverTitle" style="font-size: 18px; color: #fbbf24;"></h2>
-            
-            <div id="soundStatusDiv" class="sound-badge">
-                <span style="color: #fbbf24;">⚠️ تفعيل التنبيهات الصوتية (للمرة الأولى فقط)</span><br><br>
-                <button type="button" style="background: #3b82f6; padding: 8px;" onclick="enableSoundAlerts()">🔊 اضغط هنا لتفعيل وحفظ صوت التنبيه دائماً</button>
-            </div>
-
-            <h3 style="color: #fff; border-bottom: 1px solid #334155; padding-bottom: 8px;">📦 الطلبات المسندة إليك (تحديث حي 🔴)</h3>
-            <div id="driverOrdersList">جاري جلب الطلبات...</div>
-            <br>
-            <button type="button" style="background: #ef4444; font-size: 12px; padding: 6px;" onclick="localStorage.removeItem('jahez_logged_driver'); location.reload();">تسجيل الخروج</button>
-        </div>
-    </div>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تطبيق الكابتن - منصة جاهز</title>
-    <style>
-        body { font-family: Tahoma, sans-serif; background: #0f172a; color: #fff; padding: 20px; direction: rtl; }
-        .container { max-width: 600px; margin: 0 auto; background: #1e293b; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
-        h1 { color: #f59e0b; text-align: center; }
-        .order-card { background: #0f172a; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #334155; }
-        button { cursor: pointer; font-weight: bold; border: none; border-radius: 6px; padding: 10px 15px; background: #22c55e; color: #fff; width: 100%; margin-top: 8px; }
-        .btn-delivering { background: #3b82f6; }
-        .btn-done { background: #10b981; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>🚴 لوحة الكابتن السحابي</h1>
-        
-        <div style="margin-bottom: 15px;">
-            <label>اختر اسمك (الكابتن):</label>
-            <input type="text" id="driverNameLogin" placeholder="أدخل اسمك المسجل بالإدارة" style="width:100%; padding:10px; margin-top:5px; background:#0f172a; color:#fff; border:1px solid #334155; border-radius:6px; box-sizing:border-box;">
-            <button onclick="saveDriverLogin()">💾 حفظ اسمي ومتابعة الطلبات</button>
-        </div>
-
-        <hr style="border-color: #334155; margin: 20px 0;">
-        
-        <h3>📦 الطلبات المسندة إليك:</h3>
-        <div id="driverOrdersContainer">جاري تحميل طلباتك...</div>
-    </div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBur8SO0RjrJvutWYRy7QdRepUJWtQzQLY",
-            authDomain: "readystore-542e0.firebaseapp.com",
-            projectId: "readystore-542e0",
-            storageBucket: "readystore-542e0.firebasestorage.app",
-            messagingSenderId: "698121296035",
-            appId: "1:698121296035:web:6d237104d976e11120c716",
-            measurementId: "G-56NZSGK3P2"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-
-        window.saveDriverLogin = function() {
-            const name = document.getElementById('driverNameLogin').value.trim();
-            if(!name) { alert('الرجاء كتابة اسمك أولاً'); return; }
-            localStorage.setItem('jahez_active_driver', name);
-            alert('✅ تم حفظ اسمك بنجاح، سيتم عرض طلباتك الآن.');
-            location.reload();
-        };
-
-        window.onload = function() {
-            const savedName = localStorage.getItem('jahez_active_driver');
-            if(savedName) {
-                document.getElementById('driverNameLogin').value = savedName;
-                listenToDriverOrders(savedName);
-            }
-        };
-
-        function listenToDriverOrders(driverName) {
-            const ordersRef = ref(db, 'adminOrders');
-            onValue(ordersRef, (snapshot) => {
-                const data = snapshot.val();
-                const container = document.getElementById('driverOrdersContainer');
-                if(!data) {
-                    container.innerHTML = '<p style="color:#94a3b8;">لا توجد طلبات حالياً.</p>';
-                    return;
-                }
-
-                let html = '';
-                Object.keys(data).forEach(key => {
-                    let order = data[key];
-                    // عرض الطلبات المخصصة لهذا الكابتن فقط
-                    if(order.driver === driverName && order.status !== 'مكتمل') {
-                        let itemsText = order.items ? order.items.map(i => `${i.name} (x${i.quantity})`).join(', ') : '';
-                        html += `
-                            <div class="order-card">
-                                <h4>طلب رقم #${key}</h4>
-                                <p><strong>العميل:</strong> ${order.customerName}</p>
-                                <p><strong>الهاتف:</strong> <a href="tel:${order.customerPhone}" style="color:#60a5fa;">${order.customerPhone}</a></p>
-                                <p><strong>العنوان:</strong> ${order.customerAddress}</p>
-                                <p><strong>الأصناف:</strong> ${itemsText}</p>
-                                <p><strong>الإجمالي المطلوب:</strong> ${(parseFloat(order.total || 0) + parseFloat(order.deliveryFee || 0))} جنيه</p>
-                                <p><strong>الحالة الحالية:</strong> <span style="color:#f59e0b;">${order.status || 'جديد'}</span></p>
-                                
-                                <button class="btn-delivering" onclick="updateOrderStatus('${key}', 'جاري التوصيل')">🚀 بدء التوصيل في الطريق</button>
-                                <button class="btn-done" onclick="updateOrderStatus('${key}', 'مكتمل')">✅ تم تسليم الطلب للعميل بنجاح</button>
-                            </div>
-                        `;
-                    }
-                });
-                container.innerHTML = html || '<p style="color:#94a3b8;">لا توجد طلبات جديدة مسندة إليك حالياً.</p>';
-            });
-        }
-
-        window.updateOrderStatus = function(orderId, newStatus) {
-            update(ref(db, 'adminOrders/' + orderId), {
-                status: newStatus
-            }).then(() => {
-                alert('✅ تم تحديث حالة الطلب أوتوماتيكياً بنجاح!');
-            });
-        };
-    </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تطبيق الكابتن - منصة جاهز</title>
-    <style>
-        body { font-family: Tahoma, sans-serif; background: #0f172a; color: #fff; padding: 20px; direction: rtl; }
-        .container { max-width: 600px; margin: 0 auto; background: #1e293b; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
-        h1 { color: #f59e0b; text-align: center; }
-        .order-card { background: #0f172a; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #334155; }
-        button { cursor: pointer; font-weight: bold; border: none; border-radius: 6px; padding: 10px 15px; background: #22c55e; color: #fff; width: 100%; margin-top: 8px; }
-        .btn-delivering { background: #3b82f6; }
-        .btn-done { background: #10b981; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>🚴 لوحة الكابتن السحابي</h1>
-        
-        <div style="margin-bottom: 15px;">
-            <label>اختر اسمك (مسجل بالإدارة):</label>
-            <input type="text" id="driverNameLogin" placeholder="أدخل اسمك بدقة" style="width:100%; padding:10px; margin-top:5px; background:#0f172a; color:#fff; border:1px solid #334155; border-radius:6px; box-sizing:border-box;">
-            <button onclick="saveDriverLogin()">💾 حفظ اسمي ومتابعة الطلبات</button>
-        </div>
-
-        <hr style="border-color: #334155; margin: 20px 0;">
-        
-        <h3>📦 الطلبات المسندة إليك:</h3>
-        <div id="driverOrdersContainer">جاري تحميل طلباتك...</div>
-    </div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBur8SO0RjrJvutWYRy7QdRepUJWtQzQLY",
-            authDomain: "readystore-542e0.firebaseapp.com",
-            projectId: "readystore-542e0",
-            storageBucket: "readystore-542e0.firebasestorage.app",
-            messagingSenderId: "698121296035",
-            appId: "1:698121296035:web:6d237104d976e11120c716",
-            measurementId: "G-56NZSGK3P2"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-
-        window.saveDriverLogin = function() {
-            const name = document.getElementById('driverNameLogin').value.trim();
-            if(!name) { alert('الرجاء كتابة اسمك أولاً'); return; }
-            localStorage.setItem('jahez_active_driver', name);
-            alert('✅ تم حفظ اسمك بنجاح، سيتم عرض طلباتك الآن.');
-            location.reload();
-        };
-
-        window.onload = function() {
-            const savedName = localStorage.getItem('jahez_active_driver');
-            if(savedName) {
-                document.getElementById('driverNameLogin').value = savedName;
-                listenToDriverOrders(savedName);
-            }
-        };
-
-        function listenToDriverOrders(driverName) {
-            const ordersRef = ref(db, 'adminOrders');
-            onValue(ordersRef, (snapshot) => {
-                const data = snapshot.val();
-                const container = document.getElementById('driverOrdersContainer');
-                if(!data) {
-                    container.innerHTML = '<p style="color:#94a3b8;">لا توجد طلبات حالياً.</p>';
-                    return;
-                }
-
-                let html = '';
-                Object.keys(data).forEach(key => {
-                    let order = data[key];
-                    if(order.driver === driverName && order.status !== 'مكتمل') {
-                        let itemsText = order.items ? order.items.map(i => `${i.name || 'صنف'} (x${i.quantity || 1})`).join(', ') : 'لا توجد أصناف';
-                        let finalAmount = (parseFloat(order.total || 0) + parseFloat(order.deliveryFee || 0)).toFixed(2);
-                        
-                        html += `
-                            <div class="order-card">
-                                <h4>طلب رقم #${key}</h4>
-                                <p><strong>العميل:</strong> ${order.customerName || order.name || 'غير متوفر'}</p>
-                                <p><strong>الهاتف:</strong> <a href="tel:${order.customerPhone || order.phone}" style="color:#60a5fa;">${order.customerPhone || order.phone || 'غير متوفر'}</a></p>
-                                <p><strong>العنوان:</strong> ${order.customerAddress || order.address || 'غير متوفر'}</p>
-                                <p><strong>الأصناف:</strong> ${itemsText}</p>
-                                <p><strong>الإجمالي النهائي:</strong> ${finalAmount} جنيه</p>
-                                <p><strong>الحالة الحالية:</strong> <span style="color:#f59e0b;">${order.status || 'جديد'}</span></p>
-                                
-                                <button class="btn-delivering" onclick="updateOrderStatus('${key}', 'جاري التوصيل')">🚀 بدء التوصيل في الطريق</button>
-                                <button class="btn-done" onclick="updateOrderStatus('${key}', 'مكتمل')">✅ تم تسليم الطلب للعميل</button>
-                            </div>
-                        `;
-                    }
-                });
-                container.innerHTML = html || '<p style="color:#94a3b8;">لا توجد طلبات جديدة مسندة إليك حالياً.</p>';
-            });
-        }
-
-        window.updateOrderStatus = function(orderId, newStatus) {
-            update(ref(db, 'adminOrders/' + orderId), {
-                status: newStatus
-            }).then(() => {
-                alert('✅ تم تحديث حالة الطلب أوتوماتيكياً!');
-            });
-        };
-    </script>
-</body>
-</html>
-<script>
-// كود تعبئة قائمة الكباتن في صفحة الكابتن driver.html
-document.addEventListener('DOMContentLoaded', () => {
-    const captainSelect = document.getElementById('captainSelect') || document.querySelector('select');
-    
-    if (captainSelect) {
-        let captains = JSON.parse(localStorage.getItem('ready_captains')) || ['مهند سامح', 'كابتن أحمد', 'كابتن محمد'];
-        localStorage.setItem('ready_captains', JSON.stringify(captains));
-        
-        captainSelect.innerHTML = '<option value="">-- اختر اسم الكابتن --</option>' + 
-            captains.map(name => `<option value="${name}">${name}</option>`).join('');
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كباتن جاهز READY | التوصيل في بلطيم</title>
+  <link rel="manifest" href="/driver/manifest.json" />
+  <meta name="theme-color" content="#0B2D5C" />
+  <link rel="icon" href="/driver/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/driver/icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B2D5C;
+      --green: #16A34A;
+      --bg: #F1F5F9;
     }
-});
-</script>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: #0f172a;
+      margin: 0;
+    }
+    .brand-header {
+      background: linear-gradient(135deg, #0B2D5C 0%, #134487 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- شاشة تسجيل دخول الكابتن بالاسم ورقم الموبايل + رمز التحقق -->
+  <div id="captainLoginModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(11, 45, 92, 0.96);">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl">
+      <h2 class="text-2xl font-extrabold text-[#0B2D5C] mb-1">كباتن جاهز READY</h2>
+      <p id="captainLoginSubtitle" class="text-xs text-slate-500 mb-5">
+        أدخل اسمك ورقم موبايلك المسجل في الإدارة
+      </p>
+
+      <div id="captainStepDetails">
+        <label for="captainNameInput" class="block text-right text-xs font-bold text-[#0B2D5C] mb-1.5">
+          اسم الكابتن
+        </label>
+        <input id="captainNameInput" type="text" autocomplete="name" placeholder="مثال: عبده البيلي"
+          class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm mb-3.5 focus:outline-none focus:border-[#0B2D5C]" />
+
+        <label for="captainPhoneInput" class="block text-right text-xs font-bold text-[#0B2D5C] mb-1.5">
+          رقم الموبايل
+        </label>
+        <input id="captainPhoneInput" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010xxxxxxxx"
+          class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm mb-4 focus:outline-none focus:border-[#0B2D5C]" />
+
+        <button id="captainRequestOtpBtn" type="button"
+          class="w-full py-3 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-bold text-sm transition">
+          إرسال رمز التحقق
+        </button>
+      </div>
+
+      <div id="captainStepOtp" class="hidden">
+        <div class="bg-slate-100 border border-dashed border-[#0B2D5C] rounded-2xl p-3 mb-4">
+          <div class="text-xs text-slate-600 mb-1">رمز التحقق الخاص بك</div>
+          <div id="captainGeneratedOtp" class="text-2xl font-extrabold tracking-[0.35em] text-[#0B2D5C]">------</div>
+        </div>
+
+        <label for="captainOtpInput" class="block text-right text-xs font-bold text-[#0B2D5C] mb-1.5">
+          أدخل الرمز الظاهر لتأكيد الدخول
+        </label>
+        <input id="captainOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="000000"
+          class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-center text-lg font-bold tracking-[0.35em] mb-3 focus:outline-none focus:border-[#0B2D5C]" />
+
+        <button id="captainVerifyOtpBtn" type="button"
+          class="w-full py-3 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white font-bold text-sm transition mb-2">
+          دخول وبدء العمل
+        </button>
+
+        <button id="captainBackBtn" type="button"
+          class="w-full py-2 text-xs font-semibold text-slate-600 hover:text-slate-900">
+          تعديل الاسم أو رقم الموبايل
+        </button>
+      </div>
+
+      <p id="captainLoginError" class="hidden mt-3 text-xs font-semibold text-red-600"></p>
+    </div>
+  </div>
+
+  <!-- الهيدر -->
+  <header class="brand-header text-white px-4 py-4 shadow-md sticky top-0 z-30">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs text-blue-200">جاهز READY • بلطيم</div>
+        <div class="flex items-center gap-2 mt-0.5">
+          <span id="captainDisplayName" data-captain-name class="text-base font-extrabold">غير مسجل</span>
+          <span id="captainDisplayPhone" data-captain-phone class="text-xs bg-white/15 px-2 py-0.5 rounded-full">---</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleOnlineBtn" type="button"
+          class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-700 text-white transition">
+          أوفلاين
+        </button>
+        <button id="captainLogoutBtn" type="button"
+          class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-white transition">
+          خروج
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- بطاقة الحالة والإحصائيات الحقيقية -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+      <div>
+        <div class="text-xs text-slate-500">حالة الاستقبال</div>
+        <div id="statusText" class="text-sm font-extrabold text-slate-700 mt-0.5">غير متصل • بانتظار التفعيل</div>
+      </div>
+      <div class="text-left">
+        <div class="text-xs text-slate-500">الطلبات المتاحة</div>
+        <div id="ordersCountBadge" class="text-lg font-extrabold text-[#0B2D5C]">0</div>
+      </div>
+    </section>
+
+    <!-- قائمة الطلبات الحقيقية فقط -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h1 class="text-base font-extrabold text-[#0B2D5C]">الطلبات الحقيقية الواردة</h1>
+        <span id="syncIndicator" class="text-xs text-slate-500">في انتظار تسجيل الدخول</span>
+      </div>
+
+      <div id="incomingOrdersContainer" class="space-y-3">
+        <div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">
+          سجّل دخولك وفعّل حالة «أونلاين» لاستقبال الطلبات الحقيقية.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      getDocs,
+      addDoc,
+      updateDoc,
+      doc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // ضع إعدادات مشروع Firebase الحقيقية هنا (أو اتركها فارغة للوضع المحلي المؤقت)
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const HAS_FIREBASE_CONFIG = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+    const db = HAS_FIREBASE_CONFIG
+      ? getFirestore(getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG))
+      : null;
+
+    // تعطيل أي دوال طلبات وهمية قديمة
+    window.loadNextIncomingOrder = () => {};
+    window.renderShifts = () => {};
+    window.renderTransactions = () => {};
+
+    const STORAGE_KEY = "jahez_active_captain";
+    let unsubscribeOrders = null;
+    let pendingCaptain = null;
+    let pendingOtp = null;
+    let otpExpiresAt = 0;
+
+    function normalizePhone(raw) {
+      let digits = (raw || "").replace(/\D/g, "");
+      if (digits.startsWith("0020")) digits = digits.slice(4);
+      else if (digits.startsWith("20") && digits.length === 12) digits = digits.slice(2);
+      return digits;
+    }
+
+    function normalizeName(raw) {
+      return (raw || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .toLowerCase();
+    }
+
+    function getCaptainName(captain) {
+      return (captain?.name || captain?.fullName || captain?.driverName || "كابتن جاهز").trim();
+    }
+
+    function getCaptainPhone(captain) {
+      return normalizePhone(captain?.phone || captain?.mobile || captain?.phoneNumber || "");
+    }
+
+    function applyCaptainIdentityUI(captain) {
+      const name = captain ? getCaptainName(captain) : "غير مسجل";
+      const phone = captain ? (getCaptainPhone(captain) || "---") : "---";
+
+      document.querySelectorAll("[data-captain-name], #captainDisplayName").forEach((el) => {
+        el.textContent = name;
+      });
+      document.querySelectorAll("[data-captain-phone], #captainDisplayPhone").forEach((el) => {
+        el.textContent = phone;
+      });
+    }
+
+    function updateOnlineUI() {
+      const isOnline = Boolean(window.CAPTAIN_ONLINE && window.ACTIVE_CAPTAIN);
+      const btn = document.getElementById("toggleOnlineBtn");
+      const statusText = document.getElementById("statusText");
+
+      if (btn) {
+        btn.textContent = isOnline ? "متصل • أونلاين" : "أوفلاين";
+        btn.className = isOnline
+          ? "px-3 py-1.5 rounded-full text-xs font-bold bg-[#16A34A] text-white transition"
+          : "px-3 py-1.5 rounded-full text-xs font-bold bg-slate-700 text-white transition";
+      }
+
+      if (statusText) {
+        statusText.textContent = isOnline
+          ? "متصل • أونلاين (جاهز لاستقبال الطلبات الحقيقية)"
+          : "غير متصل • بانتظار التفعيل";
+      }
+    }
+
+    function renderOrders(orders) {
+      const container = document.getElementById("incomingOrdersContainer");
+      const badge = document.getElementById("ordersCountBadge");
+      const syncIndicator = document.getElementById("syncIndicator");
+
+      if (badge) badge.textContent = String(orders.length);
+      if (!container) return;
+
+      if (!window.ACTIVE_CAPTAIN) {
+        if (syncIndicator) syncIndicator.textContent = "في انتظار تسجيل الدخول";
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">
+            سجّل دخولك لعرض الطلبات الحقيقية الخاصة بحسابك.
+          </div>
+        `;
+        return;
+      }
+
+      if (!window.CAPTAIN_ONLINE) {
+        if (syncIndicator) syncIndicator.textContent = "وضع أوفلاين";
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">
+            فعّل زر «أونلاين» من الأعلى لبدء استقبال الطلبات الحقيقية.
+          </div>
+        `;
+        return;
+      }
+
+      if (!db) {
+        if (syncIndicator) syncIndicator.textContent = "غير مربوط بـ Firebase";
+        container.innerHTML = `
+          <div class="bg-amber-50 rounded-2xl p-5 text-center text-xs text-amber-900 border border-amber-200">
+            لم يتم إدخال إعدادات Firebase بعد؛ لن يتم عرض أي طلبات وهمية.
+          </div>
+        `;
+        return;
+      }
+
+      if (syncIndicator) syncIndicator.textContent = "مزامنة مباشرة";
+
+      if (!orders.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">
+            لا توجد طلبات حقيقية متاحة الآن في بلطيم والمناطق المجاورة.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = orders.map((order) => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2" data-order-id="${order.id}">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-[#0B2D5C]">طلب #${order.orderNumber || order.id.slice(0, 6)}</span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-green-100 text-green-700">${order.status || "متاح"}</span>
+          </div>
+          <div class="text-xs text-slate-600">المنطقة: ${order.area || order.zone || "بلطيم"}</div>
+          <div class="text-sm font-bold text-slate-800">الإجمالي: ${order.total ?? order.amount ?? 0} ج.م</div>
+          <button type="button" data-accept-order="${order.id}"
+            class="w-full py-2.5 rounded-xl bg-[#16A34A] hover:bg-green-700 text-white text-sm font-bold transition">
+            قبول الطلب
+          </button>
+        </div>
+      `).join("");
+
+      container.querySelectorAll("[data-accept-order]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const orderId = btn.getAttribute("data-accept-order");
+          const captain = window.ACTIVE_CAPTAIN;
+          if (!db || !orderId || !captain) return;
+
+          btn.disabled = true;
+          btn.textContent = "جاري القبول...";
+          try {
+            await updateDoc(doc(db, "orders", orderId), {
+              status: "accepted",
+              driverId: captain.id,
+              driverName: getCaptainName(captain),
+              driverPhone: getCaptainPhone(captain),
+              acceptedAt: serverTimestamp()
+            });
+          } catch (err) {
+            console.error("Accept order error:", err);
+            btn.disabled = false;
+            btn.textContent = "قبول الطلب";
+          }
+        });
+      });
+    }
+
+    function startOrdersListener() {
+      if (unsubscribeOrders) {
+        unsubscribeOrders();
+        unsubscribeOrders = null;
+      }
+
+      updateOnlineUI();
+
+      if (!db || !window.ACTIVE_CAPTAIN || !window.CAPTAIN_ONLINE) {
+        renderOrders([]);
+        return;
+      }
+
+      const q = query(
+        collection(db, "orders"),
+        where("status", "in", ["pending_driver", "assigned", "preparing"])
+      );
+
+      unsubscribeOrders = onSnapshot(
+        q,
+        (snap) => {
+          const capId = String(window.ACTIVE_CAPTAIN.id || "");
+          const capPhone = getCaptainPhone(window.ACTIVE_CAPTAIN);
+
+          const realOrders = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((o) => {
+              if (o.isDemo === true || o.mock === true) return false;
+              const assignedId = String(o.driverId || o.captainId || "");
+              const assignedPhone = normalizePhone(o.driverPhone || "");
+              if (!assignedId && !assignedPhone) return true;
+              return assignedId === capId || (capPhone && assignedPhone === capPhone);
+            });
+
+          renderOrders(realOrders);
+        },
+        (err) => {
+          console.error("Orders snapshot error:", err);
+          renderOrders([]);
+        }
+      );
+    }
+
+    async function findRegisteredDriver(enteredName, normalizedPhone, rawPhone) {
+      if (!db) {
+        return {
+          id: "local-" + normalizedPhone,
+          name: enteredName,
+          phone: normalizedPhone,
+          active: true
+        };
+      }
+
+      const fields = ["phone", "mobile", "phoneNumber"];
+      const variants = Array.from(
+        new Set([normalizedPhone, `0${normalizedPhone}`, rawPhone.trim()].filter(Boolean))
+      );
+
+      for (const field of fields) {
+        for (const val of variants) {
+          const snap = await getDocs(query(collection(db, "drivers"), where(field, "==", val)));
+          const match = snap.docs.find((d) => {
+            const data = d.data();
+            const docName = normalizeName(data.name || data.fullName || data.driverName || "");
+            const active = data.active !== false && data.status !== "suspended";
+            return active && (!docName || docName === normalizeName(enteredName));
+          });
+          if (match) {
+            return { id: match.id, ...match.data() };
+          }
+        }
+      }
+      return null;
+    }
+
+    function initApp() {
+      const modal = document.getElementById("captainLoginModal");
+      const stepDetails = document.getElementById("captainStepDetails");
+      const stepOtp = document.getElementById("captainStepOtp");
+      const subtitle = document.getElementById("captainLoginSubtitle");
+      const nameInput = document.getElementById("captainNameInput");
+      const phoneInput = document.getElementById("captainPhoneInput");
+      const otpInput = document.getElementById("captainOtpInput");
+      const otpDisplay = document.getElementById("captainGeneratedOtp");
+      const requestBtn = document.getElementById("captainRequestOtpBtn");
+      const verifyBtn = document.getElementById("captainVerifyOtpBtn");
+      const backBtn = document.getElementById("captainBackBtn");
+      const errorEl = document.getElementById("captainLoginError");
+      const onlineBtn = document.getElementById("toggleOnlineBtn");
+      const logoutBtn = document.getElementById("captainLogoutBtn");
+
+      const showError = (msg) => {
+        if (!errorEl) return;
+        errorEl.textContent = msg;
+        errorEl.classList.remove("hidden");
+      };
+
+      const hideError = () => {
+        if (!errorEl) return;
+        errorEl.textContent = "";
+        errorEl.classList.add("hidden");
+      };
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          window.ACTIVE_CAPTAIN = JSON.parse(saved);
+          applyCaptainIdentityUI(window.ACTIVE_CAPTAIN);
+          modal?.classList.add("hidden");
+        } catch {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      } else {
+        applyCaptainIdentityUI(null);
+      }
+
+      window.CAPTAIN_ONLINE = false;
+      startOrdersListener();
+
+      requestBtn?.addEventListener("click", async () => {
+        hideError();
+        const enteredName = (nameInput?.value || "").trim();
+        const rawPhone = (phoneInput?.value || "").trim();
+        const normalizedPhone = normalizePhone(rawPhone);
+
+        if (!enteredName || normalizedPhone.length < 10) {
+          showError("أدخل الاسم ورقم الموبايل بشكل صحيح.");
+          return;
+        }
+
+        requestBtn.disabled = true;
+        requestBtn.textContent = "جاري التحقق...";
+
+        try {
+          const captain = await findRegisteredDriver(enteredName, normalizedPhone, rawPhone);
+          if (!captain) {
+            showError("هذا الاسم أو رقم الموبايل غير مسجل ككابتن في الإدارة.");
+            return;
+          }
+
+          pendingCaptain = {
+            ...captain,
+            name: (captain.name || captain.fullName || captain.driverName || enteredName).trim(),
+            phone: getCaptainPhone(captain) || normalizedPhone
+          };
+          pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
+          otpExpiresAt = Date.now() + 5 * 60 * 1000;
+
+          if (db) {
+            await addDoc(collection(db, "driver_verifications"), {
+              driverId: pendingCaptain.id,
+              name: pendingCaptain.name,
+              phone: pendingCaptain.phone,
+              otp: pendingOtp,
+              status: "pending",
+              createdAt: serverTimestamp()
+            }).catch((e) => console.warn("Verification log skipped:", e));
+          }
+
+          if (otpDisplay) otpDisplay.textContent = pendingOtp;
+          if (otpInput) otpInput.value = "";
+          if (subtitle) subtitle.textContent = "تم توليد رمز التحقق لرقم " + pendingCaptain.phone;
+          stepDetails?.classList.add("hidden");
+          stepOtp?.classList.remove("hidden");
+        } catch (err) {
+          console.error("Captain auth error:", err);
+          showError(
+            err?.code === "permission-denied"
+              ? "صلاحيات Firestore تمنع القراءة (permission-denied)."
+              : "تعذر التحقق من الإدارة حالياً، حاول مرة أخرى."
+          );
+        } finally {
+          requestBtn.disabled = false;
+          requestBtn.textContent = "إرسال رمز التحقق";
+        }
+      });
+
+      verifyBtn?.addEventListener("click", () => {
+        hideError();
+        const code = (otpInput?.value || "").trim();
+
+        if (!pendingCaptain || !pendingOtp) {
+          showError("اطلب رمز التحقق أولاً.");
+          return;
+        }
+        if (Date.now() > otpExpiresAt) {
+          showError("انتهت صلاحية الرمز، ارجع وأعد إرساله.");
+          return;
+        }
+        if (code !== pendingOtp) {
+          showError("رمز التحقق غير مطابق للرمز الظاهر.");
+          return;
+        }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingCaptain));
+        window.ACTIVE_CAPTAIN = pendingCaptain;
+        applyCaptainIdentityUI(pendingCaptain);
+        modal?.classList.add("hidden");
+        startOrdersListener();
+      });
+
+      backBtn?.addEventListener("click", () => {
+        pendingCaptain = null;
+        pendingOtp = null;
+        hideError();
+        stepOtp?.classList.add("hidden");
+        stepDetails?.classList.remove("hidden");
+        if (subtitle) subtitle.textContent = "أدخل اسمك ورقم موبايلك المسجل في الإدارة";
+      });
+
+      onlineBtn?.addEventListener("click", () => {
+        if (!window.ACTIVE_CAPTAIN) {
+          modal?.classList.remove("hidden");
+          return;
+        }
+        window.CAPTAIN_ONLINE = !window.CAPTAIN_ONLINE;
+        startOrdersListener();
+      });
+
+      logoutBtn?.addEventListener("click", () => {
+        if (unsubscribeOrders) {
+          unsubscribeOrders();
+          unsubscribeOrders = null;
+        }
+        localStorage.removeItem(STORAGE_KEY);
+        window.ACTIVE_CAPTAIN = null;
+        window.CAPTAIN_ONLINE = false;
+        pendingCaptain = null;
+        pendingOtp = null;
+        applyCaptainIdentityUI(null);
+        stepOtp?.classList.add("hidden");
+        stepDetails?.classList.remove("hidden");
+        if (subtitle) subtitle.textContent = "أدخل اسمك ورقم موبايلك المسجل في الإدارة";
+        modal?.classList.remove("hidden");
+        startOrdersListener();
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("/driver/sw.js", { scope: "/driver/" })
+          .then((reg) => console.log("Captain SW registered:", reg.scope))
+          .catch((err) => console.error("Captain SW error:", err));
+      });
+    }
+  </script>
+</body>
+</html>
