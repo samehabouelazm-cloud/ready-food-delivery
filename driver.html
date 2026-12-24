@@ -323,7 +323,6 @@ const FIREBASE_CONFIG = {
         });
       });
     }
-
 function setSyncStatus(text) {
   const syncIndicator = document.getElementById("syncIndicator");
   if (syncIndicator) syncIndicator.textContent = text;
@@ -383,7 +382,11 @@ function startOrdersListener() {
     },
     (err) => {
       console.error("Orders snapshot error:", err);
-      setSyncStatus(err?.code === "permission-denied" ? "خطأ صلاحيات Firestore" : "تعذر المزامنة");
+      setSyncStatus(
+        err?.code === "permission-denied"
+          ? "خطأ صلاحيات Firestore"
+          : "تعذر المزامنة"
+      );
       renderOrders([]);
     }
   );
