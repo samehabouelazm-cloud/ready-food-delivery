@@ -139,6 +139,18 @@
   </main>
 
   <script type="module">
+    async function syncCaptainOnlineStatus(captain, isOnline) {
+  if (!db || !captain?.id || String(captain.id).startsWith("local-")) return;
+  try {
+    await updateDoc(doc(db, "drivers", String(captain.id)), {
+      isOnline: Boolean(isOnline),
+      online: Boolean(isOnline),
+      lastSeenAt: serverTimestamp()
+    });
+  } catch (err) {
+    console.warn("Captain status sync skipped:", err);
+  }
+}
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import {
       getFirestore,
