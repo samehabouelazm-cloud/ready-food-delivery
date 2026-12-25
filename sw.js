@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jahez-captain-v3';
+const CACHE_NAME = 'jahez-captain-v4';
 const ASSETS_TO_CACHE = [
   '/driver/',
   '/driver/index.html',
