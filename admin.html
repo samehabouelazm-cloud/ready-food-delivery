@@ -1354,7 +1354,22 @@
         const input = document.getElementById("adminPasswordInput");
         const err = document.getElementById("adminLockError");
         const entered = input ? input.value.trim() : "";
+async function assignOrderToDriver(orderId, driver) {
+  if (!orderId || !driver?.phone) return;
+  const phone = String(driver.phone).trim();
+  const orderRef = doc(db, "orders", String(orderId));
 
+  await updateDoc(orderRef, {
+    driverId: phone,
+    driverPhone: phone,
+    assignedDriverPhone: phone,
+    driverName: driver.name || "",
+    status: "assigned",
+    assignmentStatus: "assigned",
+    assignedAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+}
         if (entered === ADMIN_PASSCODE) {
             if (err) err.style.display = "none";
             try { sessionStorage.setItem(ADMIN_AUTH_KEY, "1"); } catch (_) {}
