@@ -139,7 +139,7 @@
   </main>
 
   <script type="module">
-    async function syncCaptainOnlineStatus(captain, isOnline) {
+async function syncCaptainOnlineStatus(captain, isOnline) {
   if (!db || !captain?.id || String(captain.id).startsWith("local-")) return;
   try {
     await updateDoc(doc(db, "drivers", String(captain.id)), {
