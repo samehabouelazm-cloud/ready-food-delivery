@@ -1283,15 +1283,33 @@ const db = getFirestore(app);
     addDoc,
     serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import {
+    getAuth,
+    signInAnonymously
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
   const firebaseConfig = {
     // ضع إعدادات مشروع ReadyStore الحقيقية هنا
   };
 
   const hasValidConfig = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
-  const db = hasValidConfig
-    ? getFirestore(getApps().length ? getApps()[0] : initializeApp(firebaseConfig))
+  const app = hasValidConfig
+    ? (getApps().length ? getApps()[0] : initializeApp(firebaseConfig))
     : null;
+  const db = app ? getFirestore(app) : null;
+  const auth = app ? getAuth(app) : null;
+  let authReady = Promise.resolve();
+  if (auth) {
+    authReady = signInAnonymously(auth).catch((err) => {
+      console.error("Firebase anonymous authentication failed:", err);
+      throw err;
+    });
+  }
+
+  async function ensureFirestoreAccess() {
+    if (!db) throw new Error("Firebase is not configured");
+    await authReady;
+  }
 
   function normalizePhone(raw) {
     let digits = (raw || "").replace(/\D/g, "");
@@ -1355,6 +1373,7 @@ const db = getFirestore(app);
         let matchedCaptain = { id: "local-" + normalizedPhone, name: enteredName, phone: normalizedPhone };
 
         if (db) {
+          await ensureFirestoreAccess();
           const fields = ["phone", "mobile", "phoneNumber"];
           const variants = Array.from(new Set([normalizedPhone, `0${normalizedPhone}`, (phoneInput.value || "").trim()].filter(Boolean)));
           let foundDoc = null;

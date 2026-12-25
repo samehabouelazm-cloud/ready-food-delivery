@@ -152,6 +152,10 @@
       onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import {
+      getAuth,
+      signInAnonymously
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     // ضع إعدادات مشروع Firebase الحقيقية هنا (أو اتركها فارغة للوضع المحلي المؤقت)
 const FIREBASE_CONFIG = {
@@ -165,12 +169,28 @@ const FIREBASE_CONFIG = {
   measurementId: "G-56NZSGK3P2"
 };
     const HAS_FIREBASE_CONFIG = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
-    const db = HAS_FIREBASE_CONFIG
-      ? getFirestore(getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG))
+    const app = HAS_FIREBASE_CONFIG
+      ? (getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG))
       : null;
+    const db = app ? getFirestore(app) : null;
+    const auth = app ? getAuth(app) : null;
+    let authReady = Promise.resolve();
+    if (auth) {
+      authReady = signInAnonymously(auth).catch((err) => {
+        console.error("Firebase anonymous authentication failed:", err);
+        throw err;
+      });
+    }
+
+    async function ensureFirestoreAccess() {
+      if (!db) throw new Error("Firebase is not configured");
+      await authReady;
+    }
+
 async function syncCaptainOnlineStatus(captain, isOnline) {
   if (!db || !captain?.id || String(captain.id).startsWith("local-")) return;
   try {
+    await ensureFirestoreAccess();
     await updateDoc(doc(db, "drivers", String(captain.id)), {
       isOnline: Boolean(isOnline),
       online: Boolean(isOnline),
@@ -319,6 +339,7 @@ async function syncCaptainOnlineStatus(captain, isOnline) {
           btn.disabled = true;
           btn.textContent = "جاري القبول...";
           try {
+            await ensureFirestoreAccess();
             await updateDoc(doc(db, "orders", orderId), {
               status: "accepted",
               driverId: captain.id,
@@ -339,7 +360,7 @@ function setSyncStatus(text) {
   if (syncIndicator) syncIndicator.textContent = text;
 }
 
-function startOrdersListener() {
+async function startOrdersListener() {
   if (unsubscribeOrders) {
     unsubscribeOrders();
     unsubscribeOrders = null;
@@ -366,6 +387,15 @@ function startOrdersListener() {
   }
 
   setSyncStatus("جاري الاتصال...");
+
+  try {
+    await ensureFirestoreAccess();
+  } catch (err) {
+    console.error("Orders authentication error:", err);
+    setSyncStatus("تعذر تسجيل الدخول إلى Firestore");
+    renderOrders([]);
+    return;
+  }
 
   const q = query(
     collection(db, "orders"),
@@ -411,6 +441,8 @@ function startOrdersListener() {
           active: true
         };
       }
+
+      await ensureFirestoreAccess();
 
       const fields = ["phone", "mobile", "phoneNumber"];
       const variants = Array.from(
