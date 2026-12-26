@@ -2762,13 +2762,32 @@
             }
         }
 
-        function updateStatsCounters(products) {
+function updateStatsCounters(products) {
             const catEl = document.getElementById("statCategoriesCount");
             const availEl = document.getElementById("statAvailableCount");
-            if (catEl) catEl.textContent = String(collectKnownCategories(products).length);
-            if (availEl) availEl.textContent = String(products.filter(p => p._isAvailable).length);
-        }
+            const offersEl = document.getElementById("statOffersCount");
+            const list = Array.isArray(products) ? products : [];
 
+            const categories = collectKnownCategories(list);
+            const availableCount = list.filter(p => p && !p.outOfStock && p._isAvailable !== false).length;
+
+            if (catEl) catEl.textContent = String(categories.length);
+            if (availEl) availEl.textContent = String(availableCount);
+
+            if (offersEl) {
+                let offersCount = 0;
+                try {
+                    const snap = readSnapshotFromCache();
+                    const rawOffers = Array.isArray(snap.offers)
+                        ? snap.offers
+                        : JSON.parse(localStorage.getItem(STORE_OFFERS_KEY) || "[]");
+                    offersCount = Array.isArray(rawOffers) ? rawOffers.length : 0;
+                } catch (_) {
+                    offersCount = 0;
+                }
+                offersEl.textContent = String(offersCount);
+            }
+        }
         function renderBranchDropdown(products) {
             const sel = document.getElementById("branchFilterSelect");
             if (!sel) return;
