@@ -1781,34 +1781,40 @@
     </p>
   </div>
   <div class="custom-order-top-actions">
-    <button
-      type="button"
-      id="openCustomOrderTopBtn"
-      class="custom-order-top-btn"
-      onclick="openCustomOrderFromTop()"
-      function openCustomOrderFromTop() {
+<div class="custom-order-top-actions">
+  <button
+    type="button"
+    id="openCustomOrderTopBtn"
+    class="custom-order-top-btn"
+    onclick="openCustomOrderFromTop()"
+  >
+    ابدأ طلبك الخاص الآن
+  </button>
+</div>
+</section>
   // 1. إذا كان هناك دالة جاهزة لفتح نافذة/مودال الطلب الخاص
   if (typeof openCustomOrderModal === "function") {
     openCustomOrderModal();
     return;
   }
+  <script>
+  function openCustomOrderFromTop() {
+    if (typeof openCustomOrderModal === "function") {
+      openCustomOrderModal();
+      return;
+    }
 
-  // 2. إذا كان النموذج موجوداً فعلاً أسفل الصفحة، انقل تركيزه أو أظهره
-  const target =
-    document.getElementById("customOrderSection") ||
-    document.querySelector("[data-custom-order]");
+    const target =
+      document.getElementById("customOrderSection") ||
+      document.querySelector("[data-custom-order]");
 
-  if (target) {
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
-    const input = target.querySelector("input, textarea");
-    if (input) setTimeout(() => input.focus(), 350);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      const input = target.querySelector("input, textarea");
+      if (input) setTimeout(() => input.focus(), 350);
+    }
   }
-}
-    >
-      ابدأ طلبك الخاص الآن
-    </button>
-  </div>
-</section>
+</script>
 <body>
 
 <header class="site-header">
