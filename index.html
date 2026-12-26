@@ -994,8 +994,7 @@
             font-weight: 800;
             font-size: 0.9rem;
         }
-
-        .accordion-cat-name {
+.accordion-cat-name {
             font-size: 1.02rem;
             font-weight: 800;
             color: var(--text-main);
@@ -1772,7 +1771,208 @@
         }
     </style>
 </head>
-  <script>
+<body>
+
+<header class="site-header">
+    <div class="top-promo-bar">
+        <span class="top-promo-text">⚡ جاهز READY بلطيم — توصيل فوري 45 دقيقة • توصيل سريع 120 دقيقة • توصيل بموعد | كود خصم ترحيبي: GAHIZ10</span>
+        <div class="top-promo-actions">
+            <button type="button" class="promo-pill-btn" onclick="expandAllAccordions(true)">فتح كل الأقسام</button>
+            <button type="button" class="promo-pill-btn" onclick="expandAllAccordions(false)">طي الأقسام</button>
+        </div>
+    </div>
+    <div class="header-main">
+        <section id="customOrderHeroBanner" class="custom-order-top-banner" aria-label="طلب خاص">
+            <div class="custom-order-top-content">
+                <div class="custom-order-top-badge">جاهز READY • بلطيم</div>
+                <h2 class="custom-order-top-title">اطلب اللي تحتاجه (طلب خاص)</h2>
+                <p class="custom-order-top-desc">
+                    مش لاقي صنف معين في القائمة؟ اكتب طلبك أو أرسل صورته وسنوفّره ونوصّله لك فوراً.
+                </p>
+            </div>
+            <div class="custom-order-top-actions">
+                <button
+                    type="button"
+                    id="openCustomOrderTopBtn"
+                    class="custom-order-top-btn"
+                    onclick="openCustomOrderFromTop()"
+                >
+                    ابدأ طلبك الخاص الآن
+                </button>
+            </div>
+        </section>
+
+        <div class="brand-box">
+            <div class="brand-mark">جـ</div>
+            <div class="brand-titles">
+                <h1>جاهز Store — READY</h1>
+                <p>بلطيم • توصيل داخل وخارج بلطيم</p>
+            </div>
+        </div>
+        <div class="header-speed-shortcuts" aria-label="اختصار سرعة التوصيل">
+            <button type="button" class="header-speed-chip active" data-speed-chip="instant_45" onclick="selectDeliverySpeedOption('instant_45'); openCartDrawer();">
+                <span>⚡ توصيل فوري</span>
+                <span class="chip-badge">45 دقيقة</span>
+            </button>
+            <button type="button" class="header-speed-chip" data-speed-chip="fast_120" onclick="selectDeliverySpeedOption('fast_120'); openCartDrawer();">
+                <span>🚀 توصيل سريع</span>
+                <span class="chip-badge">120 دقيقة</span>
+            </button>
+            <button type="button" class="header-speed-chip" data-speed-chip="scheduled" onclick="selectDeliverySpeedOption('scheduled'); openCartDrawer();">
+                <span>📅 توصيل بموعد</span>
+            </button>
+        </div>
+
+        <div class="header-controls">
+            <button type="button" id="headerPwaInstallBtn" class="btn-pwa-header" onclick="handleHeaderPwaClick()">
+                📲 تثبيت التطبيق
+            </button>
+            <span id="syncStatusBadge" class="sync-badge">● متصل ومزامن</span>
+            <button type="button" class="btn-icon-action" onclick="openMyOrdersDrawer()">
+                📋 طلباتي (<span id="myOrdersCountBadge">0</span>)
+            </button>
+            <button type="button" class="btn-icon-action" onclick="window.syncStoreFromCloudNow(true)">
+                🔄 تحديث
+            </button>
+            <button type="button" class="btn-whatsapp-header" onclick="openWhatsAppDirect()">
+                💬 واتساب
+            </button>
+            <a href="admin.html" class="btn-icon-action">⚙️ الإدارة</a>
+            <button type="button" class="btn-cart-trigger" onclick="openCartDrawer()">
+                🛒 السلة
+                <span id="cartCountPill" class="cart-count-pill">0</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="carrefour-quick-bar">
+        <div class="carrefour-quick-inner">
+            <div id="quickNavCategories" class="quick-cat-links">
+                <button type="button" class="quick-cat-chip active" onclick="selectCategoryFilter('ALL')">☰ جميع الأقسام</button>
+            </div>
+            <span id="activeSpeedHeaderStatus" style="font-size:0.76rem; font-weight:800; color:var(--brand-primary-dark);">
+                ⏱️ توصيل فوري 45 دقيقة
+            </span>
+        </div>
+    </div>
+</header>
+
+<main class="page-container">
+    <section id="activeAdsSection" class="ads-marquee-section">
+        <div class="section-header" style="margin-bottom:10px;">
+            <h2 class="section-title">📣 إعلانات وتنبيهات جاهز READY</h2>
+            <span class="section-meta">إعلانات نشطة</span>
+        </div>
+        <div id="activeAdsGrid" class="ads-cards-grid"></div>
+    </section>
+
+    <section class="hero-banner">
+        <div class="hero-content">
+            <span class="hero-tag">جاهز READY • بلطيم</span>
+            <h2 class="hero-title">أهلاً بك في متجر جاهز READY</h2>
+            <p class="hero-subtitle">
+                عروض يومية، فول وطعمية، سمكة مشوية، مخبوزات جاهز Store، عطارة جاهز Store، إلكترونيات جاهز Store، و«اطلب اللي تحتاجه» مع كابتن جاهز وتوصيل داخل وخارج بلطيم.
+            </p>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-card">
+                <div id="statOffersCount" class="stat-value">0</div>
+                <div class="stat-label">العروض النشطة</div>
+            </div>
+            <div class="stat-card">
+                <div id="statCategoriesCount" class="stat-value">0</div>
+                <div class="stat-label">الأقسام</div>
+            </div>
+            <div class="stat-card">
+                <div id="statAvailableCount" class="stat-value">0</div>
+                <div class="stat-label">متوفر الآن</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="liveOffersSection" class="section-block">
+        <div class="section-header">
+            <h2 class="section-title">🔥 العروض الخاصة والنشطة الآن</h2>
+            <span id="liveOffersMeta" class="section-meta">تحديث تلقائي مع لوحة الإدارة</span>
+        </div>
+        <div id="liveOffersGrid" class="offers-grid"></div>
+    </section>
+
+    <section class="search-filter-panel">
+        <div class="search-box-row">
+            <div class="search-input-wrap">
+                <span class="search-icon-leading">🔍</span>
+                <input
+                    type="text"
+                    id="storeSearchInput"
+                    class="search-input"
+                    placeholder="ابحث في كافة أرجاء المتجر بالاسم أو القسم أو الفرع..."
+                    oninput="debouncedSearchOrFilterChange()"
+                >
+                <button
+                    type="button"
+                    id="clearSearchBtn"
+                    class="search-clear-btn"
+                    title="مسح البحث"
+                    onclick="clearSearchInput()"
+                >✕</button>
+            </div>
+
+            <select id="branchFilterSelect" class="branch-filter-select" onchange="handleSearchOrFilterChange()">
+                <option value="ALL">كل الفروع</option>
+            </select>
+
+            <button type="button" id="onlyAvailableToggleBtn" class="instant-stock-toggle" onclick="toggleOnlyAvailableFilter()">
+                <span>⚡</span>
+                <span>المتوفر للتسليم الفوري فقط</span>
+            </button>
+        </div>
+
+        <div id="smartPrepNoticeBar" class="smart-prep-notice">
+            <span id="smartPrepNoticeText"></span>
+            <button type="button" class="promo-pill-btn" style="background:#f59e0b; border:none;" onclick="selectDeliverySpeedOption('scheduled'); openCartDrawer();">
+                📅 جدولة بموعد مسبق
+            </button>
+        </div>
+
+        <div id="categoryTabsBar" class="category-tabs-bar" aria-label="تصفية حسب القسم">
+            <button type="button" class="category-tab-btn active" data-category="ALL" onclick="selectCategoryFilter('ALL')">
+                الكل
+            </button>
+        </div>
+    </section>
+
+    <section id="storeCatalogSection" class="section-block">
+        <div class="section-header">
+            <h2 class="section-title">🗂️ أقسام المتجر وفروعه ومنتجاته</h2>
+            <span id="catalogSummaryMeta" class="section-meta">جاري تحميل تنظيم الأقسام والمنتجات... ⚡</span>
+        </div>
+
+        <div id="loadingStoreBanner" class="status-banner-box">
+            جاري تحميل تنظيم الأقسام والمنتجات... ⚡
+        </div>
+
+        <div id="accordionStoreContainer" class="accordion-list"></div>
+    </section>
+
+    <section class="section-block" id="promoBundlesSection">
+        <div class="section-header">
+            <h2 class="section-title">🎁 باقات التوفير السريعة</h2>
+            <span class="section-meta">إضافة مباشرة للسلة</span>
+        </div>
+        <div id="promoBundlesGrid" class="bundles-grid"></div>
+    </section>
+
+    <section class="section-block" id="servicesBottomSection">
+        <div class="section-header">
+            <h2 class="section-title">🛵 التوصيل، كابتن جاهز، والطلب الخاص</h2>
+            <span class="section-meta">إعدادات التوصيل والمتابعة</span>
+        </div>
+        <div class="services-highlight-grid">
+            <div class="service-feature-card">
+                <div>
+
+<script>
   function openCustomOrderFromTop() {
     if (typeof openCustomOrderModal === "function") {
       openCustomOrderModal();
