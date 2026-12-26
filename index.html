@@ -1786,6 +1786,24 @@
       id="openCustomOrderTopBtn"
       class="custom-order-top-btn"
       onclick="openCustomOrderFromTop()"
+      function openCustomOrderFromTop() {
+  // 1. إذا كان هناك دالة جاهزة لفتح نافذة/مودال الطلب الخاص
+  if (typeof openCustomOrderModal === "function") {
+    openCustomOrderModal();
+    return;
+  }
+
+  // 2. إذا كان النموذج موجوداً فعلاً أسفل الصفحة، انقل تركيزه أو أظهره
+  const target =
+    document.getElementById("customOrderSection") ||
+    document.querySelector("[data-custom-order]");
+
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    const input = target.querySelector("input, textarea");
+    if (input) setTimeout(() => input.focus(), 350);
+  }
+}
     >
       ابدأ طلبك الخاص الآن
     </button>
