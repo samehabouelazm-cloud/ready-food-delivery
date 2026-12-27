@@ -9,6 +9,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="جاهز READY">
     <link rel="apple-touch-icon" href="/icon-192.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#16a34a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="جاهز READY">
+    <link rel="apple-touch-icon" href="/icon-192.png">
     <meta name="description" content="جاهز READY - متجر متكامل في بلطيم للأقسام والفروع والمنتجات والعروض والطلب الخاص وكابتن جاهز">
     <title>جاهز READY | المتجر الرسمي في بلطيم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,17 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     
     <style>
-.right-categories-rail .rail-cat-item,
-.right-categories-rail button,
-.right-categories-rail > div {
-  flex-shrink: 0 !important;
-  min-height: 36px !important;
-  height: auto !important;
-  color: #0f172a !important;
-  font-size: 14px !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
+<style>
 .custom-order-top-desc {
   margin: 0;
   font-size: 13.5px;
@@ -103,7 +99,6 @@
             scroll-behavior: smooth;
             font-size: 16px;
         }
-</style>
 <div id="pwaInstallBanner" class="pwa-install-banner" role="dialog" aria-label="تثبيت تطبيق جاهز Store">
     <div class="pwa-install-info">
         <div class="pwa-install-icon">جـ</div>
@@ -2668,6 +2663,7 @@
     </aside>
 </div>
 
+
 <div id="myOrdersBackdrop" class="drawer-backdrop" onclick="if (event.target === this) closeMyOrdersDrawer()">
     <aside class="cart-drawer" onclick="event.stopPropagation()">
         <div class="drawer-header">
@@ -3453,6 +3449,7 @@ window.renderAccordionStore = function (rawProducts) {
                 <div class="products-grid">${activeItems.map(renderProductCardHtml).join("")}</div>
             </div>
         </div>
+
     `;
 };
         window.toggleCategoryAccordionByKey = function (catName) {
@@ -3727,6 +3724,7 @@ window.renderAccordionStore = function (rawProducts) {
             saveCartToStorage();
             showToast(`تمت إضافة "${cleanName}" (×${safeQty}) إلى السلة 🛒`);
         };
+
 
         window.addProductWithSelectedQty = function (productId, customQty = null) {
             const prod = window.allProducts.find(p => String(p.id) === String(productId));
