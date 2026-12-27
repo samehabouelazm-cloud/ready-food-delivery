@@ -2362,6 +2362,51 @@
                 <div>
 
 <script>
+(function ensureStoreRendered() {
+    const bannerIds = ["loadingStoreBanner", "storeLoadingBanner"];
+    const container =
+        document.getElementById("accordionStoreContainer") ||
+        document.getElementById("storeAccordionContainer");
+
+    const hideBanner = () => {
+        bannerIds.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.setProperty("display", "none", "important");
+        });
+        document.querySelectorAll(".loading-store-banner").forEach((el) => {
+            el.style.setProperty("display", "none", "important");
+        });
+    };
+
+    const tryRenderFromCache = () => {
+        if (!container) return false;
+        const products =
+            Array.isArray(window.allProducts) && window.allProducts.length
+                ? window.allProducts
+                : JSON.parse(localStorage.getItem("ready_products_cache_v1") || "[]");
+
+        if (Array.isArray(products) && products.length && typeof window.renderAccordionStore === "function") {
+            window.renderAccordionStore(products);
+            hideBanner();
+            return true;
+        }
+        return false;
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+        tryRenderFromCache();
+        setTimeout(() => {
+            if (container && container.innerHTML.trim()) {
+                hideBanner();
+            } else if (!tryRenderFromCache()) {
+                hideBanner();
+                if (container) {
+                    container.innerHTML = '<div class="empty-store-note">تعذر عرض الأقسام حالياً، اضغط «تحديث» لإعادة المزامنة.</div>';
+                }
+            }
+        }, 2500);
+    });
+})();
   function openCustomOrderFromTop() {
     if (typeof openCustomOrderModal === "function") {
       openCustomOrderModal();
