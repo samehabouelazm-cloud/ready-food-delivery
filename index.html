@@ -2157,6 +2157,38 @@
         padding: 8px 12px;
     }
 }
+/* منع تراكب الشريط العلوي وتثبيت التمرير الأفقي */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 950;
+    background: #ffffff;
+}
+
+.carrefour-quick-bar,
+.quick-cat-bar,
+.categories-strip {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px 14px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+
+/* إخفاء أي زر/شارة فارغة صغيرة بجانب حالة الاتصال */
+.header-controls .empty-pill:empty,
+.header-controls button:empty {
+    display: none !important;
+}
+
+/* إخفاء لافتة التحميل عند وجود محتوى داخل حاوية المتجر */
+#accordionStoreContainer:not(:empty) ~ #loadingStoreBanner,
+.store-catalog-layout ~ #loadingStoreBanner {
+    display: none !important;
+}
     </style>
 </head>
 <body>
