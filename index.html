@@ -1769,6 +1769,140 @@
             .product-title { font-size: 0.84rem; }
             .product-price { font-size: 0.94rem; }
         }
+/* إخفاء عناصر الهيدر المزدحمة لتوفير مساحة فورية للأقسام */
+#customOrderHeroBanner,
+.custom-order-top-banner,
+.header-speed-shortcuts,
+.top-promo-bar {
+    display: none !important;
+}
+
+/* شريط أقسام رأسي جهة اليمين مع شعار وفروع مطوية */
+.store-catalog-layout {
+    display: grid;
+    grid-template-columns: minmax(255px, 320px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.right-categories-rail {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 10px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rail-cat-item {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.rail-cat-item.open {
+    border-color: var(--brand-primary);
+}
+
+.rail-cat-btn {
+    width: 100%;
+    border: none;
+    background: #ffffff;
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: right;
+    font-weight: 800;
+    font-size: 0.92rem;
+}
+
+.rail-cat-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    color: var(--brand-primary-dark);
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.rail-branches-panel {
+    display: none;
+    padding: 8px;
+    border-top: 1px dashed #cbd5e1;
+    background: #f8fafc;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.rail-cat-item.open .rail-branches-panel {
+    display: flex;
+}
+
+.branch-accordion-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.branch-accordion-btn {
+    width: 100%;
+    border: none;
+    background: #ffffff;
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--brand-primary-dark);
+}
+
+.branch-accordion-item.open .branch-accordion-btn {
+    background: #eff6ff;
+}
+
+.branch-products-panel {
+    display: none;
+    padding: 8px;
+    border-top: 1px solid #f1f5f9;
+    background: #fcfcfd;
+}
+
+.branch-accordion-item.open .branch-products-panel {
+    display: block;
+}
+
+.branch-products-panel .products-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.catalog-workspace-pane {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .store-catalog-layout {
+        grid-template-columns: 1fr;
+    }
+}
 /* تخطيط الأقسام رأسياً جهة اليمين مع عرض المنتجات أسفل كل قسم */
 .store-catalog-layout {
     display: grid;
