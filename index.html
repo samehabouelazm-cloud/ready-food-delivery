@@ -22,37 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     
     <style>
-/* إصلاح عرض شبكة المتجر وإزالة الفراغ/الانضغاط على اليمين */
-.store-catalog-layout {
-    display: grid;
-    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
-    direction: rtl;
-}
-
-.right-categories-rail {
-    display: block !important;
-    width: 100%;
-    min-width: 280px;
-    max-width: 100%;
-    background: #ffffff;
-    border-radius: 14px;
-    padding: 12px;
-    box-sizing: border-box;
-    overflow: visible;
-}
-
-/* منع انكماش العمود في شاشات الموبايل والتابلت */
-@media (max-width: 900px) {
-    .store-catalog-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .right-categories-rail {
-        min-width: 0;
-    }
-}
+<style>
 .custom-order-top-desc {
   margin: 0;
   font-size: 13.5px;
@@ -2382,15 +2352,6 @@
         <div id="promoBundlesGrid" class="bundles-grid"></div>
     </section>
 
-    <section class="section-block" id="servicesBottomSection">
-        <div class="section-header">
-            <h2 class="section-title">🛵 التوصيل، كابتن جاهز، والطلب الخاص</h2>
-            <span class="section-meta">إعدادات التوصيل والمتابعة</span>
-        </div>
-        <div class="services-highlight-grid">
-            <div class="service-feature-card">
-                <div>
-
 <script>
 (function ensureStoreRendered() {
     const bannerIds = ["loadingStoreBanner", "storeLoadingBanner"];
@@ -2602,14 +2563,6 @@
         </div>
 
         <div id="accordionStoreContainer" class="accordion-list"></div>
-    </section>
-
-    <section class="section-block" id="promoBundlesSection">
-        <div class="section-header">
-            <h2 class="section-title">🎁 باقات التوفير السريعة</h2>
-            <span class="section-meta">إضافة مباشرة للسلة</span>
-        </div>
-        <div id="promoBundlesGrid" class="bundles-grid"></div>
     </section>
 
     <section class="section-block" id="servicesBottomSection">
