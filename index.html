@@ -3265,6 +3265,36 @@ function updateStatsCounters(products) {
         }
 
 window.renderAccordionStore = function (rawProducts) {
+const CATEGORY_LOGOS = {
+    "فول وطعمية": "🥙",
+    "سمكة مشوية": "🐟",
+    "مخبوزات جاهز Store": "🥖",
+    "عطارة جاهز Store": "🌿",
+    "إلكترونيات جاهز Store": "🔌",
+    "سوبر ماركت": "🛒",
+    "عروض الباقات": "🎁"
+};
+
+let expandedBranches = new Set();
+
+function getCategoryLogo(catName) {
+    if (CATEGORY_LOGOS[catName]) return CATEGORY_LOGOS[catName];
+    if (catName.includes("سمك")) return "🐟";
+    if (catName.includes("مخبوز")) return "🥖";
+    if (catName.includes("عطار")) return "🌿";
+    if (catName.includes("إلكترون")) return "🔌";
+    if (catName.includes("فول") || catName.includes("طعم")) return "🥙";
+    return "🏷️";
+}
+
+window.toggleBranchAccordion = function (catName, branchName) {
+    const key = `${catName}::${branchName}`;
+    if (expandedBranches.has(key)) expandedBranches.delete(key);
+    else expandedBranches.add(key);
+    window.renderAccordionStore(window.allProducts);
+};
+
+window.renderAccordionStore = function (rawProducts) {
     const normalized = (Array.isArray(rawProducts) ? rawProducts : []).map(normalizeProduct);
     window.allProducts = normalized;
     renderActiveOffersAndAds();
@@ -3298,45 +3328,82 @@ window.renderAccordionStore = function (rawProducts) {
         grouped.get(p.category).push(p);
     });
 
-    const catNames = Array.from(grouped.keys());
-    if (!hasInitializedExpansion) {
-        expandedCategories = new Set(catNames.slice(0, 1));
-        hasInitializedExpansion = true;
-    } else if (q || selectedBranch !== "ALL" || onlyAvailableFilter) {
-        catNames.forEach(k => expandedCategories.add(k));
+    // افتراضياً: الأقسام والفروع مطوية حتى يضغط العميل (إلا عند البحث النشط)
+    if (q) {
+        grouped.forEach((items, catName) => {
+            expandedCategories.add(catName);
+            const branches = new Set(items.map(i => i.branch || "الفرع الرئيسي"));
+            branches.forEach(b => expandedBranches.add(`${catName}::${b}`));
+        });
     }
 
-    const activeCat =
-        (selectedCategory !== "ALL" && grouped.has(selectedCategory) && selectedCategory) ||
-        Array.from(expandedCategories).find(k => grouped.has(k)) ||
-        catNames[0];
-
     let railHtml = "";
-    let idx = 0;
+    let activeWorkspaceItems = filtered;
+    let activeWorkspaceTitle = "اختر قسماً ثم فرعاً لعرض المنتجات";
+
     grouped.forEach((items, catName) => {
-        idx += 1;
-        const isOpen = expandedCategories.has(catName);
-        const encoded = encodeURIComponent(catName);
-        const availCount = items.filter(x => x._isAvailable).length;
+        const isCatOpen = expandedCategories.has(catName);
+        const logo = getCategoryLogo(catName);
+        const byBranch = new Map();
+        items.forEach(p => {
+            const br = p.branch || "الفرع الرئيسي";
+            if (!byBranch.has(br)) byBranch.set(br, []);
+            byBranch.get(br).push(p);
+        });
+
+        let branchesHtml = "";
+        byBranch.forEach((brItems, brName) => {
+            const brKey = `${catName}::${brName}`;
+            const isBrOpen = expandedBranches.has(brKey);
+            if (isBrOpen) {
+                activeWorkspaceItems = brItems;
+                activeWorkspaceTitle = `${logo} ${catName} — ${brName}`;
+            }
+            branchesHtml += `
+                <div class="branch-accordion-item ${isBrOpen ? "open" : ""}">
+                    <button type="button" class="branch-accordion-btn" onclick="toggleBranchAccordion(decodeURIComponent('${encodeURIComponent(catName)}'), decodeURIComponent('${encodeURIComponent(brName)}'))">
+                        <span>🏪 ${escapeHtml(brName)} (${brItems.length})</span>
+                        <span>${isBrOpen ? "▲" : "▼"}</span>
+                    </button>
+                    <div class="branch-products-panel">
+                        <div class="products-grid">${brItems.map(renderProductCardHtml).join("")}</div>
+                    </div>
+                </div>
+            `;
+        });
+
         railHtml += `
-            <div class="rail-cat-item ${isOpen ? "open" : ""}">
-                <button type="button" class="rail-cat-btn" aria-expanded="${isOpen}" onclick="toggleCategoryAccordionByKey(decodeURIComponent('${encoded}'))">
+            <div class="rail-cat-item ${isCatOpen ? "open" : ""}">
+                <button type="button" class="rail-cat-btn" aria-expanded="${isCatOpen}" onclick="toggleCategoryAccordionByKey(decodeURIComponent('${encodeURIComponent(catName)}'))">
                     <span class="accordion-title-group">
-                        <span class="accordion-cat-badge">${idx}</span>
+                        <span class="rail-cat-logo">${logo}</span>
                         <span class="accordion-cat-name">${escapeHtml(catName)}</span>
                     </span>
                     <span class="accordion-right-meta">
-                        <span class="accordion-count-chip">${availCount}/${items.length}</span>
+                        <span class="accordion-count-chip">${byBranch.size} فرع</span>
                         <span class="accordion-chevron">▼</span>
                     </span>
                 </button>
-                <div class="rail-cat-panel">
-                    <div class="products-grid">${items.map(renderProductCardHtml).join("")}</div>
-                </div>
+                <div class="rail-branches-panel">${branchesHtml}</div>
             </div>
         `;
     });
 
+    container.innerHTML = `
+        <div class="store-catalog-layout">
+            <aside class="right-categories-rail" aria-label="الأقسام رأسياً جهة اليمين">
+                ${railHtml}
+            </aside>
+            <div class="catalog-workspace-pane">
+                <div class="workspace-pane-header">
+                    <h3 class="section-title" style="margin:0;">${escapeHtml(activeWorkspaceTitle)}</h3>
+                    <span class="section-meta">${activeWorkspaceItems.length} صنف</span>
+                </div>
+                <div class="products-grid">${activeWorkspaceItems.map(renderProductCardHtml).join("")}</div>
+            </div>
+        </div>
+    `;
+};
     const activeItems = grouped.get(activeCat) || filtered;
     container.innerHTML = `
         <div class="store-catalog-layout">
