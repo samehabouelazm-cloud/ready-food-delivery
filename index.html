@@ -2007,6 +2007,201 @@
     }
 }
         /* ← الصق التعديل الأول (CSS الأقسام الرأسية جهة اليمين) هنا */
+/* تنظيف أعلى الصفحة وإخفاء الطلب الخاص العلوي وشارات السرعة */
+#customOrderHeroBanner,
+.custom-order-top-banner,
+.header-speed-shortcuts,
+.top-promo-bar,
+#activeSpeedHeaderStatus,
+[data-custom-order-top],
+.hero-speed-badge {
+    display: none !important;
+}
+
+/* منع تراكب الهيدر وتوحيد المسافات */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 950;
+    background: #ffffff;
+    box-shadow: var(--shadow-sm);
+}
+
+.header-main {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.carrefour-quick-bar {
+    position: relative;
+    z-index: 1;
+    padding: 6px 16px;
+    background: #ffffff;
+    border-top: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.quick-cat-links {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+}
+
+/* تقليص الفراغات بين أقسام الصفحة */
+.page-container {
+    padding: 12px 16px 56px;
+}
+
+.section-block {
+    margin-bottom: 18px;
+}
+
+.section-header {
+    margin-bottom: 10px;
+}
+
+.hero-banner {
+    padding: 16px 20px;
+    margin-bottom: 14px;
+}
+
+/* تخطيط الأقسام رأسياً جهة اليمين مع شعار وفروع مطوية */
+.store-catalog-layout {
+    display: grid;
+    grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.right-categories-rail {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.rail-cat-item {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.rail-cat-item.open {
+    border-color: var(--brand-primary);
+}
+
+.rail-cat-btn {
+    width: 100%;
+    border: none;
+    background: #ffffff;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 0.9rem;
+    text-align: right;
+}
+
+.rail-cat-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+    color: var(--brand-primary-dark);
+    font-size: 0.98rem;
+    flex-shrink: 0;
+}
+
+.rail-branches-panel {
+    display: none;
+    padding: 6px 8px 8px;
+    border-top: 1px dashed #cbd5e1;
+    background: #f8fafc;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.rail-cat-item.open .rail-branches-panel {
+    display: flex;
+}
+
+.branch-accordion-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.branch-accordion-btn {
+    width: 100%;
+    border: none;
+    background: #ffffff;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--brand-primary-dark);
+}
+
+.branch-products-panel {
+    display: none;
+    padding: 8px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.branch-accordion-item.open .branch-products-panel {
+    display: block;
+}
+
+.catalog-workspace-pane {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    min-width: 0;
+}
+
+/* إخفاء لافتة التحميل متى ما ظهرت المنتجات أو حدث خطأ */
+.store-catalog-layout ~ #loadingStoreBanner,
+#accordionStoreContainer:not(:empty) ~ #loadingStoreBanner {
+    display: none !important;
+}
+
+.services-highlight-grid {
+    gap: 12px;
+    margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+    .store-catalog-layout {
+        grid-template-columns: 1fr;
+    }
+    .header-main {
+        padding: 8px 12px;
+    }
+}
     </style>
 </head>
 <body>
