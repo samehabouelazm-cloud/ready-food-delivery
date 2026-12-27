@@ -1769,6 +1769,110 @@
             .product-title { font-size: 0.84rem; }
             .product-price { font-size: 0.94rem; }
         }
+/* تخطيط الأقسام رأسياً جهة اليمين مع عرض المنتجات أسفل كل قسم */
+.store-catalog-layout {
+    display: grid;
+    grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.right-categories-rail {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: sticky;
+    top: 126px;
+    max-height: calc(100vh - 148px);
+    overflow-y: auto;
+}
+
+.rail-cat-item {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    overflow: hidden;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.rail-cat-item.open {
+    border-color: var(--brand-primary);
+    box-shadow: 0 6px 18px rgba(0, 78, 154, 0.08);
+}
+
+.rail-cat-btn {
+    width: 100%;
+    border: none;
+    background: #ffffff;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: right;
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: var(--text-main);
+}
+
+.rail-cat-item.open .rail-cat-btn {
+    background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%);
+    color: var(--brand-primary-dark);
+}
+
+.rail-cat-panel {
+    display: none;
+    padding: 10px;
+    border-top: 1px dashed #cbd5e1;
+    background: #f8fafc;
+}
+
+.rail-cat-item.open .rail-cat-panel {
+    display: block;
+}
+
+.rail-cat-panel .products-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.catalog-workspace-pane {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+}
+
+.workspace-pane-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+@media (max-width: 900px) {
+    .store-catalog-layout {
+        grid-template-columns: 1fr;
+    }
+    .right-categories-rail {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+    }
+}
+        /* ← الصق التعديل الأول (CSS الأقسام الرأسية جهة اليمين) هنا */
     </style>
 </head>
 <body>
