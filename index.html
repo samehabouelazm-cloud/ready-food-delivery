@@ -3143,80 +3143,95 @@ function updateStatsCounters(products) {
             }
         }
 
-        window.renderAccordionStore = function (rawProducts) {
-            const normalized = (Array.isArray(rawProducts) ? rawProducts : []).map(normalizeProduct);
-            window.allProducts = normalized;
-            renderActiveOffersAndAds();
-            updateStatsCounters(normalized);
-            renderBranchDropdown(normalized);
-            renderCategoryTabs(normalized);
+window.renderAccordionStore = function (rawProducts) {
+    const normalized = (Array.isArray(rawProducts) ? rawProducts : []).map(normalizeProduct);
+    window.allProducts = normalized;
+    renderActiveOffersAndAds();
+    updateStatsCounters(normalized);
+    renderBranchDropdown(normalized);
+    renderCategoryTabs(normalized);
 
-            const loadingBanner = document.getElementById("loadingStoreBanner");
-            const container = document.getElementById("accordionStoreContainer");
-            const metaEl = document.getElementById("catalogSummaryMeta");
-            if (loadingBanner) loadingBanner.style.display = "none";
-            if (!container) return;
+    const loadingBanner = document.getElementById("loadingStoreBanner");
+    const container = document.getElementById("accordionStoreContainer");
+    const metaEl = document.getElementById("catalogSummaryMeta");
+    if (loadingBanner) loadingBanner.style.display = "none";
+    if (!container) return;
 
-            const q = searchQuery.trim().toLowerCase();
-            const filtered = normalized.filter(p => {
-                const matchCat = selectedCategory === "ALL" || p.category === selectedCategory;
-                if (!matchCat) return false;
-                const matchBranch = selectedBranch === "ALL" || (p.branch || "") === selectedBranch;
-                if (!matchBranch) return false;
-                if (onlyAvailableFilter && !p._isAvailable) return false;
-                if (!q) return true;
-                return `${p.name} ${p.category} ${p.branch || ""}`.toLowerCase().includes(q);
-            });
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = normalized.filter(p =>
+        (selectedCategory === "ALL" || p.category === selectedCategory) &&
+        (selectedBranch === "ALL" || p.branch === selectedBranch) &&
+        (!onlyAvailableFilter || p._isAvailable) &&
+        (!q || `${p.name} ${p.category} ${p.branch}`.toLowerCase().includes(q))
+    );
 
-            if (metaEl) metaEl.textContent = `عرض ${filtered.length} منتج في ${new Set(filtered.map(p => p.category)).size} قسم`;
+    if (metaEl) metaEl.textContent = `عرض ${filtered.length} منتج في ${new Set(filtered.map(p => p.category)).size} قسم`;
+    if (!filtered.length) {
+        container.innerHTML = `<div class="status-banner-box">لا توجد منتجات مطابقة لخيارات البحث أو التصفية الحالية.</div>`;
+        return;
+    }
 
-            if (filtered.length === 0) {
-                container.innerHTML = `<div class="status-banner-box">لا توجد منتجات مطابقة لخيارات البحث أو التصفية الحالية.</div>`;
-                return;
-            }
+    const grouped = new Map();
+    filtered.forEach(p => {
+        if (!grouped.has(p.category)) grouped.set(p.category, []);
+        grouped.get(p.category).push(p);
+    });
 
-            const grouped = new Map();
-            filtered.forEach(p => {
-                if (!grouped.has(p.category)) grouped.set(p.category, []);
-                grouped.get(p.category).push(p);
-            });
+    const catNames = Array.from(grouped.keys());
+    if (!hasInitializedExpansion) {
+        expandedCategories = new Set(catNames.slice(0, 1));
+        hasInitializedExpansion = true;
+    } else if (q || selectedBranch !== "ALL" || onlyAvailableFilter) {
+        catNames.forEach(k => expandedCategories.add(k));
+    }
 
-            if (!hasInitializedExpansion) {
-                expandedCategories = new Set(grouped.keys());
-                hasInitializedExpansion = true;
-            } else if (q || selectedCategory !== "ALL" || selectedBranch !== "ALL" || onlyAvailableFilter) {
-                grouped.forEach((_, catName) => expandedCategories.add(catName));
-            }
+    const activeCat =
+        (selectedCategory !== "ALL" && grouped.has(selectedCategory) && selectedCategory) ||
+        Array.from(expandedCategories).find(k => grouped.has(k)) ||
+        catNames[0];
 
-            let html = "";
-            let idx = 0;
-            grouped.forEach((items, catName) => {
-                idx += 1;
-                const isOpen = expandedCategories.has(catName);
-                const availCnt = items.filter(x => x._isAvailable).length;
-                html += `
-                    <div class="category-accordion ${isOpen ? "open" : ""}" data-cat="${escapeHtml(catName)}">
-                        <button type="button" class="accordion-header-btn" onclick="toggleCategoryAccordionByKey(decodeURIComponent('${encodeURIComponent(catName)}'))">
-                            <div class="accordion-title-group">
-                                <span class="accordion-cat-badge">${idx}</span>
-                                <span class="accordion-cat-name">${escapeHtml(catName)}</span>
-                            </div>
-                            <div class="accordion-right-meta">
-                                <span class="accordion-count-chip">${availCnt} متوفر / ${items.length} صنف</span>
-                                <span class="accordion-chevron">▼</span>
-                            </div>
-                        </button>
-                        <div class="accordion-body">
-                            <div class="products-grid">
-                                ${items.map(renderProductCardHtml).join("")}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        };
+    let railHtml = "";
+    let idx = 0;
+    grouped.forEach((items, catName) => {
+        idx += 1;
+        const isOpen = expandedCategories.has(catName);
+        const encoded = encodeURIComponent(catName);
+        const availCount = items.filter(x => x._isAvailable).length;
+        railHtml += `
+            <div class="rail-cat-item ${isOpen ? "open" : ""}">
+                <button type="button" class="rail-cat-btn" aria-expanded="${isOpen}" onclick="toggleCategoryAccordionByKey(decodeURIComponent('${encoded}'))">
+                    <span class="accordion-title-group">
+                        <span class="accordion-cat-badge">${idx}</span>
+                        <span class="accordion-cat-name">${escapeHtml(catName)}</span>
+                    </span>
+                    <span class="accordion-right-meta">
+                        <span class="accordion-count-chip">${availCount}/${items.length}</span>
+                        <span class="accordion-chevron">▼</span>
+                    </span>
+                </button>
+                <div class="rail-cat-panel">
+                    <div class="products-grid">${items.map(renderProductCardHtml).join("")}</div>
+                </div>
+            </div>
+        `;
+    });
 
+    const activeItems = grouped.get(activeCat) || filtered;
+    container.innerHTML = `
+        <div class="store-catalog-layout">
+            <aside class="right-categories-rail" aria-label="الأقسام رأسياً جهة اليمين">
+                ${railHtml}
+            </aside>
+            <div class="catalog-workspace-pane">
+                <div class="workspace-pane-header">
+                    <h3 class="section-title" style="margin:0;">📦 ${escapeHtml(activeCat || "جميع المنتجات")}</h3>
+                    <span class="section-meta">${activeItems.length} صنف</span>
+                </div>
+                <div class="products-grid">${activeItems.map(renderProductCardHtml).join("")}</div>
+            </div>
+        </div>
+    `;
+};
         window.toggleCategoryAccordionByKey = function (catName) {
             if (expandedCategories.has(catName)) expandedCategories.delete(catName);
             else expandedCategories.add(catName);
