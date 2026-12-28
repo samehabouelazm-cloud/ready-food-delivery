@@ -1453,20 +1453,6 @@ function applyLockState(isUnlocked) {
   }
 }
 
-async function verifyAdminAccess() {
-  const emailEl = document.getElementById("adminEmailInput");
-  const passEl = document.getElementById("adminPasswordInput");
-  const errEl = document.getElementById("adminLockError");
-  const btnEl = document.querySelector("#adminLockOverlay .lock-btn-enter");
-
-  const email = (emailEl?.value || "").trim();
-  const password = passEl?.value || "";
-
-  if (errEl) {
-    errEl.style.display = "none";
-    errEl.textContent = "";
-  }
-
   if (!email || !password) {
     if (errEl) {
       errEl.textContent = "أدخل البريد الإلكتروني وكلمة المرور.";
@@ -1508,8 +1494,7 @@ async function verifyAdminAccess() {
   }
 }
 
-window.verifyAdminAccess = verifyAdminAccess;async function assignOrderToDriver(orderId, driver) {
-  if (!orderId || !driver?.phone) return;
+async function assignOrderToDriver(orderId, driver) {  if (!orderId || !driver?.phone) return;
   const phone = String(driver.phone).trim();
   const orderRef = doc(db, "orders", String(orderId));
 
