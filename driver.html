@@ -583,7 +583,9 @@ if (parsed && (parsed.id || parsed.phone) && parsed.name) {
           showError("رمز التحقق غير مطابق للرمز الظاهر.");
           return;
         }
-
+if (!pendingCaptain?.name || !(pendingCaptain?.id || pendingCaptain?.phone)) {
+  return;
+}
         localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingCaptain));
         window.ACTIVE_CAPTAIN = pendingCaptain;
         applyCaptainIdentityUI(pendingCaptain);
