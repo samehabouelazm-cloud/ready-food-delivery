@@ -607,13 +607,19 @@
   autocomplete="username"
 />
 <input
-  type="password"=""
+<input
+  type="email"
+  id="adminEmailInput"
+  placeholder="البريد الإلكتروني للإدارة"
+  autocomplete="username"
+/>
+<input
+  type="password"
   id="adminPasswordInput"
-  placeholder="Ss@12345678901234567890"
+  placeholder="أدخل كلمة السر"
   autocomplete="current-password"
   onkeydown="if (event.key === 'Enter') { event.preventDefault(); verifyAdminAccess(); }"
-/>
-<div id="adminLockError" class="lock-error" style="display:none;">كلمة المرور غير صحيحة! حاول مرة أخرى.</div>
+/><div id="adminLockError" class="lock-error" style="display:none;">كلمة المرور غير صحيحة! حاول مرة أخرى.</div>
 <button type="button" class="lock-btn-enter" onclick="verifyAdminAccess()">دخول اللوحة</button>        </div>
     </div>
 </div>
