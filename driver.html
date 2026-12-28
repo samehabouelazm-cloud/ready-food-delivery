@@ -613,10 +613,10 @@ if (!pendingCaptain?.name || !(pendingCaptain?.id || pendingCaptain?.phone)) {
 
       logoutBtn?.addEventListener("click", () => {
         if (unsubscribeOrders) {
-          unsubscribeOrders();
-          unsubscribeOrders = null;
-        }
-        localStorage.removeItem(STORAGE_KEY);
+if (typeof unsubscribeOrders === "function") {
+  unsubscribeOrders();
+}
+unsubscribeOrders = null;        localStorage.removeItem(STORAGE_KEY);
         window.ACTIVE_CAPTAIN = null;
         window.CAPTAIN_ONLINE = false;
         pendingCaptain = null;
