@@ -1281,25 +1281,24 @@
 
   applyLockState(false);
 
-  onAuthStateChanged(adminAuth, (user) => {
+onAuthStateChanged(adminAuth, (user) => {
     const isAdmin = Boolean(user && !user.isAnonymous);
     applyLockState(isAdmin);
   });
-</script>  
-  const ADMIN_AUTH_KEY = "gahiz_admin_unlocked_v1";
-    const ADMIN_CACHE_KEY = "gahiz_lightning_cache";
-    const CAPTAINS_STORAGE_KEY = "gahiz_captains_v1";
-    const OFFERS_STORAGE_KEY = "gahiz_offers_v1";
-    const ADS_STORAGE_KEY = "gahiz_ads_v1";
-    const COUPONS_STORAGE_KEY = "gahiz_coupons_v1";
-    const BUNDLES_STORAGE_KEY = "gahiz_bundles_v1";
-    const CATEGORIES_STORAGE_KEY = "gahiz_categories_v1";
-    const BRANCHES_STORAGE_KEY = "gahiz_branches_v1";
-    const ADMIN_SETTINGS_KEY = "gahiz_admin_settings_v1";
-    const ADMIN_CHANNEL_NAME = "gahiz_store_live_sync";
-    const DEFAULT_WHATSAPP_NUMBER = "01042377974";
-
-    const DEFAULT_CATALOG_PRODUCTS = [
+</script>
+<script>
+const ADMIN_AUTH_KEY = "gahiz_admin_unlocked_v1";
+const ADMIN_CACHE_KEY = "gahiz_lightning_cache";
+const CAPTAINS_STORAGE_KEY = "gahiz_captains_v1";
+const OFFERS_STORAGE_KEY = "gahiz_offers_v1";
+const ADS_STORAGE_KEY = "gahiz_ads_v1";
+const COUPONS_STORAGE_KEY = "gahiz_coupons_v1";
+const BUNDLES_STORAGE_KEY = "gahiz_bundles_v1";
+const CATEGORIES_STORAGE_KEY = "gahiz_categories_v1";
+const BRANCHES_STORAGE_KEY = "gahiz_branches_v1";
+const ADMIN_SETTINGS_KEY = "gahiz_admin_settings_v1";
+const ADMIN_CHANNEL_NAME = "gahiz_store_live_sync";
+const DEFAULT_WHATSAPP_NUMBER = "01042377974";    const DEFAULT_CATALOG_PRODUCTS = [
         { id: "ft_1", name: "ساندوتش فول سادة / زيت حار", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 6, price: 10, image: "", stock: 100, initialStock: 100, outOfStock: false },
         { id: "ft_2", name: "ساندوتش طعمية مقرمشة", category: "فول وطعمية", branch: "فرع بلطيم الرئيسي", costPrice: 5, price: 8, image: "", stock: 100, initialStock: 100, outOfStock: false },
         { id: "ft_3", name: "ساندوتش فول بالخلطة / إسكندراني", category: "فول وطعمية", branch: "فرع السوق", costPrice: 8, price: 13, image: "", stock: 100, initialStock: 100, outOfStock: false },
