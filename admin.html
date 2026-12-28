@@ -600,17 +600,21 @@
         <h2>🔐 دخول لوحة التحكم</h2>
         <p>أدخل كلمة سر لوحة الإدارة للوصول إلى المنتجات والعروض والإعلانات والكباتن والطلبات</p>
         <input
-            type="password"
-            id="adminPasswordInput"
-            placeholder="أدخل كلمة السر"
-            autocomplete="current-password"
-            onkeydown="if (event.key === 'Enter') { event.preventDefault(); verifyAdminAccess(); }"
-        >
-        <div id="adminLockError" class="lock-error">كلمة المرور غير صحيحة! حاول مرة أخرى.</div>
-        <div class="lock-actions">
-            <button type="button" class="lock-btn-enter" onclick="verifyAdminAccess()">دخول اللوحة</button>
-            <a href="index.html" class="lock-btn-home">المتجر</a>
-        </div>
+<input
+  type="samehabouelazm@gmail.com"
+  id="adminEmailInput"
+  placeholder="البريد الإلكتروني للإدارة"
+  autocomplete="username"
+/>
+<input
+  type="Ss@12345678901234567890"
+  id="adminPasswordInput"
+  placeholder="Ss@12345678901234567890"
+  autocomplete="current-password"
+  onkeydown="if (event.key === 'Enter') { event.preventDefault(); verifyAdminAccess(); }"
+/>
+<div id="adminLockError" class="lock-error" style="display:none;">كلمة المرور غير صحيحة! حاول مرة أخرى.</div>
+<button type="button" class="lock-btn-enter" onclick="verifyAdminAccess()">دخول اللوحة</button>        </div>
     </div>
 </div>
 
