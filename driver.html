@@ -497,16 +497,15 @@ async function startOrdersListener() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
-          window.ACTIVE_CAPTAIN = JSON.parse(saved);
-          applyCaptainIdentityUI(window.ACTIVE_CAPTAIN);
-          modal?.classList.add("hidden");
-        } catch {
-          localStorage.removeItem(STORAGE_KEY);
-        }
-      } else {
-        applyCaptainIdentityUI(null);
-      }
-
+const parsed = JSON.parse(saved);
+if (parsed && (parsed.id || parsed.phone) && parsed.name) {
+  window.ACTIVE_CAPTAIN = parsed;
+  applyCaptainIdentityUI(window.ACTIVE_CAPTAIN);
+  modal?.classList.add("hidden");
+} else {
+  localStorage.removeItem(STORAGE_KEY);
+  applyCaptainIdentityUI(null);
+}
       window.CAPTAIN_ONLINE = false;
       startOrdersListener();
 
