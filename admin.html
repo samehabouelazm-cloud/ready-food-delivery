@@ -1184,9 +1184,109 @@
     </div>
 </div>
 
-<script>
-    const ADMIN_PASSCODE = "";
-    const ADMIN_AUTH_KEY = "gahiz_admin_unlocked_v1";
+<script type="module">
+  import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "readystore-542e0.firebaseapp.com",
+    projectId: "readystore-542e0",
+    storageBucket: "readystore-542e0.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const firebaseApp =
+    window.__firebaseApp || (getApps().length ? getApps()[0] : initializeApp(firebaseConfig));
+  window.__firebaseApp = firebaseApp;
+
+  const adminAuth = getAuth(firebaseApp);
+
+  function applyLockState(isUnlocked) {
+    const overlay = document.getElementById("adminLockOverlay");
+    if (overlay) {
+      overlay.style.display = isUnlocked ? "none" : "flex";
+    }
+    if (!isUnlocked) {
+      const passInput = document.getElementById("adminPasswordInput");
+      if (passInput) {
+        passInput.value = "";
+      }
+      const emailInput = document.getElementById("adminEmailInput");
+      if (emailInput && !emailInput.value.trim()) {
+        setTimeout(() => emailInput.focus(), 50);
+      }
+    }
+  }
+
+  async function verifyAdminAccess() {
+    const emailEl = document.getElementById("adminEmailInput");
+    const passEl = document.getElementById("adminPasswordInput");
+    const errEl = document.getElementById("adminLockError");
+    const btnEl = document.querySelector("#adminLockOverlay .lock-btn-enter");
+
+    const email = (emailEl?.value || "").trim();
+    const password = passEl?.value || "";
+
+    if (errEl) {
+      errEl.style.display = "none";
+      errEl.textContent = "";
+    }
+
+    if (!email || !password) {
+      if (errEl) {
+        errEl.textContent = "أدخل البريد الإلكتروني وكلمة المرور.";
+        errEl.style.display = "block";
+      }
+      return;
+    }
+
+    if (btnEl) btnEl.disabled = true;
+
+    try {
+      const cred = await signInWithEmailAndPassword(adminAuth, email, password);
+      if (cred.user.isAnonymous) {
+        await signOut(adminAuth);
+        throw new Error("anonymous-not-allowed");
+      }
+      applyLockState(true);
+    } catch (error) {
+      if (errEl) {
+        errEl.textContent =
+          error?.code === "auth/invalid-credential" ||
+          error?.code === "auth/wrong-password" ||
+          error?.code === "auth/user-not-found"
+            ? "بيانات الدخول غير صحيحة! حاول مرة أخرى."
+            : "تعذر تسجيل الدخول إلى لوحة الإدارة.";
+        errEl.style.display = "block";
+      }
+      applyLockState(false);
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+
+  window.verifyAdminAccess = verifyAdminAccess;
+
+  window.logoutAdmin = async function logoutAdmin() {
+    await signOut(adminAuth);
+    applyLockState(false);
+  };
+
+  applyLockState(false);
+
+  onAuthStateChanged(adminAuth, (user) => {
+    const isAdmin = Boolean(user && !user.isAnonymous);
+    applyLockState(isAdmin);
+  });
+</script>  
+  const ADMIN_AUTH_KEY = "gahiz_admin_unlocked_v1";
     const ADMIN_CACHE_KEY = "gahiz_lightning_cache";
     const CAPTAINS_STORAGE_KEY = "gahiz_captains_v1";
     const OFFERS_STORAGE_KEY = "gahiz_offers_v1";
