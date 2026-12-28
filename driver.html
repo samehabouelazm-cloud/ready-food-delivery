@@ -456,7 +456,7 @@ async function startOrdersListener() {
             const data = d.data();
             const docName = normalizeName(data.name || data.fullName || data.driverName || "");
             const active = data.active !== false && data.status !== "suspended";
-            return active && (!docName || docName === normalizeName(enteredName));
+            return active && docName === normalizeName(enteredName);
           });
           if (match) {
             return { id: match.id, ...match.data() };
