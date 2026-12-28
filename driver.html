@@ -111,7 +111,6 @@
 
   <!-- المحتوى الرئيسي -->
   <main class="flex-1 max-w-xl w-full mx-auto px-4 py-5 space-y-5">
-    <!-- بطاقة الحالة والإحصائيات الحقيقية -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
       <div>
         <div class="text-xs text-slate-500">حالة الاستقبال</div>
@@ -123,7 +122,6 @@
       </div>
     </section>
 
-    <!-- قائمة الطلبات الحقيقية فقط -->
     <section class="space-y-3">
       <div class="flex items-center justify-between">
         <h1 class="text-base font-extrabold text-[#0B2D5C]">الطلبات الحقيقية الواردة</h1>
@@ -157,23 +155,24 @@
       signInAnonymously
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-    // ضع إعدادات مشروع Firebase الحقيقية هنا (أو اتركها فارغة للوضع المحلي المؤقت)
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBur8SO0RjrJvutwYRy7QdRepUJwAQzQlY",
-  authDomain: "readystore-542e0.firebaseapp.com",
-  databaseURL: "https://readystore-542e0-default-rtdb.firebaseio.com",
-  projectId: "readystore-542e0",
-  storageBucket: "readystore-542e0.firebasestorage.app",
-  messagingSenderId: "698121296035",
-  appId: "1:698121296035:web:6d237104d976e11120c716",
-  measurementId: "G-56NZSGK3P2"
-};
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBur8SO0RjrJvutwYRy7QdRepUJwAQzQlY",
+      authDomain: "readystore-542e0.firebaseapp.com",
+      databaseURL: "https://readystore-542e0-default-rtdb.firebaseio.com",
+      projectId: "readystore-542e0",
+      storageBucket: "readystore-542e0.firebasestorage.app",
+      messagingSenderId: "698121296035",
+      appId: "1:698121296035:web:6d237104d976e11120c716",
+      measurementId: "G-56NZSGK3P2"
+    };
+
     const HAS_FIREBASE_CONFIG = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
     const app = HAS_FIREBASE_CONFIG
       ? (getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG))
       : null;
     const db = app ? getFirestore(app) : null;
     const auth = app ? getAuth(app) : null;
+
     let authReady = Promise.resolve();
     if (auth) {
       authReady = signInAnonymously(auth).catch((err) => {
@@ -187,20 +186,20 @@ const FIREBASE_CONFIG = {
       await authReady;
     }
 
-async function syncCaptainOnlineStatus(captain, isOnline) {
-  if (!db || !captain?.id || String(captain.id).startsWith("local-")) return;
-  try {
-    await ensureFirestoreAccess();
-    await updateDoc(doc(db, "drivers", String(captain.id)), {
-      isOnline: Boolean(isOnline),
-      online: Boolean(isOnline),
-      lastSeenAt: serverTimestamp()
-    });
-  } catch (err) {
-    console.warn("Captain status sync skipped:", err);
-  }
-}
-    // تعطيل أي دوال طلبات وهمية قديمة
+    async function syncCaptainOnlineStatus(captain, isOnline) {
+      if (!db || !captain?.id || String(captain.id).startsWith("local-")) return;
+      try {
+        await ensureFirestoreAccess();
+        await updateDoc(doc(db, "drivers", String(captain.id)), {
+          isOnline: Boolean(isOnline),
+          online: Boolean(isOnline),
+          lastSeenAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.warn("Captain status sync skipped:", err);
+      }
+    }
+
     window.loadNextIncomingOrder = () => {};
     window.renderShifts = () => {};
     window.renderTransactions = () => {};
@@ -210,6 +209,13 @@ async function syncCaptainOnlineStatus(captain, isOnline) {
     let pendingCaptain = null;
     let pendingOtp = null;
     let otpExpiresAt = 0;
+
+    function stopOrdersListener() {
+      if (typeof unsubscribeOrders === "function") {
+        unsubscribeOrders();
+      }
+      unsubscribeOrders = null;
+    }
 
     function normalizePhone(raw) {
       let digits = (raw || "").replace(/\D/g, "");
@@ -355,83 +361,81 @@ async function syncCaptainOnlineStatus(captain, isOnline) {
         });
       });
     }
-function setSyncStatus(text) {
-  const syncIndicator = document.getElementById("syncIndicator");
-  if (syncIndicator) syncIndicator.textContent = text;
-}
 
-async function startOrdersListener() {
-  if (unsubscribeOrders) {
-    unsubscribeOrders();
-    unsubscribeOrders = null;
-  }
-
-  updateOnlineUI();
-
-  if (!window.ACTIVE_CAPTAIN) {
-    setSyncStatus("في انتظار تسجيل الدخول");
-    renderOrders([]);
-    return;
-  }
-
-  if (!window.CAPTAIN_ONLINE) {
-    setSyncStatus("وضع أوفلاين");
-    renderOrders([]);
-    return;
-  }
-
-  if (!db) {
-    setSyncStatus("غير مربوط بـ Firebase");
-    renderOrders([]);
-    return;
-  }
-
-  setSyncStatus("جاري الاتصال...");
-
-  try {
-    await ensureFirestoreAccess();
-  } catch (err) {
-    console.error("Orders authentication error:", err);
-    setSyncStatus("تعذر تسجيل الدخول إلى Firestore");
-    renderOrders([]);
-    return;
-  }
-
-  const q = query(
-    collection(db, "orders"),
-    where("status", "in", ["pending_driver", "assigned", "preparing"])
-  );
-
-  unsubscribeOrders = onSnapshot(
-    q,
-    (snap) => {
-      setSyncStatus("مزامنة مباشرة");
-      const capId = String(window.ACTIVE_CAPTAIN.id || "");
-      const capPhone = getCaptainPhone(window.ACTIVE_CAPTAIN);
-
-      const realOrders = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .filter((o) => {
-          if (o.isDemo === true || o.mock === true) return false;
-          const assignedId = String(o.driverId || o.captainId || "");
-          const assignedPhone = normalizePhone(o.driverPhone || "");
-          if (!assignedId && !assignedPhone) return true;
-          return assignedId === capId || (capPhone && assignedPhone === capPhone);
-        });
-
-      renderOrders(realOrders);
-    },
-    (err) => {
-      console.error("Orders snapshot error:", err);
-      setSyncStatus(
-        err?.code === "permission-denied"
-          ? "خطأ صلاحيات Firestore"
-          : "تعذر المزامنة"
-      );
-      renderOrders([]);
+    function setSyncStatus(text) {
+      const syncIndicator = document.getElementById("syncIndicator");
+      if (syncIndicator) syncIndicator.textContent = text;
     }
-  );
-}
+
+    async function startOrdersListener() {
+      stopOrdersListener();
+      updateOnlineUI();
+
+      if (!window.ACTIVE_CAPTAIN) {
+        setSyncStatus("في انتظار تسجيل الدخول");
+        renderOrders([]);
+        return;
+      }
+
+      if (!window.CAPTAIN_ONLINE) {
+        setSyncStatus("وضع أوفلاين");
+        renderOrders([]);
+        return;
+      }
+
+      if (!db) {
+        setSyncStatus("غير مربوط بـ Firebase");
+        renderOrders([]);
+        return;
+      }
+
+      setSyncStatus("جاري الاتصال...");
+
+      try {
+        await ensureFirestoreAccess();
+      } catch (err) {
+        console.error("Orders authentication error:", err);
+        setSyncStatus("تعذر تسجيل الدخول إلى Firestore");
+        renderOrders([]);
+        return;
+      }
+
+      const q = query(
+        collection(db, "orders"),
+        where("status", "in", ["pending_driver", "assigned", "preparing"])
+      );
+
+      unsubscribeOrders = onSnapshot(
+        q,
+        (snap) => {
+          setSyncStatus("مزامنة مباشرة");
+          const capId = String(window.ACTIVE_CAPTAIN.id || "");
+          const capPhone = getCaptainPhone(window.ACTIVE_CAPTAIN);
+
+          const realOrders = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((o) => {
+              if (o.isDemo === true || o.mock === true) return false;
+              const assignedId = String(o.driverId || o.captainId || "");
+              const assignedPhone = normalizePhone(o.driverPhone || "");
+              if (!assignedId && !assignedPhone) return true;
+              return assignedId === capId || (capPhone && assignedPhone === capPhone);
+            });
+
+          renderOrders(realOrders);
+        },
+        (err) => {
+          console.error("Orders snapshot error:", err);
+          setSyncStatus(
+            err?.code === "permission-denied"
+              ? "خطأ صلاحيات Firestore"
+              : "تعذر المزامنة"
+          );
+          renderOrders([]);
+        }
+      );
+    }
+
     async function findRegisteredDriver(enteredName, normalizedPhone, rawPhone) {
       if (!db) {
         return {
@@ -494,18 +498,31 @@ async function startOrdersListener() {
         errorEl.classList.add("hidden");
       };
 
+      window.ACTIVE_CAPTAIN = null;
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
-const parsed = JSON.parse(saved);
-if (parsed && (parsed.id || parsed.phone) && parsed.name) {
-  window.ACTIVE_CAPTAIN = parsed;
-  applyCaptainIdentityUI(window.ACTIVE_CAPTAIN);
-  modal?.classList.add("hidden");
-} else {
-  localStorage.removeItem(STORAGE_KEY);
-  applyCaptainIdentityUI(null);
-}
+          const parsed = JSON.parse(saved);
+          if (parsed && (parsed.id || parsed.phone) && parsed.name) {
+            window.ACTIVE_CAPTAIN = parsed;
+            applyCaptainIdentityUI(window.ACTIVE_CAPTAIN);
+            modal?.classList.add("hidden");
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+            applyCaptainIdentityUI(null);
+            modal?.classList.remove("hidden");
+          }
+        } catch (err) {
+          console.warn("Invalid saved captain session cleared:", err);
+          localStorage.removeItem(STORAGE_KEY);
+          applyCaptainIdentityUI(null);
+          modal?.classList.remove("hidden");
+        }
+      } else {
+        applyCaptainIdentityUI(null);
+        modal?.classList.remove("hidden");
+      }
+
       window.CAPTAIN_ONLINE = false;
       startOrdersListener();
 
@@ -583,9 +600,10 @@ if (parsed && (parsed.id || parsed.phone) && parsed.name) {
           showError("رمز التحقق غير مطابق للرمز الظاهر.");
           return;
         }
-if (!pendingCaptain?.name || !(pendingCaptain?.id || pendingCaptain?.phone)) {
-  return;
-}
+        if (!pendingCaptain?.name || !(pendingCaptain?.id || pendingCaptain?.phone)) {
+          return;
+        }
+
         localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingCaptain));
         window.ACTIVE_CAPTAIN = pendingCaptain;
         applyCaptainIdentityUI(pendingCaptain);
@@ -608,19 +626,21 @@ if (!pendingCaptain?.name || !(pendingCaptain?.id || pendingCaptain?.phone)) {
           return;
         }
         window.CAPTAIN_ONLINE = !window.CAPTAIN_ONLINE;
+        syncCaptainOnlineStatus(window.ACTIVE_CAPTAIN, window.CAPTAIN_ONLINE);
         startOrdersListener();
       });
 
       logoutBtn?.addEventListener("click", () => {
-        if (unsubscribeOrders) {
-if (typeof unsubscribeOrders === "function") {
-  unsubscribeOrders();
-}
-unsubscribeOrders = null;        localStorage.removeItem(STORAGE_KEY);
+        const previousCaptain = window.ACTIVE_CAPTAIN;
+        stopOrdersListener();
+        localStorage.removeItem(STORAGE_KEY);
         window.ACTIVE_CAPTAIN = null;
         window.CAPTAIN_ONLINE = false;
         pendingCaptain = null;
         pendingOtp = null;
+        if (previousCaptain) {
+          syncCaptainOnlineStatus(previousCaptain, false);
+        }
         applyCaptainIdentityUI(null);
         stepOtp?.classList.add("hidden");
         stepDetails?.classList.remove("hidden");
