@@ -2364,22 +2364,7 @@
         if (!container) return false;
         const products =
             Array.isArray(window.allProducts) && window.allProducts.length
-            <div id="product-qr"></div>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script>
-  const productUrl =
-    "https://ready-food-delivery-live.vercel.app/?product=" +
-    encodeURIComponent("2-fried-chicken-bomb");
-
-  new QRCode(document.getElementById("product-qr"), {
-    text: productUrl,
-    width: 512,
-    height: 512,
-    colorDark: "#000000",
-    colorLight: "#ffffff",
-    correctLevel: QRCode.CorrectLevel.H
-  });
-</script>
+            
                 ? window.allProducts
                 : JSON.parse(localStorage.getItem("ready_products_cache_v1") || "[]");
 
