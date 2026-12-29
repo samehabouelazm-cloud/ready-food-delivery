@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيق الكباتن | جاهز READY</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+    }
+    input { background: #0b1220; color: var(--text); margin-bottom: 10px; }
+    button { cursor: pointer; font-weight: 700; border: none; }
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-primary:hover { background: var(--primary-dark); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warn { background: var(--warn); color: #111827; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs button { flex: 1; padding: 10px; background: #0b1220; color: var(--muted); border: 1px solid var(--border); }
+    .tabs button.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-on { background: rgba(34,197,94,.2); color: #86efac; }
+    .badge-off { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .err { color: #fca5a5; font-size: 14px; margin: 6px 0; display: none; }
+    .order-meta { font-size: 14px; line-height: 1.7; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginView" class="card">
+      <h2>دخول كابتن جاهز READY</h2>
+      <p class="muted">الدخول مقتصر على الحسابات المفعّلة من الإدارة فقط.</p>
+      <input type="email" id="capEmail" placeholder="البريد الإلكتروني للكابتن" autocomplete="username" />
+      <input type="password" id="capPassword" placeholder="كلمة المرور" autocomplete="current-password" />
+      <div id="loginError" class="err"></div>
+      <button id="btnLogin" class="btn-primary">تسجيل الدخول</button>
+    </div>
+
+    <!-- واجهة الكابتن -->
+    <div id="appView" style="display:none;">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h3 id="capName">الكابتن</h3>
+            <div id="capPhone" class="muted"></div>
+          </div>
+          <span id="onlineBadge" class="badge badge-off">غير متصل</span>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button id="btnToggleOnline" class="btn-primary">تفعيل حالة متصل</button>
+          <button id="btnLogout" class="btn-ghost" style="max-width:130px;">خروج</button>
+        </div>
+        <div id="appError" class="err"></div>
+      </div>
+
+      <div class="tabs">
+        <button id="tabActive" class="active">الطلبات الحالية</button>
+        <button id="tabDone">المكتملة</button>
+      </div>
+
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      updateDoc,
+      collection,
+      query,
+      where,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "readystore-542e0.firebaseapp.com",
+      projectId: "readystore-542e0",
+      storageBucket: "readystore-542e0.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const loginError = document.getElementById("loginError");
+    const appError = document.getElementById("appError");
+    const ordersList = document.getElementById("ordersList");
+    const onlineBadge = document.getElementById("onlineBadge");
+    const btnToggleOnline = document.getElementById("btnToggleOnline");
+    const tabActive = document.getElementById("tabActive");
+    const tabDone = document.getElementById("tabDone");
+
+    let currentCaptain = null;
+    let currentTab = "active";
+    let unsubOrders = null;
+    let cachedOrders = [];
+
+    function showErr(el, msg) {
+      el.textContent = msg;
+      el.style.display = msg ? "block" : "none";
+    }
+
+    function renderOnlineUI(isOnline) {
+      onlineBadge.textContent = isOnline ? "متصل" : "غير متصل";
+      onlineBadge.className = "badge " + (isOnline ? "badge-on" : "badge-off");
+      btnToggleOnline.textContent = isOnline ? "تحويل إلى غير متصل" : "تفعيل حالة متصل";
+      btnToggleOnline.className = isOnline ? "btn-warn" : "btn-primary";
+    }
+
+    function renderOrders() {
+      const list = cachedOrders.filter((o) =>
+        currentTab === "active"
+          ? ["assigned", "accepted", "picked_up"].includes(o.status)
+          : o.status === "delivered"
+      );
+
+      if (!list.length) {
+        ordersList.innerHTML = `<div class="card muted">لا توجد طلبات في هذا القسم حالياً.</div>`;
+        return;
+      }
+
+      ordersList.innerHTML = list.map((o) => {
+        const actions =
+          o.status === "assigned"
+            ? `<button class="btn-primary" data-act="accept" data-id="${o.id}">قبول الطلب</button>`
+            : o.status === "accepted"
+            ? `<button class="btn-warn" data-act="pickup" data-id="${o.id}">تم الاستلام / جاري التوصيل</button>`
+            : o.status === "picked_up"
+            ? `<button class="btn-primary" data-act="deliver" data-id="${o.id}">تم التسليم للعميل</button>`
+            : "";
+
+        return `
+          <div class="card">
+            <div class="row">
+              <strong>طلب #${o.id.slice(0, 6)}</strong>
+              <span class="badge badge-on">${o.status}</span>
+            </div>
+            <div class="order-meta">
+              <div>العميل: ${o.customerName || "—"}</div>
+              <div>الهاتف: ${o.customerPhone || "—"}</div>
+              <div>العنوان: ${o.address || "—"}</div>
+              <div>الإجمالي: ${o.total ?? "—"} جنيه</div>
+            </div>
+            ${actions ? `<div style="margin-top:10px;">${actions}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    ordersList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn || !currentCaptain) return;
+      const orderId = btn.dataset.id;
+      const act = btn.dataset.act;
+      const orderRef = doc(db, "orders", orderId);
+      const capRef = doc(db, "captains", currentCaptain.uid);
+
+      btn.disabled = true;
+      showErr(appError, "");
+      try {
+        if (act === "accept") {
+          await updateDoc(orderRef, { status: "accepted", acceptedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        } else if (act === "pickup") {
+          await updateDoc(orderRef, { status: "picked_up", pickedUpAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        } else if (act === "deliver") {
+          await updateDoc(orderRef, { status: "delivered", deliveredAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          await updateDoc(capRef, { activeOrderId: null, lastSeen: serverTimestamp() });
+        }
+      } catch (err) {
+        showErr(appError, "تعذر تحديث حالة الطلب. تحقق من الاتصال أو الصلاحيات.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function listenToMyOrders(uid) {
+      if (unsubOrders) unsubOrders();
+      const q = query(collection(db, "orders"), where("assignedDriverUid", "==", uid));
+      unsubOrders = onSnapshot(q, (snap) => {
+        cachedOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderOrders();
+      }, () => {
+        showErr(appError, "تعذر جلب الطلبات اللحظية.");
+      });
+    }
+
+    document.getElementById("btnLogin").addEventListener("click", async () => {
+      const email = document.getElementById("capEmail").value.trim();
+      const pass = document.getElementById("capPassword").value;
+      showErr(loginError, "");
+      if (!email || !pass) {
+        showErr(loginError, "أدخل البريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        if (cred.user.isAnonymous) {
+          await signOut(auth);
+          showErr(loginError, "الحسابات المجهولة غير مسموح لها بدخول تطبيق الكباتن.");
+        }
+      } catch {
+        showErr(loginError, "بيانات الدخول غير صحيحة.");
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      if (unsubOrders) unsubOrders();
+      await signOut(auth);
+    });
+
+    btnToggleOnline.addEventListener("click", async () => {
+      if (!currentCaptain) return;
+      const next = !currentCaptain.isOnline;
+      try {
+        await updateDoc(doc(db, "captains", currentCaptain.uid), {
+          isOnline: next,
+          lastSeen: serverTimestamp()
+        });
+        currentCaptain.isOnline = next;
+        renderOnlineUI(next);
+      } catch {
+        showErr(appError, "تعذر تحديث حالة التواجد.");
+      }
+    });
+
+    tabActive.addEventListener("click", () => {
+      currentTab = "active";
+      tabActive.classList.add("active");
+      tabDone.classList.remove("active");
+      renderOrders();
+    });
+
+    tabDone.addEventListener("click", () => {
+      currentTab = "done";
+      tabDone.classList.add("active");
+      tabActive.classList.remove("active");
+      renderOrders();
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user || user.isAnonymous) {
+        currentCaptain = null;
+        if (unsubOrders) unsubOrders();
+        loginView.style.display = "block";
+        appView.style.display = "none";
+        return;
+      }
+
+      const capSnap = await getDoc(doc(db, "captains", user.uid));
+      if (!capSnap.exists() || capSnap.data().isVerified !== true || capSnap.data().isActive !== true) {
+        await signOut(auth);
+        showErr(loginError, "هذا الحساب غير مفعّل ككابتن حقيقي بعد. راجع الإدارة.");
+        loginView.style.display = "block";
+        appView.style.display = "none";
+        return;
+      }
+
+      currentCaptain = { uid: user.uid, ...capSnap.data() };
+      document.getElementById("capName").textContent = currentCaptain.name || "كابتن جاهز";
+      document.getElementById("capPhone").textContent = currentCaptain.phoneNormalized || "";
+      renderOnlineUI(Boolean(currentCaptain.isOnline));
+
+      loginView.style.display = "none";
+      appView.style.display = "block";
+      listenToMyOrders(user.uid);
+    });
+  </script>
+</body>
+</html>
