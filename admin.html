@@ -1185,13 +1185,23 @@
 </div>
 
 <script type="module">
-  import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import {
     getAuth,
     signInWithEmailAndPassword,
     signOut,
     onAuthStateChanged
   } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    getDocs,
+    doc,
+    runTransaction,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "YOUR_API_KEY",
@@ -1202,11 +1212,14 @@
     appId: "YOUR_APP_ID"
   };
 
-  const firebaseApp =
+  const app =
     window.__firebaseApp || (getApps().length ? getApps()[0] : initializeApp(firebaseConfig));
-  window.__firebaseApp = firebaseApp;
+  const auth = getAuth(app);
+  const db = getFirestore(app);
 
-  const adminAuth = getAuth(firebaseApp);
+  window.__firebaseApp = app;
+  window.__firebaseAuth = auth;
+  window.__firebaseDb = db;
 
   function applyLockState(isUnlocked) {
     const overlay = document.getElementById("adminLockOverlay");
@@ -1215,9 +1228,7 @@
     }
     if (!isUnlocked) {
       const passInput = document.getElementById("adminPasswordInput");
-      if (passInput) {
-        passInput.value = "";
-      }
+      if (passInput) passInput.value = "";
       const emailInput = document.getElementById("adminEmailInput");
       if (emailInput && !emailInput.value.trim()) {
         setTimeout(() => emailInput.focus(), 50);
@@ -1248,11 +1259,10 @@
     }
 
     if (btnEl) btnEl.disabled = true;
-
     try {
-      const cred = await signInWithEmailAndPassword(adminAuth, email, password);
+      const cred = await signInWithEmailAndPassword(auth, email, password);
       if (cred.user.isAnonymous) {
-        await signOut(adminAuth);
+        await signOut(auth);
         throw new Error("anonymous-not-allowed");
       }
       applyLockState(true);
@@ -1272,16 +1282,96 @@
     }
   }
 
-  window.verifyAdminAccess = verifyAdminAccess;
-
-  window.logoutAdmin = async function logoutAdmin() {
-    await signOut(adminAuth);
+  async function logoutAdmin() {
+    await signOut(auth);
     applyLockState(false);
-  };
+  }
+
+  async function autoAssignOrder(orderId) {
+    const cleanOrderId = String(orderId || "").trim();
+    if (!cleanOrderId) throw new Error("order-id-missing");
+
+    const q = query(
+      collection(db, "captains"),
+      where("isVerified", "==", true),
+      where("isActive", "==", true),
+      where("isOnline", "==", true),
+      where("activeOrderId", "==", null)
+    );
+
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      throw new Error("no-available-captain");
+    }
+
+    const orderRef = doc(db, "orders", cleanOrderId);
+
+    for (const capDoc of snap.docs) {
+      const capRef = doc(db, "captains", capDoc.id);
+      const assigned = await runTransaction(db, async (tx) => {
+        const freshOrder = await tx.get(orderRef);
+        const freshCap = await tx.get(capRef);
+        if (!freshOrder.exists() || !freshCap.exists()) return false;
+
+        const orderData = freshOrder.data();
+        const capData = freshCap.data();
+
+        if (orderData.assignedDriverUid) return false;
+        if (
+          capData.isVerified !== true ||
+          capData.isActive !== true ||
+          capData.isOnline !== true ||
+          capData.activeOrderId !== null
+        ) {
+          return false;
+        }
+
+        tx.update(orderRef, {
+          assignedDriverUid: capDoc.id,
+          assignedDriverPhone: capData.phoneNormalized || "",
+          driverName: capData.name || "",
+          assignmentMode: "auto",
+          status: "assigned",
+          assignedAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+
+        tx.update(capRef, {
+          activeOrderId: cleanOrderId,
+          lastSeen: serverTimestamp()
+        });
+
+        return true;
+      });
+
+      if (assigned) return capDoc.id;
+    }
+
+    throw new Error("assignment-conflict-retry");
+  }
+
+  async function handleAutoAssign(orderId) {
+    try {
+      const captainUid = await autoAssignOrder(orderId);
+      alert(`تم إسناد الطلب تلقائياً للكابتن (${captainUid})`);
+    } catch (err) {
+      if (err?.message === "no-available-captain") {
+        alert("لا يوجد كابتن متاح (موثّق + نشط + متصل + غير مشغول) حالياً.");
+      } else {
+        alert("تعذر إسناد الطلب تلقائياً، حاول مرة أخرى.");
+      }
+    }
+  }
+
+  window.applyLockState = applyLockState;
+  window.verifyAdminAccess = verifyAdminAccess;
+  window.logoutAdmin = logoutAdmin;
+  window.autoAssignOrder = autoAssignOrder;
+  window.handleAutoAssign = handleAutoAssign;
 
   applyLockState(false);
 
-onAuthStateChanged(adminAuth, (user) => {
+  onAuthStateChanged(auth, (user) => {
     const isAdmin = Boolean(user && !user.isAnonymous);
     applyLockState(isAdmin);
   });
