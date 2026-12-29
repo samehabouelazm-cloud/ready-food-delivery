@@ -2360,14 +2360,44 @@
         });
     };
 
-    const tryRenderFromCache = () => {
-        if (!container) return false;
-        const products =
-            Array.isArray(window.allProducts) && window.allProducts.length
-            
-                ? window.allProducts
-                : JSON.parse(localStorage.getItem("ready_products_cache_v1") || "[]");
+function openProductFromQR(products) {
+  if (window.__readyQrOpened) return;
+  const params = new URLSearchParams(window.location.search);
+  const target = params.get("product");
+  if (!target || !Array.isArray(products) || !products.length) return;
 
+  const decodedTarget = decodeURIComponent(target).trim().toLowerCase();
+  const found = products.find((p) => {
+    const idMatch = p?.id != null && String(p.id).toLowerCase() === decodedTarget;
+    const nameMatch =
+      p?.name &&
+      (encodeURIComponent(p.name).toLowerCase() === target.toLowerCase() ||
+        String(p.name).trim().toLowerCase() === decodedTarget);
+    return idMatch || nameMatch;
+  });
+
+  if (found && typeof window.openProductModal === "function") {
+    window.__readyQrOpened = true;
+    window.openProductModal(found.id);
+  }
+}
+
+const tryRenderFromCache = () => {
+  if (!container) return false;
+
+  const products =
+    Array.isArray(window.allProducts) && window.allProducts.length
+      ? window.allProducts
+      : JSON.parse(localStorage.getItem("ready_products_cache_v1") || "[]");
+
+  if (Array.isArray(products) && products.length && typeof window.renderAccordionStore === "function") {
+    window.renderAccordionStore(products);
+    hideBanner();
+    openProductFromQR(products);
+    return true;
+  }
+  return false;
+};
         if (Array.isArray(products) && products.length && typeof window.renderAccordionStore === "function") {
             window.renderAccordionStore(products);
             hideBanner();
